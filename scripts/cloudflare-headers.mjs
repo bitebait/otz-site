@@ -136,7 +136,7 @@ export function assertDocsInlineScripts(html, label = 'document') {
   }
 }
 
-function hashScripts(html) {
+export function scriptHashes(html) {
   const hashes = new Set();
   for (const content of inlineScriptBodies(html)) {
     const digest = createHash('sha256').update(content.replace(/\r\n?/g, '\n')).digest('base64');
@@ -156,7 +156,7 @@ export default function cloudflareHeaders() {
         for (const file of entries.filter((name) => String(name).endsWith('.html'))) {
           const html = await readFile(new URL(file, dir), 'utf8');
           assertDocsInlineScripts(html, file);
-          for (const hash of hashScripts(html)) hashes.add(hash);
+          for (const hash of scriptHashes(html)) hashes.add(hash);
         }
         const source = await readFile(output, 'utf8');
         const withHashes = injectScriptHashes(source, hashes);
