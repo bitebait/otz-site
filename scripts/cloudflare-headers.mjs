@@ -106,13 +106,20 @@ export function markdownRegions(html) {
     const token = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
     let depth = 1;
     let inner = '';
+    let closed = false;
     let tokenMatch;
     while ((tokenMatch = token.exec(rest))) {
       depth += tokenMatch[1] ? -1 : 1;
       if (depth === 0) {
         inner = rest.slice(0, tokenMatch.index);
+        closed = true;
         break;
       }
+    }
+    // An unclosed region still has to be scanned. Dropping it hides a bare table.
+    if (!closed) {
+      regions.push(rest);
+      break;
     }
     regions.push(inner);
     if (inner) open.lastIndex = match.index + match[0].length + inner.length;
