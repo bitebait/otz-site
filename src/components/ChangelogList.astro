@@ -1,0 +1,154 @@
+---
+import { links, pathFor, relFor, type Locale } from '../config';
+import catalog from '../data/changelog.json';
+import { pages } from '../data/pages';
+import release from '../data/release.json';
+
+const { locale } = Astro.props as { locale: Locale };
+const copy = pages[locale].changelog;
+const arrow = '\u2197\uFE0E';
+const direct = { en: 'Direct link to', es: 'Enlace directo a', 'pt-br': 'Link direto para' }[locale];
+const sectionOrder = ['highlights', 'performance', 'security', 'fixes', 'operations'] as const;
+const upgradeWarning = /(?:before (?:you |the )?(?:upgrade|migration|update)|back up (?:your|the)|make a backup|faça um backup|haz una copia de seguridad|haga una copia de seguridad|breaking change|quebra de compatibilidade|incompatible upgrade|actualización incompatible|atualização incompatível)/i;
+
+function parts(tag: string): [number, number, number] {
+  const match = /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : [0, 0, 0];
+}
+function newerThan(tag: string, limit: string) {
+  const left = parts(tag);
+  const right = parts(limit);
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] !== right[index]) return left[index] > right[index];
+  }
+  return false;
+}
+const current = /^v\d+\.\d+\.\d+$/.test(release.tag) ? release.tag : '';
+const entries = catalog.entries
+  .filter((entry) => !current || !newerThan(entry.tag, current))
+  .sort((left, right) => (newerThan(left.tag, right.tag) ? -1 : newerThan(right.tag, left.tag) ? 1 : 0));
+const anchor = (tag: string) => tag.replaceAll('.', '-');
+const upgradeLabel = {
+  en: 'Upgrade guide: v0.1.0 → v0.2.0',
+  es: 'Guía de actualización v0.1.0 → v0.2.0',
+  'pt-br': 'Guia de atualização v0.1.0 → v0.2.0',
+}[locale];
+const codePattern = /docker compose -f docker-compose\.local\.yml|statusTimeout(?: = \d+)?/g;
+function codeParts(text: string) {
+  const parts: { code: boolean; text: string }[] = [];
+  let last = 0;
+  for (const match of text.matchAll(codePattern)) {
+    const index = match.index ?? 0;
+    if (index > last) parts.push({ code: false, text: text.slice(last, index) });
+    parts.push({ code: true, text: match[0] });
+    last = index + match[0].length;
+  }
+  if (last < text.length) parts.push({ code: false, text: text.slice(last) });
+  return parts;
+}
+---
+<div class="changelog">
+  <div class="actions">
+    <a class="button primary" href={pathFor(locale, 'download')}>{copy.siteDownload}</a>
+    <a class="button" href={links.releases} rel={relFor(links.releases)}>{copy.githubRelease} <span aria-hidden="true">{arrow}</span></a>
+  </div>
+  {entries.length >= 2 && (
+    <nav aria-label={copy.versionsNav}>
+      <ul class="version-nav">
+        {entries.map((entry) => (
+          <li><a class:list={['mono', { current: entry.tag === current }]} href={`#${anchor(entry.tag)}`}>{entry.tag === current && <span class="dot" aria-hidden="true"></span>}{entry.tag}</a></li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  {entries.length === 0 && <p>{copy.empty}</p>}
+  <div class="releases">
+    {entries.map((entry) => {
+      const body = (
+        <>
+          <div class="release-head">
+            <div class="release-id">
+              <h2 class="mono">{entry.tag}</h2>
+              <a class="permalink" href={`#${anchor(entry.tag)}`} aria-label={`${direct} ${entry.tag}`}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l1.42-1.42a5 5 0 0 0-7.07-7.07L10.5 6.5"/><path d="M14 11a5 5 0 0 0-7.54-.54L5.04 11.88a5 5 0 0 0 7.07 7.07L13.5 17.5"/></svg>
+              </a>
+              {entry.tag === current && <span class="status label"><span class="dot" aria-hidden="true"></span>{copy.latest}</span>}
+            </div>
+            <time datetime={entry.date} class="mono muted">{entry.date}</time>
+          </div>
+          <p class="release-summary">{entry.summary[locale]}</p>
+          {entry.tag === 'v0.2.0' && <p class="upgrade-link"><a href={pathFor(locale, 'docs/upgrading')}>{upgradeLabel}</a></p>}
+          <div class="tldr">
+            <h3>{copy.tldrHeading}</h3>
+            <ul>{entry.tldr[locale].map((item) => <li>{codeParts(item).map((part) => part.code ? <code>{part.text}</code> : part.text)}</li>)}</ul>
+          </div>
+          {entry.tag !== current && (
+            <div class="actions">
+              <a class="button" href={pathFor(locale, 'download')}>{copy.siteDownload}</a>
+              <a class="button" href={`${links.releases}/tag/${entry.tag}`} rel={relFor(links.releases)}>{copy.githubRelease} <span aria-hidden="true">{arrow}</span></a>
+            </div>
+          )}
+          {sectionOrder.map((key) => {
+            const items = entry.sections[key][locale];
+            if (!items.length) return null;
+            return (
+              <section>
+                <h3><span class:list={['cat', `cat-${key}`]}>{copy.sections[key]}</span></h3>
+                <ul class="notes">
+                  {items.map((item) => key === 'operations' && upgradeWarning.test(item)
+                    ? <li class="warn-item"><p class="callout">{codeParts(item).map((part) => part.code ? <code>{part.text}</code> : part.text)}</p></li>
+                    : <li>{codeParts(item).map((part) => part.code ? <code>{part.text}</code> : part.text)}</li>)}
+                </ul>
+              </section>
+            );
+          })}
+        </>
+      );
+      return entry.tag === current ? (
+        <article class="panel release latest" id={anchor(entry.tag)}>{body}</article>
+      ) : (
+        <details class="release-details" id={anchor(entry.tag)}>
+          <summary>{copy.expandOlder.replace('{tag}', entry.tag)}</summary>
+          <article class="panel release">{body}</article>
+        </details>
+      );
+    })}
+  </div>
+</div>
+<style>
+  .changelog { max-inline-size: 52rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 0 0 1.25rem; }
+  .version-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+  .version-nav li { margin: 0; }
+  .version-nav a { display: inline-flex; align-items: center; gap: .4rem; min-inline-size: 44px; min-block-size: 44px; padding: 0 .85rem; border: 1px solid var(--border); border-radius: var(--radius-pill); text-decoration: none; }
+  .version-nav a.current { border-color: var(--accent); color: var(--text); font-weight: 600; }
+  .dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--accent); }
+  .releases { display: grid; gap: 1.25rem; }
+  .release, .release-details { scroll-margin-top: 4.5rem; }
+  .release.latest { border-color: var(--accent); }
+  .release-details { border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--card); }
+  .release-details summary { display: flex; align-items: center; min-block-size: 44px; padding: .85rem 1rem; cursor: pointer; font-weight: 600; }
+  .release-details .release { border: 0; border-radius: 0; }
+  .release-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; padding-bottom: .85rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .release-id { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .35rem; min-inline-size: 0; }
+  .release-id h2 { margin: 0; font-variant-numeric: tabular-nums; }
+  .permalink { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px; color: var(--text-3); text-decoration: none; }
+  .permalink:hover, .permalink:focus-visible { color: var(--accent-text); }
+  .status { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent-text); letter-spacing: .025em; text-transform: none; }
+  .release time { font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  .release-summary { overflow-wrap: break-word; }
+  .tldr { margin: 0 0 1rem; padding: .9rem 1rem; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); }
+  .tldr h3 { margin: 0 0 .45rem; font-size: 1rem; }
+  .tldr ul, .notes { margin: 0; max-inline-size: 66ch; }
+  .tldr li, .notes li { margin: 0; overflow-wrap: break-word; }
+  .tldr li + li, .notes li + li { margin-block-start: .4rem; }
+  .cat { display: inline-flex; align-items: center; min-block-size: 1.6rem; padding: .15rem .55rem; border-radius: var(--radius-pill); font: 600 var(--fs-label)/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+  .cat-highlights { background: var(--accent-soft); color: var(--accent-text); }
+  .cat-performance { background: var(--ok-soft); color: var(--ok); }
+  .cat-security { background: var(--warn-soft); color: var(--warn); }
+  .cat-fixes, .cat-operations { background: var(--surface-2); color: var(--text-2); }
+  .release h3 { margin: 1.15rem 0 .45rem; }
+  .release .tldr h3 { margin-top: 0; }
+  .warn-item { list-style: none; margin-inline-start: -1.15rem; }
+  .warn-item .callout { margin: .4rem 0 0; }
+</style>

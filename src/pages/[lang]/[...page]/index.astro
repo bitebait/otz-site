@@ -1,0 +1,181 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { engine, languages, links, locales, pageSlugs, pathFor, relFor, siteURL, type Locale } from '../../../config';
+import { editorial, ui } from '../../../data/ui';
+import { pages } from '../../../data/pages';
+import { downloadPage } from '../../../data/download';
+import { officialServer, servers } from '../../../data/servers';
+import { releaseTag } from '../../../lib/release';
+import { diagrams, gallery } from '../../../data/media';
+import Benchmarks from '../../../components/Benchmarks.astro';
+import DownloadGuide from '../../../components/DownloadGuide.astro';
+import FilterScript from '../../../components/FilterScript.astro';
+import ServerDirectory from '../../../components/ServerDirectory.astro';
+import Roadmap from '../../../components/Roadmap.astro';
+import MediaFigure from '../../../components/MediaFigure.astro';
+import ChangelogList from '../../../components/ChangelogList.astro';
+import InlineCopy from '../../../components/InlineCopy.astro';
+import SubmitForm from '../../../components/SubmitForm.astro';
+
+type Subpage = Exclude<(typeof pageSlugs)[number], ''>;
+export function getStaticPaths() {
+  return languages.flatMap((locale) => pageSlugs.filter((slug): slug is Subpage => slug !== '')
+    .map((slug) => ({ params: { lang: locale, page: slug }, props: { locale, slug } })));
+}
+
+const { locale, slug } = Astro.props as { locale: Locale; slug: Subpage };
+const t = ui[locale];
+const p = pages[locale];
+const copy = editorial[locale];
+const path = (target: string) => pathFor(locale, target);
+const heading = slug === 'servers' ? t.serversTitle : p.title[slug];
+const description = slug === 'servers' ? t.serversLead : slug === 'media' ? t.mediaIntro : p.detail[slug];
+const lead = slug === 'download' ? downloadPage[locale].lead : slug === 'servers/submit' ? p.submission.form.intro : description;
+const metadata = slug === 'servers' ? copy.meta.Servers : slug === 'download' ? copy.meta.Download : [`${heading} · OTZ`, description];
+const featuredVideo = gallery.find((item) => item.kind === 'videos');
+const galleryItems = featuredVideo ? [featuredVideo, ...gallery.filter((item) => item !== featuredVideo)] : gallery;
+const officialLinks = [
+  { name: t.repo, href: engine },
+  { name: t.nav.docs, href: path('docs') },
+  { name: t.compatibility, href: path('docs/compatibility') },
+  { name: t.configuration, href: path('docs/configuration') },
+  { name: t.installation, href: path('docs/install') },
+  { name: t.migration, href: path('docs/migration') },
+  { name: t.upgrading, href: path('docs/upgrading') },
+  { name: t.operation, href: path('docs/operations') },
+  { name: t.security, href: path('docs/security') },
+  { name: 'Discussions', href: links.discussions },
+  { name: t.testServer, href: officialServer.url },
+];
+const pageUrl = new URL(path(slug), siteURL).href;
+const homeUrl = new URL(path(''), siteURL).href;
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebPage',
+    name: metadata[0],
+    description: metadata[1],
+    url: pageUrl,
+    inLanguage: locales[locale].lang,
+    isPartOf: { '@type': 'WebSite', name: 'OTZ', url: new URL('/', siteURL).href },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.nav.home, item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: heading, item: pageUrl },
+    ],
+  },
+];
+if (slug === 'download') {
+  graph.push({
+    '@type': 'SoftwareApplication',
+    name: 'OTZ',
+    softwareVersion: releaseTag,
+    description: metadata[1],
+    url: pageUrl,
+    downloadUrl: links.latest,
+    codeRepository: engine,
+    license: 'https://spdx.org/licenses/GPL-3.0-or-later.html',
+    programmingLanguage: 'Go',
+    operatingSystem: ['Windows', 'Linux', 'macOS'],
+    applicationCategory: 'DeveloperApplication',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  });
+}
+if (slug === 'servers') {
+  graph.push({
+    '@type': 'ItemList',
+    name: heading,
+    itemListElement: servers.map((server, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: server.name,
+      url: server.url,
+    })),
+  });
+}
+const structured = { '@context': 'https://schema.org', '@graph': graph };
+---
+<Base {locale} {slug} title={metadata[0]} description={metadata[1]} {structured}>
+  <article class="wrap page">
+    <header><h1>{heading}</h1><p class="lead">{lead}</p></header>
+    {slug === 'download' && <DownloadGuide {locale} />}
+    {slug === 'compare' && (
+      <>
+        <Benchmarks {locale}>
+          <MediaFigure slot="method-diagram" item={diagrams.benchmarkMethod} {locale} />
+        </Benchmarks>
+      </>
+    )}
+    {slug === 'servers' && <ServerDirectory {locale} mode="full" />}
+    {slug === 'servers/submit' && (
+      <>
+        <SubmitForm {locale} />
+        <div class="prose submit-notes">
+          <section id="rules"><h2>{p.submission.rules}</h2><ol>{p.submission.moderation.map((rule) => <li>{rule}</li>)}</ol></section>
+        </div>
+      </>
+    )}
+    {slug === 'changelog' && <ChangelogList {locale} />}
+    {slug === 'media' && (
+      <section data-filter-group>
+        <div class="segmented-filter" role="group" aria-label={t.filters} data-filters hidden>
+          <button type="button" data-filter-kind="" aria-pressed="true">{t.any}</button>
+          <button type="button" data-filter-kind="videos" aria-pressed="false">{t.videos}</button>
+          <button type="button" data-filter-kind="screenshots" aria-pressed="false">{t.screenshots}</button>
+          <button type="button" data-filter-kind="diagrams" aria-pressed="false">{t.diagrams}</button>
+        </div>
+        <div class="gallery-grid">{galleryItems.map((item) => <MediaFigure {item} {locale} featured={item === featuredVideo} />)}</div>
+        <p role="status" data-filter-status hidden>{t.noMedia}</p>
+        <FilterScript />
+      </section>
+    )}
+    {slug === 'links' && (
+      <ul class="official-links prose">
+        {officialLinks.map(({ name, href }) => <li><a href={href} rel={relFor(href)}>{name}</a>{href.startsWith('https:') && <span aria-hidden="true">↗</span>}</li>)}
+      </ul>
+    )}
+    {slug === 'roadmap' && (
+      <>
+        <Roadmap {locale} />
+        <p>{p.changelog.roadmapHint} <a class="section-link" href={path('changelog')}>{p.title.changelog}</a></p>
+        <a class="button primary" href={links.discussions} rel={relFor(links.discussions)}>Discussions ↗</a>
+      </>
+    )}
+    {slug === 'about' && (
+      <div class="prose">
+        <h2>{t.transparency}</h2>
+        <p><InlineCopy value={copy.transparency} /></p>
+        <div class="actions"><a href={links.issues} rel={relFor(links.issues)}>Issues ↗</a><a href={links.discussions} rel={relFor(links.discussions)}>Discussions ↗</a><a href={path('legal')}>{t.nav.legal} →</a></div>
+      </div>
+    )}
+    {slug === 'legal' && (
+      <div class="prose">
+        <section>
+          <h2>{p.license}</h2><p>{p.licenseCopy}</p><a href={`${engine}/blob/main/LICENSE`} rel={relFor(engine)}>GPL-3.0-or-later ↗</a>
+          <p>{t.credits} {t.independent}</p>
+        </section>
+        <section><h2>{p.privacy}</h2><p>{p.privacyCopy}</p></section>
+      </div>
+    )}
+  </article>
+</Base>
+<style>
+  .gallery-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .gallery-grid :global(.featured) { grid-column: 1 / -1; max-inline-size: none; }
+  .gallery-grid :global([data-kind="diagrams"]) { grid-column: 1 / -1; max-inline-size: 60rem; inline-size: 100%; justify-self: center; }
+  .segmented-filter { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); margin-block: 1.25rem 1.5rem; }
+  .segmented-filter button { min-block-size: 44px; padding: .35rem .85rem; background: transparent; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px); color: var(--text-2); font-weight: 500; }
+  .segmented-filter button[aria-pressed="true"] { background: var(--seg-active); color: var(--text); border-color: var(--border-strong); font-weight: 600; }
+  .segmented-filter button:hover { color: var(--text); background: var(--surface-2); }
+  @media (min-width: 48rem) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) {
+    .gallery-grid :global(.featured) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem 1.5rem; align-items: center; }
+  }
+  .prose > .actions + section, .submit-notes { margin-top: 2rem; }
+  pre + .callout { margin-top: 1rem; }
+  .official-links { display: grid; padding: 0; list-style: none; }
+  .official-links li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-block-size: 44px; border-bottom: 1px solid var(--border); margin: 0; padding: .35rem 0; }
+  .official-links li span { color: var(--text-2); }
+</style>

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { languages, locales, pathFor } from '../config';
+---
+<Base locale="en" title="OTZ" description="Choose your language." plain gate>
+  <div class="wrap page">
+    <h1>OTZ</h1>
+    <nav aria-label="Language" class="actions">
+      {languages.map((locale) => <a class="button" lang={locales[locale].lang} href={pathFor(locale)}>{locales[locale].label}</a>)}
+    </nav>
+  </div>
+</Base>

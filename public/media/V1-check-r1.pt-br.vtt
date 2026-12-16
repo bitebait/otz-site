@@ -1,0 +1,15 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+Rodamos ./otz --check numa cópia do datapack.
+
+00:00:02.000 --> 00:00:05.000
+O OTZ verifica a configuração, o banco e o Lua.
+
+00:00:05.000 --> 00:00:09.000
+Uma tag XML alterada de propósito gera um aviso
+em data/items/items.xml, na linha 28.
+
+00:00:09.000 --> 00:00:12.000
+Resumo: 0 erros, 2 avisos.
+

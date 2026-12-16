@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 680" width="420" height="680" role="img" aria-labelledby="t d">
+<title id="t">OTZ (Go) 8.60</title>
+<desc id="d">OT 8.60 → OTZ (Login 7171, Game 7172, Lua, data/, mods/) → SQL (SQLite, MySQL, MariaDB). /healthz, /metrics: 127.0.0.1:9090.</desc>
+<style>
+svg{--pg:#111317;--bg:#171A21;--ln:#69717F;--tx:#FAFAFA;--tx2:#A1A1AA;--ac:#00ADD8;--act:#00ADD8}
+text{font-family:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:18px;fill:var(--tx)}
+.t2{fill:var(--tx2);font-size:16px}.h{font-weight:700;font-size:18px}.ac{fill:var(--act)}
+.bx{fill:var(--bg);stroke:var(--ln);stroke-width:1.5}
+.hl{fill:none;stroke:var(--ac);stroke-width:2}.dash{fill:none;stroke:var(--ln);stroke-width:1.5;stroke-dasharray:6 5}
+.ar{fill:none;stroke:var(--ln);stroke-width:2}.ard{fill:none;stroke:var(--ln);stroke-width:2;stroke-dasharray:6 5}
+.ah{fill:var(--ln)}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" class="ah"/></marker></defs>
+<rect width="420" height="680" fill="var(--pg)"/>
+<rect x="20" y="20" width="380" height="68" class="bx"/>
+<text x="36" y="60" class="h">OT 8.60 (TCP)</text>
+<path d="M210 88V114" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="122" width="380" height="274" class="hl"/>
+<text x="36" y="150" class="h ac">OTZ (Go)</text>
+<rect x="36" y="166" width="348" height="56" class="bx"/>
+<text x="50" y="200" class="h">Login · 7171</text>
+<rect x="36" y="236" width="348" height="56" class="bx"/>
+<text x="50" y="270" class="h">Game · 7172</text>
+<rect x="36" y="306" width="348" height="56" class="bx"/>
+<text x="50" y="340" class="h">Lua · data/ · mods/</text>
+<path d="M210 396V422" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="430" width="380" height="110" class="bx"/>
+<text x="36" y="468" class="h">SQL</text>
+<text x="36" y="502" class="t2">SQLite · MySQL · MariaDB</text>
+<path d="M210 540V564" class="ard" marker-end="url(#a)"/>
+<rect x="20" y="572" width="380" height="84" class="dash"/>
+<text x="36" y="606" class="t2">/healthz · /metrics</text>
+<text x="36" y="632" class="t2">metricsListen 127.0.0.1:9090</text>
+</svg>

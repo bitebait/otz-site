@@ -1,0 +1,132 @@
+---
+import DefaultMarkdownContent from '@astrojs/starlight/components/MarkdownContent.astro';
+import { links, pathFor, relFor, type Locale } from '../../config';
+import { docsLanding } from '../../data/docs';
+import { docsDiagrams } from '../../data/media';
+import InlineCopy from '../InlineCopy.astro';
+import MediaFigure from '../MediaFigure.astro';
+
+const { locale, slug } = Astro.locals.starlightRoute;
+const currentLocale = (locale ?? 'en') as Locale;
+const docKey = slug.split('/').slice(1).join('/');
+const figure = docsDiagrams[docKey];
+const landing = docKey === 'docs' ? docsLanding[currentLocale] : undefined;
+const docPath = (target: string) => pathFor(currentLocale, target);
+let beforeFigure = '';
+let afterFigure = '';
+
+const migrationQuickCheck = docKey === 'docs/migration' ? {
+  en: {
+    heading: 'Check your data/ folder on a copy first',
+    body: 'Before touching a live server, copy your database, config.lua, and data/ (actions, creaturescripts, world map, items, and NPCs) into a test folder, then run a read-only check:',
+    feedback: 'Share your revision and --check output in Discussion #1',
+  },
+  es: {
+    heading: 'Comprueba primero tu carpeta data/ en una copia',
+    body: 'Antes de tocar un servidor activo, copia tu base de datos, config.lua y data/ (actions, creaturescripts, mapa, ítems y NPCs) en una carpeta de pruebas y ejecuta una revisión de solo lectura:',
+    feedback: 'Comparte tu revisión y el resultado de --check en Discussion #1',
+  },
+  'pt-br': {
+    heading: 'Teste primeiro sua pasta data/ numa cópia',
+    body: 'Antes de mexer num servidor em produção, copie seu banco, config.lua e data/ (actions, creaturescripts, mapa, itens e NPCs) para uma pasta de teste e rode a verificação somente leitura:',
+    feedback: 'Compartilhe sua revisão e o resultado do --check na Discussion #1',
+  },
+}[currentLocale] : undefined;
+
+if (figure?.afterHeading) {
+  const html = await Astro.slots.render('default');
+  // Starlight wraps section headings with their permalink. Keep the intro paragraph with the heading.
+  const sectionIntro = new RegExp(`<div class="sl-heading-wrapper level-h2"><h2 id="${figure.afterHeading}">.*?</div>(?:\\s*<p>.*?</p>)?`, 's');
+  const match = sectionIntro.exec(html);
+  if (!match) throw new Error(`Missing #${figure.afterHeading} in ${slug}.`);
+
+  const endOfIntro = match.index + match[0].length;
+  beforeFigure = html.slice(0, endOfIntro);
+  afterFigure = html.slice(endOfIntro);
+  // Expressive Code injects an empty same-origin module. Anything else is refused.
+  const prose = html.replace(/<script\b[^>]*\bsrc="\/_astro\/[^"]+\.js"[^>]*>\s*<\/script>/gi, '');
+  if (/<\s*script\b|javascript:/i.test(prose)) throw new Error(`Active content is not allowed in ${slug}.`);
+}
+---
+<DefaultMarkdownContent>
+  {migrationQuickCheck && (
+    <aside class="docs-quick-check" aria-label={migrationQuickCheck.heading}>
+      <p class="docs-quick-check-title">{migrationQuickCheck.heading}</p>
+      <p>{migrationQuickCheck.body}</p>
+      <ul class="docs-quick-check-cmds">
+        <li><strong>Linux / macOS:</strong> <code>./otz --check --config config.lua</code></li>
+        <li><strong>Windows PowerShell:</strong> <code>.\otz.exe --check --config config.lua</code></li>
+      </ul>
+      <p class="docs-quick-check-link">
+        <a href={links.datapackFeedback} rel={relFor(links.datapackFeedback)}>{migrationQuickCheck.feedback} <span aria-hidden="true">↗</span></a>
+      </p>
+    </aside>
+  )}
+  {landing ? (
+    <div class="docs-landing">
+      <p>{landing.intro}</p>
+      <aside class="docs-start">
+        <p class="docs-start-title">{landing.startTitle}</p>
+        <p>
+          {landing.startBefore} <a href={docPath('docs/install')}>{landing.installLabel}</a> {landing.startMid} <a href={docPath('docs/migration')}>{landing.migrationLabel}</a> <InlineCopy value={landing.startAfter} />
+        </p>
+        <p>
+          {landing.secondaryBefore} <a href={docPath('docs/operations')}>{landing.operationsLabel}</a> {landing.secondaryAfter}
+        </p>
+      </aside>
+      <ul class="docs-guides">
+        {landing.guides.map((guide) => (
+          <li class="docs-guide">
+            <a href={docPath(guide.slug)}>{guide.title} <span aria-hidden="true">→</span></a>
+            <p>{guide.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : figure?.afterHeading ? <Fragment set:html={beforeFigure} /> : <slot />}
+  {figure && <div class="docs-figure">
+    <MediaFigure item={figure.item} locale={currentLocale} />
+  </div>}
+  {afterFigure && <Fragment set:html={afterFigure} />}
+</DefaultMarkdownContent>
+<style>
+  .docs-quick-check {
+    margin-block: 0 1.75rem;
+    padding: 1rem 1.15rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-inline-start: 2px solid var(--accent);
+    border-radius: var(--radius);
+  }
+  .docs-quick-check-title { font-weight: 600; margin-top: 0; color: var(--text); }
+  .docs-quick-check-cmds { margin-block: .6rem; padding-inline-start: 1.25rem; }
+  .docs-quick-check-cmds li { margin-block: .3rem; }
+  .docs-quick-check-cmds code { overflow-wrap: break-word; }
+  .docs-quick-check-link { margin: .6rem 0 0; font-size: var(--fs-small); }
+  .docs-quick-check-link a { display: inline-flex; align-items: center; gap: .25rem; min-block-size: 44px; }
+  .docs-start {
+    margin-block: 0 1.25rem;
+    padding: .9rem 1rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-inline-start: 2px solid var(--accent);
+    border-radius: var(--radius, 6px);
+  }
+  .docs-start-title { font-weight: 600; margin-top: 0; color: var(--text); }
+  .docs-guide a { display: inline-flex; align-items: center; gap: .25rem; min-block-size: 44px; }
+  .docs-start p { line-height: 1.65; }
+  .docs-start p a { display: inline; min-block-size: 0; line-height: inherit; }
+  .docs-guides { list-style: none; padding: 0; display: grid; gap: 1rem; margin: 0 0 1.5rem; }
+  .docs-guide {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    background: var(--card, #171a21);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel, 10px);
+  }
+  .docs-guide p { margin: .35rem 0 0; color: var(--text-2); }
+  @media (min-width: 48rem) { .docs-guides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .docs-figure { margin-block: 2rem; }
+  .docs-figure :global(figure) { margin: 0; }
+  .docs-figure :global(figcaption) { color: var(--text-2); }
+</style>

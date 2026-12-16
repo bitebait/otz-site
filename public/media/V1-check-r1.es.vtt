@@ -1,0 +1,15 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+Ejecutamos ./otz --check en una copia del datapack.
+
+00:00:02.000 --> 00:00:05.000
+OTZ revisa la configuración, la base de datos y Lua.
+
+00:00:05.000 --> 00:00:09.000
+Una etiqueta XML incorrecta a propósito genera
+un aviso en data/items/items.xml, línea 28.
+
+00:00:09.000 --> 00:00:12.000
+Resumen: 0 errores, 2 avisos.
+

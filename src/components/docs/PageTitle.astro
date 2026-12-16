@@ -1,0 +1,39 @@
+---
+import DefaultPageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import { engine, pathFor, relFor, type Locale } from '../../config';
+import { ui } from '../../data/ui';
+
+const { entry, locale, slug } = Astro.locals.starlightRoute;
+const language = (locale ?? 'en') as Locale;
+const t = ui[language];
+const docsURL = pathFor(language, 'docs');
+const isDocsIndex = slug === `${language}/docs`;
+const source = entry.body?.match(/<!-- source: ([\w./-]+) -->/)?.[1];
+---
+<nav aria-label={t.breadcrumb}>
+  <ol>
+    <li><a href={pathFor(language)}>OTZ</a></li>
+    {isDocsIndex ? (
+      <li aria-current="page">{t.nav.docs}</li>
+    ) : (
+      <><li><a href={docsURL}>{t.nav.docs}</a></li><li aria-current="page">{entry.data.title}</li></>
+    )}
+  </ol>
+</nav>
+<div class="title-row">
+  <DefaultPageTitle />
+  {source && <a class="edit" href={`${engine}/edit/main/${source}`} rel={relFor(engine)}>{t.editOnGitHub} <span aria-hidden="true">&#x2197;&#xFE0E;</span></a>}
+</div>
+<style>
+  ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 0; margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--text-2); overflow-wrap: break-word; word-break: normal; hyphens: none; }
+  li { display: flex; align-items: center; min-inline-size: 0; margin: 0; }
+  li + li::before { content: '/' / ''; margin-inline: .5rem; color: var(--text-3); }
+  a { display: inline-flex; align-items: center; min-inline-size: 44px; min-block-size: 44px; color: var(--accent-text); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  ol a { justify-content: center; min-inline-size: 0; padding-inline: .25rem; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-top: .5rem; }
+  .title-row :global(h1) { margin: 0; min-inline-size: 0; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+  .edit { gap: .3rem; font-size: var(--fs-small); }
+  @media (min-width: 64rem) {
+    .title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  }
+</style>

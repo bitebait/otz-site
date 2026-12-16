@@ -1,0 +1,27 @@
+---
+import type { Locale } from '../config';
+import CopyButton from './CopyButton.astro';
+
+const { value, commandLocale } = Astro.props as { value: string; commandLocale?: Locale };
+const parts = value.split(/(`[^`]+`|\*\*[^*]+\*\*)/);
+---
+{parts.map((part) => {
+  if (part.startsWith('`') && part.endsWith('`')) {
+    const code = part.slice(1, -1);
+    const isUnixCommand = code.startsWith('./otz');
+    const isWindowsCommand = code.startsWith('.\\otz.exe');
+    return commandLocale && (isUnixCommand || isWindowsCommand) ? (
+      <span class="command">
+        <code><span class="prompt" aria-hidden="true">{isWindowsCommand ? '> ' : '$ '}</span>{code}</code>
+        <CopyButton command={code} locale={commandLocale} />
+      </span>
+    ) : <code>{code}</code>;
+  }
+  return part.startsWith('**') && part.endsWith('**') ? <strong>{part.slice(2, -2)}</strong> : part;
+})}
+<style>
+  code { display: inline-block; max-inline-size: 100%; overflow-x: auto; overflow-wrap: normal; white-space: nowrap; vertical-align: middle; }
+  .command { display: inline-flex; max-inline-size: 100%; align-items: center; gap: .35rem; }
+  .command code { min-inline-size: 0; }
+  .prompt { color: var(--accent-text); user-select: none; }
+</style>

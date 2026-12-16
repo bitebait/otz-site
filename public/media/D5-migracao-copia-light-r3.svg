@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 544" width="960" height="544" role="img" aria-labelledby="t d">
+<title id="t">TFS 0.4 → OTZ</title>
+<desc id="d">1: Backup SQL, config.lua, data/, mods/. 2: ./otz --check --config config.lua. 3: ./otz --config config.lua (OT 8.60 + AAC). 4: Host backup + --check.</desc>
+<style>
+svg{--pg:#FAFAFA;--bg:#F4F4F5;--bg2:#EDEDF0;--ln:#85858E;--tx:#111111;--tx2:#52525B;--ac:#007D9C;--act:#00698A}
+text{font-family:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:18px;fill:var(--tx)}
+.t2{fill:var(--tx2)}.h{font-weight:700;font-size:20px}.ac{fill:var(--act)}.big{font-size:22px}
+.bx{fill:var(--bg);stroke:var(--ln);stroke-width:1.5}.bx2{fill:var(--bg2);stroke:var(--ln);stroke-width:1.5}
+.hl{fill:none;stroke:var(--ac);stroke-width:2}.dash{fill:none;stroke:var(--ln);stroke-width:1.5;stroke-dasharray:6 5}
+.ar{fill:none;stroke:var(--ln);stroke-width:2}.ard{fill:none;stroke:var(--ln);stroke-width:2;stroke-dasharray:6 5}
+.ah{fill:var(--ln)}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" class="ah"/></marker></defs>
+<rect width="960" height="544" fill="var(--pg)"/>
+<rect x="20" y="20" width="920" height="104" class="bx"/>
+<text x="38" y="54" class="h ac">1</text>
+<text x="66" y="54" class="h">Backup</text>
+<text x="38" y="84" class="t2">SQL · config.lua · data/ · mods/</text>
+<text x="38" y="110" class="t2">TFS 0.4 → staging/</text>
+<rect x="520" y="40" width="400" height="64" class="bx2"/>
+<text x="534" y="79" class="t2">SQL + data/ + mods/</text>
+<path d="M480 124V140" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="140" width="920" height="104" class="bx"/>
+<rect x="20" y="140" width="920" height="104" class="hl"/>
+<text x="38" y="174" class="h ac">2</text>
+<text x="66" y="174" class="h">--check</text>
+<text x="38" y="204" class="t2">SQL · XML · Lua · encoding</text>
+<text x="38" y="230" class="t2">exit 0 = OK · exit 1 = ERR</text>
+<rect x="520" y="160" width="400" height="64" class="bx2"/>
+<text x="534" y="199">./otz --check --config config.lua</text>
+<path d="M480 244V260" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="260" width="920" height="104" class="bx"/>
+<text x="38" y="294" class="h ac">3</text>
+<text x="66" y="294" class="h">OT 8.60 + AAC</text>
+<text x="38" y="324" class="t2">127.0.0.1:7171 · login · save</text>
+<text x="38" y="350" class="t2">SQL · Depot · AAC · 8.60</text>
+<rect x="520" y="280" width="400" height="64" class="bx2"/>
+<text x="534" y="319">./otz --config config.lua</text>
+<path d="M480 364V380" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="380" width="920" height="104" class="bx"/>
+<text x="38" y="414" class="h ac">4</text>
+<text x="66" y="414" class="h">Host</text>
+<text x="38" y="444" class="t2">Backup → --check → ./otz</text>
+<text x="38" y="470" class="t2">7171 · 7172 (TCP)</text>
+<rect x="520" y="400" width="400" height="64" class="bx2"/>
+<text x="534" y="439">./otz --check --config config.lua</text>
+<text x="20" y="522" class="t2">TFS 0.4 → Backup → --check → OTZ</text>
+</svg>

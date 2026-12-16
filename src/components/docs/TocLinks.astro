@@ -1,0 +1,17 @@
+---
+interface Heading { slug: string; text: string; children: Heading[] }
+const { headings } = Astro.props as { headings: Heading[] };
+---
+<ul>
+  {headings.map(({ slug, text, children }) => (
+    <li>
+      <a href={`#${slug}`}>{text}</a>
+      {children.length > 0 && <Astro.self headings={children} />}
+    </li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; padding: 0; }
+  li > ul { padding-inline-start: 1rem; }
+  a { display: block; min-block-size: 44px; align-content: center; padding: .5rem .75rem; color: var(--text); overflow-wrap: break-word; word-break: normal; hyphens: none; }
+</style>

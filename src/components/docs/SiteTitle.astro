@@ -1,0 +1,11 @@
+---
+import { pathFor, type Locale } from '../../config';
+import BrandMark from '../BrandMark.astro';
+const locale = (Astro.locals.starlightRoute.locale ?? 'en') as Locale;
+---
+<a href={pathFor(locale)} class="site-title" aria-label="OTZ">
+  <BrandMark />
+</a>
+<style>
+  .site-title { color: var(--text); display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }
+</style>

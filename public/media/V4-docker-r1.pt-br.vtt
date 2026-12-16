@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.500
+Rodamos bash deploy/docker-local.sh para gerar a imagem
+do OTZ e criar redes e volumes locais.
+
+00:00:03.500 --> 00:00:07.500
+O MariaDB fica saudável, o OTZ inicia e o script
+mostra o endereço local em 127.0.0.1:7171.
+
+00:00:07.500 --> 00:00:12.000
+Em ps e logs, o MariaDB fica interno na porta 3306,
+o OTZ escuta em 127.0.0.1:7171-7172 e fica online.
+
+00:00:12.000 --> 00:00:16.000
+Rodamos bash deploy/docker-local.sh down para parar
+e remover contêineres e redes de forma limpa.

@@ -1,0 +1,111 @@
+---
+import TocLinks from './TocLinks.astro';
+const { toc, entry } = Astro.locals.starlightRoute;
+const menu = Astro.locals.t('menuButton.accessibleLabel');
+const onThisPage = Astro.locals.t('tableOfContents.onThisPage');
+const headings = toc?.items ?? [{ slug: '_top', text: entry.data.title, children: [] }];
+---
+<div class="mobile-nav print:hidden" data-docs-mobile>
+  <button class="header-menu" type="button" data-docs-menu aria-label={menu} aria-expanded="false" aria-controls="starlight__sidebar">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+  <button class="toolbar-menu" type="button" data-docs-menu aria-expanded="false" aria-controls="starlight__sidebar">{menu}</button>
+  <details>
+    <summary>{onThisPage}</summary>
+    <div class="toc-panel">
+      <TocLinks {headings} />
+    </div>
+  </details>
+</div>
+<script>
+  const toolbar = document.querySelector<HTMLElement>('[data-docs-mobile]');
+  const toc = toolbar?.querySelector('details');
+  const main = document.querySelector<HTMLElement>('.main-frame');
+  if (toolbar && toc && main) {
+    const menuButtons = toolbar.querySelectorAll<HTMLButtonElement>('[data-docs-menu]');
+    let menuTrigger: HTMLButtonElement | undefined;
+    const setMenuOpen = (open: boolean) => {
+      menuButtons.forEach((button) => button.setAttribute('aria-expanded', String(open)));
+      document.body.toggleAttribute('data-mobile-menu-expanded', open);
+      main.inert = open;
+    };
+
+    menuButtons.forEach((button) => button.addEventListener('click', () => {
+      const open = !document.body.hasAttribute('data-mobile-menu-expanded');
+      toc.open = false;
+      menuTrigger = button;
+      setMenuOpen(open);
+    }));
+
+    toc.addEventListener('toggle', () => {
+      if (toc.open) setMenuOpen(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && (!toc.contains(event.target) || event.target.closest('.toc-panel a'))) {
+        toc.open = false;
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (toc.open) {
+        toc.open = false;
+        toc.querySelector('summary')?.focus();
+      } else if (document.body.hasAttribute('data-mobile-menu-expanded')) {
+        setMenuOpen(false);
+        menuTrigger?.focus();
+      }
+    });
+    matchMedia('(min-width: 50rem)').addEventListener('change', ({ matches }) => {
+      if (matches) {
+        toc.open = false;
+        setMenuOpen(false);
+      }
+    });
+  }
+</script>
+<style>
+  .mobile-nav { display: none; }
+  @media (width < 50rem) {
+    .mobile-nav {
+      position: fixed;
+      inset: var(--sl-nav-height) 0 auto;
+      z-index: calc(var(--sl-z-index-navbar) + 1);
+      height: var(--sl-mobile-toc-height);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      padding-inline: var(--sl-nav-pad-x);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    button, summary { padding: .5rem; border: 0; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+    summary { display: flex; align-items: center; min-height: 100%; gap: .5rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ''; inline-size: .45em; block-size: .45em; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+    details[open] summary::after { transform: rotate(225deg); }
+    .toolbar-menu[aria-expanded='true'], details[open] summary { color: var(--accent-text); }
+    .header-menu {
+      position: fixed;
+      inset-block-start: calc((var(--sl-nav-height) - 44px) / 2);
+      inset-inline-end: var(--sl-nav-pad-x);
+      display: grid;
+      place-content: center;
+      inline-size: 44px;
+      block-size: 44px;
+      padding: 0;
+    }
+    .toc-panel {
+      position: absolute;
+      inset: 100% 0 auto;
+      max-block-size: calc(100dvh - var(--sl-nav-height) - var(--sl-mobile-toc-height));
+      padding: .5rem var(--sl-nav-pad-x);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>

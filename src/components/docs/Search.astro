@@ -1,0 +1,22 @@
+---
+import DefaultSearch from '@astrojs/starlight/components/Search.astro';
+---
+<DefaultSearch {...Astro.props} />
+<script>
+  const searchButton = document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]');
+  const shortcut = searchButton?.querySelector('kbd');
+
+  if (searchButton && shortcut) {
+    shortcut.textContent = '/';
+    searchButton.setAttribute('aria-keyshortcuts', `/ ${searchButton.getAttribute('aria-keyshortcuts')}`);
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+      if (document.querySelector('dialog[open]') || searchButton.disabled) return;
+
+      event.preventDefault();
+      searchButton.click();
+    });
+  }
+</script>

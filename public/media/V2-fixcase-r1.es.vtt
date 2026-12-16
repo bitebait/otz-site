@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+La revisión detecta dos nombres que no coinciden.
+La referencia al script está en actions.xml, línea 4.
+
+00:00:03.000 --> 00:00:05.000
+--fix-case muestra los dos cambios de nombre.
+
+00:00:05.000 --> 00:00:10.000
+Escribe yes para confirmar cada cambio.
+
+00:00:10.000 --> 00:00:14.000
+La nueva revisión muestra 0 errores y 0 avisos.

@@ -1,0 +1,503 @@
+---
+import { pathFor, type Locale } from '../config';
+import { pages } from '../data/pages';
+import release from '../data/release.json';
+
+const { locale } = Astro.props as { locale: Locale };
+const copy = pages[locale].submission;
+const form = copy.form;
+const version = /^v\d+\.\d+\.\d+$/.test(release.tag) ? release.tag : '';
+const siteKeyRaw = String(process.env.PUBLIC_TURNSTILE_SITE_KEY || '').trim();
+const siteKey = /^[0-9A-Za-z_-]{8,200}$/.test(siteKeyRaw) ? siteKeyRaw : '';
+const messages = JSON.stringify({
+  submit: form.submit,
+  submitting: form.submitting,
+  errors: form.errors,
+});
+const regions = ['BR', 'LATAM', 'NA', 'EU', 'AS', 'OC', 'AF'] as const;
+const styles = ['Real Map', 'Baiak', 'Custom', 'PvP', 'Outro'] as const;
+const arrow = '\u2197\uFE0E';
+---
+<form class="panel server-form" method="post" action="/api/submit-server" data-locale={locale} data-site-key={siteKey} data-messages={messages} aria-describedby="required-note">
+  <p class="req-note" id="required-note">{form.requiredNote}</p>
+  <div id="submit-alert" class="callout err" role="alert" tabindex="-1" hidden></div>
+  <div id="submit-success" class="callout ok" role="status" tabindex="-1" hidden>
+    <p><strong>{form.success.title}</strong></p>
+    <p>{form.success.body}</p>
+    <p><a id="pr-link" class="section-link" rel="noopener noreferrer" hidden>{form.success.trackLink} <span aria-hidden="true">{arrow}</span></a></p>
+    <div class="actions">
+      <button type="button" class="button" id="submit-reset">{form.reset}</button>
+      <a class="section-link" href={pathFor(locale, 'servers')}>{form.backToServers}</a>
+    </div>
+  </div>
+  <div id="form-body">
+    <fieldset class="form-section">
+      <legend class="label">{form.requiredGroup}</legend>
+      <div class="fields">
+        <div class="field">
+          <label for="server-name">{form.fields.name.label} <span aria-hidden="true">*</span></label>
+          <input id="server-name" name="name" type="text" required minlength="2" maxlength="40" autocomplete="organization" placeholder={form.fields.name.placeholder} aria-describedby="name-help" />
+          <p class="field-help" id="name-help">{form.fields.name.help}</p>
+        </div>
+        <div class="field">
+          <label for="server-url">{form.fields.url.label} <span aria-hidden="true">*</span></label>
+          <input id="server-url" name="url" type="url" required inputmode="url" maxlength="200" placeholder={form.fields.url.placeholder} aria-describedby="url-help" />
+          <p class="field-help" id="url-help">{form.fields.url.help}</p>
+        </div>
+        <div class="field">
+          <label for="server-region">{form.fields.region.label} <span aria-hidden="true">*</span></label>
+          <select id="server-region" name="region" required aria-describedby="region-help">
+            <option value="">{form.fields.region.placeholder}</option>
+            {regions.map((region) => <option value={region}>{form.regions[region]}</option>)}
+          </select>
+          <p class="field-help" id="region-help">{form.fields.region.help}</p>
+        </div>
+        <div class="field">
+          <label for="server-style">{form.fields.style.label} <span aria-hidden="true">*</span></label>
+          <select id="server-style" name="style" required aria-describedby="style-help">
+            <option value="">{form.fields.style.placeholder}</option>
+            {styles.map((style) => <option value={style}>{form.styles[style]}</option>)}
+          </select>
+          <p class="field-help" id="style-help">{form.fields.style.help}</p>
+        </div>
+        <div class="field span-full" id="style-other-field" hidden>
+          <label for="style-other">{form.fields.style_other.label} <span aria-hidden="true">*</span></label>
+          <input id="style-other" name="style_other" type="text" maxlength="20" disabled placeholder={form.fields.style_other.placeholder} aria-describedby="style-other-help" />
+          <p class="field-help" id="style-other-help">{form.fields.style_other.help}</p>
+        </div>
+        <div class="field span-full">
+          <label for="server-rates">{form.fields.rates.label} <span aria-hidden="true">*</span></label>
+          <input id="server-rates" name="rates" type="text" required maxlength="80" placeholder={form.fields.rates.placeholder} aria-describedby="rates-help" />
+          <p class="field-help" id="rates-help">{form.fields.rates.help}</p>
+        </div>
+        <div class="field span-full">
+          <div class="label-row">
+            <label for="server-description">{form.fields.description.label} <span aria-hidden="true">*</span></label>
+            <span class="counter mono" id="description-count">0/200</span>
+          </div>
+          <textarea id="server-description" name="description" rows="3" required maxlength="200" placeholder={form.fields.description.placeholder} aria-describedby="description-help"></textarea>
+          <p class="field-help" id="description-help">{form.fields.description.help}</p>
+        </div>
+      </div>
+    </fieldset>
+    <details class="optional-fields">
+      <summary>{form.optionalGroup}</summary>
+      <fieldset class="form-section flat">
+        <legend class="clip">{form.optionalGroup}</legend>
+        <div class="fields">
+          <div class="field">
+            <label for="login-port">{form.fields.login_port.label}</label>
+            <input id="login-port" class="mono" name="login_port" type="text" inputmode="numeric" spellcheck="false" maxlength="5" placeholder={form.fields.login_port.placeholder} aria-describedby="login-port-help" />
+            <p class="field-help" id="login-port-help">{form.fields.login_port.help}</p>
+          </div>
+          <div class="field">
+            <label for="game-port">{form.fields.game_port.label}</label>
+            <input id="game-port" class="mono" name="game_port" type="text" inputmode="numeric" spellcheck="false" maxlength="5" placeholder={form.fields.game_port.placeholder} aria-describedby="game-port-help" />
+            <p class="field-help" id="game-port-help">{form.fields.game_port.help}</p>
+          </div>
+          <div class="field">
+            <label for="server-version">{form.fields.otz_version.label}</label>
+            <input id="server-version" class="mono" name="otz_version" type="text" spellcheck="false" value={version} placeholder={form.fields.otz_version.placeholder} aria-describedby="version-help" />
+            <p class="field-help" id="version-help">{form.fields.otz_version.help}</p>
+          </div>
+          <div class="field">
+            <label for="server-contact">{form.fields.contact.label}</label>
+            <input id="server-contact" name="contact" type="text" maxlength="200" placeholder={form.fields.contact.placeholder} aria-describedby="contact-help" />
+            <p class="field-help" id="contact-help">{form.fields.contact.help}</p>
+          </div>
+        </div>
+      </fieldset>
+    </details>
+    <fieldset class="form-section">
+      <legend class="clip">{form.submit}</legend>
+      <div class="fields">
+        <label class="choice span-full" for="server-consent">
+          <input id="server-consent" name="consent" type="checkbox" required />
+          <span>{form.fields.consent.label} <a href="#rules">{copy.rules}</a></span>
+        </label>
+        {siteKey ? (
+          <div class="field span-full">
+            <p id="captcha-label">{form.fields.captcha.label}</p>
+            <div id="turnstile-slot" tabindex="-1" aria-labelledby="captcha-label"></div>
+            <p class="field-help" id="captcha-help">{form.fields.captcha.help}</p>
+          </div>
+        ) : (
+          <div class="callout info span-full"><p>{form.previewNotice}</p></div>
+        )}
+        <div class="span-full">
+          <button class="button primary" id="submit-button" type="submit" disabled={!siteKey}>{form.submit}</button>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+  <div class="hp-field" aria-hidden="true">
+    <label for="website-hp">{form.fields.website_hp.label}</label>
+    <input id="website-hp" name="website_hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  </div>
+</form>
+<noscript><p class="callout">{form.noJsNotice}</p></noscript>
+<script>
+  type Messages = {
+    submit: string;
+    submitting: string;
+    errors: Record<string, string>;
+  };
+  type Turnstile = {
+    render: (el: HTMLElement, options: Record<string, unknown>) => string;
+    remove: (id: string) => void;
+    reset: (id: string) => void;
+  };
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  const form = document.querySelector<HTMLFormElement>('form.server-form');
+  if (form) {
+    const locale = form.dataset.locale || 'en';
+    const siteKey = form.dataset.siteKey || '';
+    let messages: Messages = { submit: '', submitting: '', errors: {} };
+    try {
+      messages = JSON.parse(form.dataset.messages || '') as Messages;
+    } catch {
+      messages = { submit: '', submitting: '', errors: {} };
+    }
+    form.noValidate = true;
+    let busy = false;
+    let token = '';
+    let widgetId = '';
+    let renderedTheme = '';
+    const turnstile = () => (window as Window & { turnstile?: Turnstile }).turnstile;
+    const control = (name: string) => form.elements.namedItem(name) as Control;
+    const alertBox = document.getElementById('submit-alert');
+    const successBox = document.getElementById('submit-success');
+    const formBody = document.getElementById('form-body');
+    const submitButton = document.getElementById('submit-button');
+    const description = control('description') as HTMLTextAreaElement;
+    const counter = document.getElementById('description-count');
+    const style = control('style') as HTMLSelectElement;
+    const other = control('style_other') as HTMLInputElement;
+    const otherWrap = document.getElementById('style-other-field');
+    const trackLink = document.getElementById('pr-link');
+
+    const count = () => {
+      if (counter) counter.textContent = `${description.value.length}/200`;
+    };
+    const syncStyle = () => {
+      const show = style.value === 'Outro';
+      if (otherWrap) otherWrap.hidden = !show;
+      other.disabled = !show;
+      other.required = show;
+      if (!show) other.value = '';
+    };
+    const theme = () => {
+      const explicit = document.documentElement.dataset.theme;
+      if (explicit === 'light' || explicit === 'dark') return explicit;
+      return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    };
+    const mark = (el: Control | null, invalid: boolean) => {
+      if (!el) return;
+      if (invalid) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+      el.closest('.field')?.classList.toggle('is-invalid', invalid);
+      el.closest('.choice')?.classList.toggle('is-invalid', invalid);
+    };
+    const clearMarks = () => {
+      for (const el of form.querySelectorAll<Control>('input, select, textarea')) mark(el, false);
+    };
+    const isHttps = (value: string) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && url.hostname.includes('.');
+      } catch {
+        return false;
+      }
+    };
+    const validPort = (value: string) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535;
+    const plainEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    const versionOf = (raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      const normalized = /^\d+\.\d+\.\d+$/.test(trimmed) ? `v${trimmed}` : trimmed;
+      return /^v\d+\.\d+\.\d+$/.test(normalized) ? normalized : null;
+    };
+    const contactOf = (raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      if (isHttps(trimmed) || /^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed)) return trimmed;
+      if (plainEmail.test(trimmed)) return `mailto:${trimmed}`;
+      return null;
+    };
+    const firstInvalid = () => {
+      clearMarks();
+      let first: Control | null = null;
+      const fail = (el: Control | null) => {
+        mark(el, true);
+        if (!first && el) first = el;
+      };
+      const name = control('name').value.trim();
+      if (name.length < 2 || name.length > 40) fail(control('name'));
+      if (!isHttps(control('url').value.trim())) fail(control('url'));
+      if (!control('region').value) fail(control('region'));
+      if (!control('style').value) fail(control('style'));
+      const custom = other.value.trim();
+      if (style.value === 'Outro' && (custom.length < 1 || custom.length > 20)) fail(other);
+      const rates = control('rates').value.trim();
+      if (rates.length < 1 || rates.length > 80) fail(control('rates'));
+      const blurb = description.value.trim();
+      if (blurb.length < 1 || blurb.length > 200) fail(description);
+      for (const portName of ['login_port', 'game_port']) {
+        const raw = control(portName).value.trim();
+        if (raw && !validPort(raw)) fail(control(portName));
+      }
+      if (versionOf(control('otz_version').value) === null) fail(control('otz_version'));
+      if (contactOf(control('contact').value) === null) fail(control('contact'));
+      if (!(control('consent') as HTMLInputElement).checked) fail(control('consent'));
+      return first;
+    };
+    const portValue = (name: string) => {
+      const raw = control(name).value.trim();
+      return validPort(raw) ? Number(raw) : undefined;
+    };
+    const payload = () => {
+      const body: Record<string, unknown> = {
+        name: control('name').value.trim(),
+        url: control('url').value.trim(),
+        region: control('region').value,
+        style: control('style').value,
+        rates: control('rates').value.trim(),
+        description: description.value.trim(),
+        locale,
+        consent: true,
+        turnstile_token: token,
+      };
+      const version = versionOf(control('otz_version').value);
+      if (version) body.otz_version = version;
+      if (style.value === 'Outro') body.style_other = other.value.trim();
+      const contact = contactOf(control('contact').value);
+      if (contact) body.contact = contact;
+      const login = portValue('login_port');
+      const game = portValue('game_port');
+      if (login) body.login_port = login;
+      if (game) body.game_port = game;
+      const honeypot = control('website_hp').value;
+      if (honeypot.trim()) body.website_hp = honeypot;
+      return body;
+    };
+    const showAlert = (code: string, focusAlert: boolean) => {
+      if (!alertBox) return;
+      alertBox.hidden = false;
+      alertBox.textContent = messages.errors[code] || messages.errors.invalid_input || '';
+      if (focusAlert) alertBox.focus();
+    };
+    const showSuccess = (url: string) => {
+      if (trackLink instanceof HTMLAnchorElement) {
+        if (url) {
+          trackLink.href = url;
+          trackLink.hidden = false;
+        } else {
+          trackLink.hidden = true;
+        }
+      }
+      if (formBody) formBody.hidden = true;
+      if (alertBox) alertBox.hidden = true;
+      if (successBox) {
+        successBox.hidden = false;
+        successBox.focus();
+      }
+    };
+    const setBusy = (state: boolean) => {
+      busy = state;
+      form.setAttribute('aria-busy', state ? 'true' : 'false');
+      for (const fieldset of form.querySelectorAll('fieldset')) fieldset.disabled = state;
+      if (submitButton) {
+        submitButton.toggleAttribute('disabled', state || !siteKey);
+        submitButton.textContent = state ? messages.submitting : messages.submit;
+      }
+      if (!state) syncStyle();
+    };
+    const mount = () => {
+      const api = turnstile();
+      const slot = document.getElementById('turnstile-slot');
+      if (!api || !slot || !siteKey) return;
+      const next = theme();
+      if (widgetId && renderedTheme === next) return;
+      if (widgetId) api.remove(widgetId);
+      token = '';
+      widgetId = api.render(slot, {
+        sitekey: siteKey,
+        action: 'submit-server',
+        theme: next,
+        size: 'flexible',
+        callback: (value: string) => { token = value; },
+        'expired-callback': () => { token = ''; },
+        'error-callback': () => { token = ''; },
+      });
+      renderedTheme = next;
+    };
+    const errorCode = (status: number, code: unknown) => {
+      const known = ['invalid_input', 'captcha_failed', 'duplicate_server', 'queue_full', 'submission_unavailable', 'upstream_error'];
+      if (typeof code === 'string' && known.includes(code)) return code;
+      if (status === 429) return 'queue_full';
+      if (status === 409) return 'duplicate_server';
+      if (status === 403) return 'captcha_failed';
+      if (status === 503) return 'submission_unavailable';
+      if (status >= 500) return 'upstream_error';
+      return 'invalid_input';
+    };
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy || !siteKey) return;
+      const invalid = firstInvalid();
+      if (invalid) {
+        showAlert('invalid_input', false);
+        const details = invalid.closest('details');
+        if (details instanceof HTMLDetailsElement) details.open = true;
+        invalid.focus();
+        return;
+      }
+      if (!token) {
+        showAlert('captcha_missing', false);
+        document.getElementById('turnstile-slot')?.focus();
+        return;
+      }
+      const body = payload();
+      setBusy(true);
+      try {
+        const response = await fetch('/api/submit-server', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify(body),
+        });
+        let data: { error?: unknown; url?: unknown } = {};
+        try {
+          data = await response.json() as { error?: unknown; url?: unknown };
+        } catch {
+          data = {};
+        }
+        const pull = typeof data.url === 'string' && /^https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/\d+$/.test(data.url) ? data.url : '';
+        if (response.ok) {
+          setBusy(false);
+          showSuccess(pull);
+          return;
+        }
+        const code = errorCode(response.status, data.error);
+        setBusy(false);
+        showAlert(code, true);
+        if (code === 'captcha_failed' && widgetId) turnstile()?.reset(widgetId);
+        if (code === 'captcha_failed') token = '';
+      } catch {
+        setBusy(false);
+        showAlert('network', true);
+      }
+    });
+    document.getElementById('submit-reset')?.addEventListener('click', () => {
+      form.reset();
+      token = '';
+      syncStyle();
+      count();
+      clearMarks();
+      if (successBox) successBox.hidden = true;
+      if (formBody) formBody.hidden = false;
+      if (alertBox) alertBox.hidden = true;
+      if (trackLink instanceof HTMLAnchorElement) trackLink.hidden = true;
+      if (widgetId) turnstile()?.reset(widgetId);
+      control('name').focus();
+    });
+    form.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) mark(target, false);
+    });
+    style.addEventListener('change', syncStyle);
+    description.addEventListener('input', count);
+    if (siteKey) {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.addEventListener('load', () => mount());
+      document.head.appendChild(script);
+      new MutationObserver(mount).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      matchMedia('(prefers-color-scheme: light)').addEventListener('change', mount);
+    }
+    syncStyle();
+    count();
+  }
+</script>
+<style>
+  .server-form { position: relative; max-inline-size: 46rem; padding: .75rem; }
+  .req-note, .field-help { margin: 0; color: var(--text-2); font-size: var(--fs-small); line-height: 1.5; }
+  .req-note { margin-bottom: 1rem; }
+  .callout { margin-bottom: 1rem; }
+  .callout.err { border-inline-start-color: var(--err); }
+  .callout.ok { border-inline-start-color: var(--ok); }
+  .callout.info { border-inline-start: 2px solid var(--accent); background: var(--surface-1); }
+  .form-section { border: 0; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid var(--border); min-inline-size: 0; }
+  .form-section:first-of-type { border-top: 0; padding-top: 0; }
+  .form-section.flat { border-top: 0; padding-top: .75rem; }
+  legend.label { margin-bottom: .85rem; color: var(--text-2); }
+  .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .span-full { grid-column: 1 / -1; }
+  .field { display: grid; gap: .35rem; min-inline-size: 0; align-content: start; }
+  .label-row { display: flex; justify-content: space-between; gap: .75rem; align-items: baseline; }
+  .label-row label, .field > label { font-weight: 600; }
+  .counter { color: var(--text-2); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  .server-form :is(input:not([type="checkbox"]), select, textarea) {
+    width: 100%;
+    max-inline-size: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: max(1rem, var(--fs-body));
+  }
+  .server-form :is(input:not([type="checkbox"]), select) {
+    block-size: 44px;
+    padding-block: 0;
+    padding-inline: .75rem;
+    line-height: 42px;
+  }
+  :global(:root[data-theme="light"]) .server-form :is(input:not([type="checkbox"]), select, textarea) {
+    background: var(--card);
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .server-form :is(input:not([type="checkbox"]), select, textarea) {
+      background: var(--card);
+    }
+  }
+  .server-form textarea { min-block-size: 44px; padding: .55rem .75rem; line-height: 1.5; resize: vertical; }
+  .server-form ::placeholder { color: var(--text-3); }
+  .is-invalid :is(input:not([type="checkbox"]), select, textarea) { border-color: var(--err); }
+  .is-invalid.choice input { outline: 2px solid var(--err); outline-offset: 2px; }
+  .is-invalid .field-help { color: var(--err); }
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: .55rem;
+    min-block-size: 44px;
+    padding-block: .55rem;
+    padding-inline: .5rem;
+  }
+  .choice input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    min-block-size: 1.25rem;
+    width: 1.25rem;
+    padding: 0;
+    accent-color: var(--accent);
+    flex: none;
+  }
+  .choice span { min-inline-size: 0; }
+  .choice a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  #turnstile-slot { min-block-size: 65px; max-inline-size: 100%; }
+  #submit-button { width: 100%; }
+  #submit-button:disabled { opacity: .55; cursor: not-allowed; }
+  .optional-fields { margin-top: 1rem; }
+  .optional-fields > summary { display: flex; align-items: center; min-block-size: 44px; font-weight: 600; }
+  .hp-field { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .clip { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (min-width: 30rem) { #submit-button { width: auto; min-inline-size: 11rem; } }
+  @media (min-width: 48rem) {
+    .server-form { padding: clamp(1rem, 3vw, 1.5rem); }
+    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .server-form :is(input, select, textarea, button, a) { transition: none; }
+  }
+</style>

@@ -1,0 +1,266 @@
+{
+  "entries": [
+    {
+      "tag": "v0.2.0",
+      "date": "2026-12-15",
+      "summary": {
+        "en": "Selective house saves, off-queue monster XML prep during daily Global Save, automatic GC tuning for large maps, text keys in Lua storage, official GHCR Docker images and flood and teleport-loop guards.",
+        "es": "Guardado selectivo de casas, preparación de XML de monstruos fuera de la cola en Global Save, ajuste automático de GC para mapas grandes, claves de texto en storage Lua, imágenes Docker oficiales en GHCR y defensas contra abusos y bucles.",
+        "pt-br": "Saves seletivos de casas, preparo de XML de monstros fora da fila no Global Save, ajuste automático de GC para mapas grandes, chaves de texto no storage Lua, imagens Docker oficiais no GHCR e proteção contra abusos e loops."
+      },
+      "tldr": {
+        "en": [
+          "Saves skip unchanged houses and prepare monster XML off the main game queue during daily Global Save.",
+          "Automatic GC tuning activates above 768 MiB live memory; Lua storage now accepts text keys.",
+          "Official multi-arch Docker images on GHCR and docker compose -f docker-compose.local.yml for local tests on Linux, macOS and Windows.",
+          "Stops teleport loops, caps IP tracking tables, fixes server list statusTimeout (5 s) and clears NPC logout errors."
+        ],
+        "es": [
+          "El guardado omite casas sin cambios y prepara los XML de monstruos fuera de la cola en el Global Save diario.",
+          "El ajuste automático de GC actúa sobre 768 MiB de memoria activa; el storage Lua acepta claves de texto.",
+          "Imágenes Docker oficiales multiarquitectura en GHCR y docker compose -f docker-compose.local.yml para pruebas locales en Linux, macOS y Windows.",
+          "Corta bucles de teletransporte, acota tablas de IP, ajusta statusTimeout a 5 s y corrige el foco de NPC al salir."
+        ],
+        "pt-br": [
+          "O save pula casas inalteradas e prepara os XML de monstros fora da fila principal no Global Save diário.",
+          "O ajuste automático de GC atua acima de 768 MiB de memória ativa; o storage Lua agora aceita chaves de texto.",
+          "Imagens Docker oficiais multiarquitetura no GHCR e docker compose -f docker-compose.local.yml para testes locais no Linux, macOS e Windows.",
+          "Corta loops de teleporte, limita tabelas de IP, ajusta statusTimeout para 5 s e corrige o foco de NPC no logout."
+        ]
+      },
+      "sections": {
+        "highlights": {
+          "en": [
+            "Text storage keys: Lua creature and global storage accept text keys alongside numeric keys using auxiliary tables, keeping existing integer schemas intact.",
+            "Anti-push delay: opt-in antiPushDelay (in milliseconds, off by default, reloadable) in config.lua limits rapid item movement between tiles and inventory.",
+            "TFS 0.4 r3884 support: items.xml reads pickupable, text and date attributes (keeping cleared text blank after reload), plus optional r3884 Lua skill, health, mana and soul arguments.",
+            "Official Docker images and local Compose: attested linux/amd64 and linux/arm64 images at ghcr.io/bitebait/otz, OTZ_IMAGE support in Compose and docker compose -f docker-compose.local.yml on Linux, macOS and Windows.",
+            "Recursive dodirectory: loads scripts from the configured data directory with an optional recursive flag while blocking nested symlinks and Windows junctions."
+          ],
+          "es": [
+            "Claves de texto en storage: el almacenamiento Lua de criaturas y global acepta claves de texto junto a las numéricas mediante tablas auxiliares sin alterar los esquemas actuales.",
+            "Retardo anti-push: la opción antiPushDelay en config.lua (en milisegundos, desactivada por defecto y recargable) limita el movimiento rápido de objetos entre suelo e inventario.",
+            "Soporte TFS 0.4 r3884: items.xml lee pickupable, text y date (manteniendo textos borrados al recargar) y Lua admite los argumentos opcionales de skill, vida, maná y soul.",
+            "Imágenes Docker oficiales y Compose local: imágenes con atestación linux/amd64 y linux/arm64 en ghcr.io/bitebait/otz, soporte OTZ_IMAGE en Compose y docker compose -f docker-compose.local.yml en Linux, macOS y Windows.",
+            "dodirectory recursivo: carga scripts desde la carpeta data con opción recursiva, bloqueando enlaces simbólicos y junctions internos."
+          ],
+          "pt-br": [
+            "Chaves de texto no storage: o storage Lua de criaturas e global aceita chaves de texto junto às numéricas em tabelas auxiliares, preservando os schemas atuais.",
+            "Atraso anti-push: a opção antiPushDelay no config.lua (em milissegundos, desligada por padrão e recarregável) limita o movimento rápido de itens entre chão e inventário.",
+            "Suporte TFS 0.4 r3884: items.xml lê pickupable, text e date (mantendo textos apagados após reload) e Lua aceita os argumentos opcionais de skill, vida, mana e soul.",
+            "Imagens Docker oficiais e Compose local: imagens com atestação linux/amd64 e linux/arm64 em ghcr.io/bitebait/otz, suporte a OTZ_IMAGE no Compose e docker compose -f docker-compose.local.yml no Linux, macOS e Windows.",
+            "dodirectory recursivo: carrega scripts da pasta data com opção recursiva, bloqueando symlinks e junctions internos."
+          ]
+        },
+        "performance": {
+          "en": [
+            "Automatic GC tuning: when neither GOGC nor GOMEMLIMIT is set, OTZ lowers GOGC once after startup (floor 60) if live memory exceeds 768 MiB, with no hard memory cap.",
+            "Selective house saves: after a successful world save, subsequent saves skip unchanged house ownership, access lists and items.",
+            "Off-queue Global Save prep and single-pass reload: prepares monster XML off the game queue during daily Global Save; full reloads parse each monster XML file once.",
+            "Bounded item decay: processes up to 4,096 items per pass and lets other game tasks run between passes while keeping decay order.",
+            "Direct private messages: opening a private chat with an online player no longer queries the database or waits for a world save.",
+            "Short status XML cache and lean Lua tables: caches identical status XML replies for under one second (keeping IP rate limits) and cuts allocations in Lua position and outfit tables."
+          ],
+          "es": [
+            "Ajuste automático de GC: sin GOGC ni GOMEMLIMIT definidos, OTZ reduce GOGC una vez tras el arranque (mínimo 60) si la memoria activa supera 768 MiB, sin tope rígido.",
+            "Guardado selectivo de casas: tras un guardado de mundo exitoso, los siguientes omiten propietarios, accesos y objetos de casas sin cambios.",
+            "Global Save fuera de la cola y recarga directa: prepara XML de monstruos fuera de la cola del juego durante el Global Save; la recarga completa lee cada XML una sola vez.",
+            "Decay en lotes acotados: procesa hasta 4.096 objetos por pasada y deja avanzar otras tareas del juego entre ciclos manteniendo el orden.",
+            "Mensajes privados directos: abrir chat privado con un jugador conectado ya no consulta la base de datos ni espera un guardado del mundo.",
+            "Caché breve de XML de estado y tablas Lua limpias: reutiliza el XML de estado por menos de un segundo (manteniendo límites por IP) y reduce asignaciones en tablas Lua de posición y atuendo."
+          ],
+          "pt-br": [
+            "Ajuste automático de GC: sem GOGC nem GOMEMLIMIT definidos, o OTZ reduz o GOGC uma vez após o boot (piso 60) se a memória ativa passar de 768 MiB, sem limite rígido.",
+            "Saves seletivos de casas: após um save de mundo bem-sucedido, os seguintes pulam posse, listas de acesso e itens de casas que não mudaram.",
+            "Global Save fora da fila e reload direto: prepara XML de monstros fora da fila principal durante o Global Save; o reload completo lê cada XML de monstro uma só vez.",
+            "Decay em lotes limitados: processa até 4.096 itens por ciclo e libera outras tarefas do jogo entre passadas, mantendo a ordem original.",
+            "Mensagens privadas diretas: abrir conversa privada com um jogador online não consulta mais o banco de dados nem espera um save de mundo.",
+            "Cache curto de XML de status e tabelas Lua enxutas: reaproveita o XML de status por menos de um segundo (mantendo limites por IP) e reduz alocações em tabelas Lua de posição e outfit."
+          ]
+        },
+        "security": {
+          "en": [
+            "Teleport loop protection: stops portals sending a creature or item back through a teleport already used in the same move (warning at most once per minute) and stops nested doTeleportThing chains after 64 calls.",
+            "Capped IP tracking: connection-rate limiting and accountManagerMaxAccountsPerIP cap tracked IPs at 65,536, refusing untracked IPs when full without evicting active blocks.",
+            "Extended opcode limits: discards client extended opcodes (0x32) above 8,192 bytes or 32 per second (burst 64) before the game queue without dropping valid sessions.",
+            "MySQL and MariaDB session hardening: Lua db.query/db.storeQuery session commands (SET, USE, CALL, START TRANSACTION) do not return their connection to the pool; startup OPTIMIZE TABLE escapes backticks.",
+            "Login RSA failure handling: closes connections on failed login RSA decryption as invalid packets and throttles repeated warnings per IP to once per minute."
+          ],
+          "es": [
+            "Protección contra bucles de teletransporte: frena portales que repiten un teletransporte en el mismo movimiento (aviso máximo una vez por minuto) y corta cadenas de doTeleportThing tras 64 llamadas.",
+            "Seguimiento de IPs acotado: la tabla de tasa de conexiones y accountManagerMaxAccountsPerIP limitan a 65.536 IPs y rechazan nuevas si se llenan, sin borrar bloqueos activos.",
+            "Límites en opcodes extendidos: descarta opcodes extendidos (0x32) mayores de 8.192 bytes o de 32 por segundo (ráfaga 64) antes de la cola del juego sin cerrar sesiones válidas.",
+            "Protección de sesiones MySQL y MariaDB: sentencias de sesión en Lua (SET, USE, CALL, START TRANSACTION) no devuelven la conexión al pool; OPTIMIZE TABLE escapa comillas invertidas.",
+            "Gestión de fallos RSA en login: cierra la conexión como paquete inválido ante descifrado RSA fallido y limita avisos repetidos por IP a una vez por minuto."
+          ],
+          "pt-br": [
+            "Proteção contra loops de teleporte: bloqueia portais que repetem um teleporte no mesmo movimento (aviso no máximo uma vez por minuto) e corta cadeias de doTeleportThing após 64 chamadas.",
+            "Rastreamento de IPs limitado: a tabela de taxa de conexões e accountManagerMaxAccountsPerIP limitam a 65.536 IPs e recusam novos quando cheias, sem perder bloqueios ativos.",
+            "Limites em opcodes estendidos: descarta opcodes estendidos (0x32) acima de 8.192 bytes ou de 32 por segundo (rajada 64) antes da fila do jogo sem derrubar sessões válidas.",
+            "Proteção de sessões MySQL e MariaDB: comandos de sessão em Lua (SET, USE, CALL, START TRANSACTION) não devolvem a conexão ao pool; o OPTIMIZE TABLE no boot escapa crases.",
+            "Tratamento de falhas RSA no login: encerra a conexão como pacote inválido em falha RSA e limita alertas repetidos do mesmo IP a uma vez por minuto."
+          ]
+        },
+        "fixes": {
+          "en": [
+            "Server list statusTimeout: defaults to 5 seconds per IP (statusTimeout = 5000) so server lists polling every minute stop marking online servers as offline (explicit config.lua overrides still apply).",
+            "NPC focus on logout: NPCs keep focus while a logout save is pending until the disappearance callback clears it, fixing the think error logs noted in v0.1.0.",
+            "VIP list preserved during saves: an older player snapshot finishing item saves no longer overwrites the current account VIP list.",
+            "OTClientv8 Cast and war notices: displays Cast viewer notices and guild war score notices in red without a sender prefix.",
+            "Lua sequences and console logs: fixed table.remove(t) and #t after nil assignment, restored player login/logout console lines under displayPlayersLogging and refined startup and Account Manager logs."
+          ],
+          "es": [
+            "statusTimeout para listas de servidores: usa 5 segundos por IP por defecto (statusTimeout = 5000) para que listas que consultan cada minuto no marquen servidores activos como caídos (respeta overrides en config.lua).",
+            "Foco de NPC al desconectar: los NPCs mantienen el foco mientras termina el guardado de salida hasta que se libera el callback, corrigiendo los errores de think de v0.1.0.",
+            "Lista VIP preservada al guardar: una instantánea anterior guardando objetos ya no sobrescribe la lista VIP actual de la cuenta.",
+            "Avisos de Cast y guerras en OTClientv8: muestra avisos de espectadores de Cast y marcadores de guerra en rojo y sin prefijo de remitente.",
+            "Secuencias Lua y logs de consola: corregidos table.remove(t) y #t tras asignar nil, restauradas las líneas de acceso con displayPlayersLogging y afinados los mensajes de arranque y Account Manager."
+          ],
+          "pt-br": [
+            "statusTimeout para listas de servidores: passa a 5 segundos por IP por padrão (statusTimeout = 5000), evitando que listas que consultam a cada minuto marquem servidores online como offline (mantém valores do config.lua).",
+            "Foco de NPC no logout: NPCs mantêm o foco enquanto o save de saída está pendente até o callback liberar o foco, eliminando os erros de think da v0.1.0.",
+            "Lista VIP preservada nos saves: um snapshot anterior concluindo o save de itens não sobrescreve mais a lista VIP atual da conta.",
+            "Avisos de Cast e guerras no OTClientv8: exibe avisos de espectadores do Cast e placares de guerra em vermelho e sem prefixo de remetente.",
+            "Sequências Lua e logs do console: corrigidos table.remove(t) e #t após nil, restauradas linhas de login/logout com displayPlayersLogging e refinadas mensagens de boot e Account Manager."
+          ]
+        },
+        "operations": {
+          "en": [
+            "Clearer --check and interactive --fix-case: reports item and map issues with file and line, continues with items.otb on warning if items.xml is missing, checks NPC Lua paths and confirms Linux case renames interactively.",
+            "Startup bcrypt log and clean managerPort = 0: boot accurately logs bcrypt when active in encryptionType, and managerPort = 0 disables the Manager protocol cleanly with an informational message.",
+            "CLI ergonomics and diagnostics: accepts --flag VALUE and --flag=VALUE, adds optional terminal colors, groups --help, shows file/line on missing Lua APIs and lets runFile/outputLog disable cleanly with 0 or false.",
+            "Expanded /metrics and Linux admission socket: Prometheus adds save phase durations, write queue depth/age, admission refusals, Go/GC scan gauges and sub-ms task buckets; Linux adds opt-in --admission-control-socket.",
+            "Docker Compose GC variables: forwards GOGC and GOMEMLIMIT only when set, removing the old 768 MiB Compose default when OTZ_GOMEMLIMIT is unset (comment it out in .env to use automatic GC tuning).",
+            "Back up your database before upgrading. On MySQL and MariaDB, text storage saves require InnoDB (MyISAM numeric-key saves still work). Stop all OTZ instances before editing text storage tables directly in SQL.",
+            "Console timestamps and scripts: console uses HH:MM:SS, log files use DD/MM/YYYY HH:MM:SS, ready line reads >> All systems ready, starting server... and shutdown uses Preparing to shut down the server... Update log parsers if needed."
+          ],
+          "es": [
+            "--check más claro y --fix-case interactivo: muestra archivo y línea en fallos de ítems o mapa, continúa con items.otb si falta items.xml, valida Lua en NPCs y confirma cambios de mayúsculas en Linux.",
+            "Log de bcrypt y managerPort = 0 limpio: el arranque informa bcrypt cuando está activo en encryptionType, y managerPort = 0 desactiva el protocolo Manager de forma limpia con un mensaje informativo.",
+            "CLI y diagnósticos útiles: admite --flag VALOR y --flag=VALOR, color opcional en terminal, --help agrupado, archivo y línea en APIs Lua ausentes y desactivación limpia de runFile/outputLog con 0 o false.",
+            "/metrics ampliado y socket de admisión en Linux: Prometheus añade tiempos de guardado, cola de escritura, rechazos, métricas Go/GC y rangos sub-ms; Linux añade --admission-control-socket opcional.",
+            "Variables GC en Docker Compose: pasa GOGC y GOMEMLIMIT solo si se definen, quitando el límite antiguo de 768 MiB al dejar OTZ_GOMEMLIMIT vacío (coméntalo en .env para activar el ajuste automático).",
+            "Haz una copia de seguridad de tu base de datos antes de actualizar. En MySQL y MariaDB, las claves de texto requieren InnoDB (las numéricas siguen funcionando en MyISAM). Detén OTZ antes de editar esas tablas por SQL.",
+            "Formato de consola y scripts: la consola usa HH:MM:SS, los logs DD/MM/YYYY HH:MM:SS, el inicio imprime >> All systems ready, starting server... y el cierre Preparing to shut down the server... Ajusta scripts si los lees."
+          ],
+          "pt-br": [
+            "--check mais claro e --fix-case interativo: aponta arquivo e linha em falhas de itens ou mapa, segue com items.otb se items.xml faltar, valida Lua em NPCs e confirma ajustes de maiúsculas no Linux.",
+            "Log de bcrypt e managerPort = 0 limpo: o boot informa bcrypt quando ativo em encryptionType, e managerPort = 0 desliga o protocolo Manager de forma limpa com mensagem informativa.",
+            "CLI e diagnósticos práticos: aceita --flag VALOR e --flag=VALOR, cores opcionais no terminal, --help organizado, arquivo e linha em APIs Lua ausentes e desativação limpa de runFile/outputLog com 0 ou false.",
+            "/metrics ampliado e socket de admissão no Linux: Prometheus soma tempos de save, fila de escrita, recusas, métricas Go/GC e faixas sub-ms; no Linux, adiciona --admission-control-socket opcional.",
+            "Variáveis de GC no Docker Compose: repassa GOGC e GOMEMLIMIT só quando definidos, removendo o antigo padrão de 768 MiB sem OTZ_GOMEMLIMIT (comente no .env para usar o ajuste automático).",
+            "Faça um backup do banco de dados antes de atualizar. No MySQL e MariaDB, chaves de texto exigem InnoDB (chaves numéricas continuam funcionando em MyISAM). Pare o OTZ antes de editar essas tabelas direto em SQL.",
+            "Formato do console e scripts: o console usa HH:MM:SS, os logs DD/MM/YYYY HH:MM:SS, o pronto exibe >> All systems ready, starting server... e o encerramento usa Preparing to shut down the server... Ajuste scripts se necessário."
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v0.1.0",
+      "date": "2026-12-08",
+      "summary": {
+        "en": "First public release of OTZ: a single-binary OpenTibia 8.60 engine in Go for TFS 0.4 datapacks, with SQLite, MySQL and MariaDB support, read-only --check diagnostics and atomic economy transactions.",
+        "es": "Primera versión pública de OTZ: motor OpenTibia 8.60 en un solo binario Go para datapacks TFS 0.4, con soporte para SQLite, MySQL y MariaDB, validación --check y transacciones económicas atómicas.",
+        "pt-br": "Primeira versão pública do OTZ: engine OpenTibia 8.60 em um único executável Go para datapacks TFS 0.4, com suporte a SQLite, MySQL e MariaDB, diagnóstico --check e transações atômicas de economia."
+      },
+      "tldr": {
+        "en": [
+          "Single Go executable covering 8.60 protocol, TFS 0.4 Lua API, combat, houses, guilds, raids and Cast.",
+          "Tested across four TFS 0.4 revisions (SQLite on r3749, r3777, r3884 and r3973; MariaDB on r3777 and r3884; MySQL strict mode on r3884), plus MyAAC, Znote and Gesior2012 login.",
+          "Atomic SQL economy transactions, parameterized engine queries, read-only --check diagnostics and stability and security fixes."
+        ],
+        "es": [
+          "Ejecutable único en Go con protocolo 8.60, API Lua TFS 0.4, combate, casas, gremios, raids y Cast.",
+          "Probado en cuatro revisiones de TFS 0.4 (SQLite en r3749, r3777, r3884 y r3973; MariaDB en r3777 y r3884; MySQL en modo estricto en r3884), además de MyAAC, Znote y login en Gesior2012.",
+          "Transacciones SQL atómicas en economía, consultas parametrizadas en el motor, diagnóstico --check y correcciones de estabilidad y seguridad."
+        ],
+        "pt-br": [
+          "Executável único em Go cobrindo protocolo 8.60, API Lua TFS 0.4, combate, casas, guildas, raids e Cast.",
+          "Testado em quatro revisões do TFS 0.4 (SQLite em r3749, r3777, r3884 e r3973; MariaDB em r3777 e r3884; MySQL em modo estrito em r3884), além de MyAAC, Znote e login no Gesior2012.",
+          "Transações SQL atômicas na economia, consultas parametrizadas na engine, diagnóstico --check e correções de estabilidade e segurança."
+        ]
+      },
+      "sections": {
+        "highlights": {
+          "en": [
+            "Ready-to-run Go executable covering protocol 8.60, TFS 0.4 Lua API, combat, spells, NPCs, houses, guilds, wars, parties, trade, depot, mail, raids and Cast.",
+            "Tested on four TFS 0.4 revisions (SQLite on r3749, r3777, r3884 and r3973; MariaDB on r3777 and r3884; MySQL strict mode on r3884), plus MyAAC + Gesior Shop, Znote AAC and Gesior2012 login.",
+            "Includes opt-in TFS 0.3.7 and OTX2 options (AutoLoot, monsters walking on fields, abbreviated damage, absorption cap) and Latin-1 encoding by default on new configs (existing configs keep raw).",
+            "Automated GitHub Releases for Windows, Linux and macOS with SHA256SUMS.txt and build provenance attestations."
+          ],
+          "es": [
+            "Ejecutable único en Go listo para usar, con protocolo 8.60, API Lua TFS 0.4, combate, hechizos, NPCs, casas, gremios, guerras, party, trade, depot, correo, raids y Cast.",
+            "Probado en cuatro revisiones de TFS 0.4 (SQLite en r3749, r3777, r3884 y r3973; MariaDB en r3777 y r3884; MySQL en modo estricto en r3884), además de MyAAC + Gesior Shop, Znote AAC y login en Gesior2012.",
+            "Incluye opciones activables de TFS 0.3.7 y OTX2 (AutoLoot, monstruos sobre fields, daño abreviado, límite de absorción) y codificación Latin-1 por defecto en configuraciones nuevas (las existentes mantienen raw).",
+            "Paquetes automatizados en GitHub Releases para Windows, Linux y macOS con SHA256SUMS.txt y atestaciones de compilación."
+          ],
+          "pt-br": [
+            "Executável único em Go pronto para rodar, cobrindo protocolo 8.60, API Lua TFS 0.4, combate, magias, NPCs, casas, guildas, guerras, party, trade, depot, correio, raids e Cast.",
+            "Testado em quatro revisões do TFS 0.4 (SQLite em r3749, r3777, r3884 e r3973; MariaDB em r3777 e r3884; MySQL em modo estrito em r3884), além de MyAAC + Gesior Shop, Znote AAC e login no Gesior2012.",
+            "Traz opções ativáveis do TFS 0.3.7 e OTX2 (AutoLoot, monstros em fields, dano abreviado, limite de absorção) e codificação Latin-1 por padrão em configurações novas (configurações existentes mantêm raw).",
+            "Pacotes automatizados no GitHub Releases para Windows, Linux e macOS com SHA256SUMS.txt e atestações de build."
+          ]
+        },
+        "performance": {
+          "en": [
+            "Clean shutdown saves on SIGTERM or Ctrl+C, runtime panic recovery and startup rescue of movable house items.",
+            "Chunked map reads, indexed instant spells and streamlined tile movement."
+          ],
+          "es": [
+            "Guardado limpio al cerrar con SIGTERM o Ctrl+C, recuperación ante fallos y rescate de objetos de casas al arrancar.",
+            "Lectura del mapa por bloques, hechizos instantáneos indexados y movimiento entre casillas optimizado."
+          ],
+          "pt-br": [
+            "Save limpo no encerramento via SIGTERM ou Ctrl+C, recuperação de falhas e resgate de itens móveis de casas no boot.",
+            "Leitura do mapa por blocos, magias instantâneas indexadas e movimentação entre tiles otimizada."
+          ]
+        },
+        "security": {
+          "en": [
+            "Atomic SQL transactions for trades, house sales, bank transfers, offline mail and guild wars.",
+            "Protects against Lua injection and SQL injection in engine queries, malformed packets or maps, known economy dupes, failed /reload crashes and ghost-mode leaks.",
+            "Keeps Admin and Manager protocols local-only by default and adds opt-in bcrypt passwords, PROXY protocol and per-IP connection, packet and Account Manager limits."
+          ],
+          "es": [
+            "Transacciones SQL atómicas para comercios, ventas de casas, banco, correo offline y guerras de gremios.",
+            "Protege frente a inyección Lua y SQL en consultas del motor, paquetes o mapas malformados, dupes conocidos de economía, fallos en /reload y fugas de modo fantasma.",
+            "Mantiene Admin y Manager solo en local por defecto y añade bcrypt opcional, PROXY protocol y límites por IP en conexiones, paquetes y Account Manager."
+          ],
+          "pt-br": [
+            "Transações SQL atômicas para trades, vendas de casas, banco, correio offline e guerras de guildas.",
+            "Protege contra injeção Lua e SQL nas consultas da engine, pacotes ou mapas malformados, dupes conhecidos na economia, falhas de /reload e vazamentos de modo ghost.",
+            "Mantém Admin e Manager restritos ao acesso local por padrão e adiciona bcrypt opcional, PROXY protocol e limites por IP em conexões, pacotes e Account Manager."
+          ]
+        },
+        "fixes": {
+          "en": [
+            "Fixes /attr bounds, /reload mods and /reload all, automatic logs/talkactions/ creation, NPC payment-before-delivery refunds and legacy raw encoding preservation.",
+            "Known issue (resolved in v0.2.0): pending logout saves could log NPC think errors until focus cleared; on r3749, remove the trailing comma in data/lib/000-constant.lua."
+          ],
+          "es": [
+            "Corrige límites en /attr, /reload mods y /reload all, creación automática de logs/talkactions/, cobro previo con reembolso en NPCs y conservación de codificación raw.",
+            "Problema conocido (resuelto en v0.2.0): los guardados de salida pendientes podían registrar errores en think de NPCs; en r3749, quita la coma final en data/lib/000-constant.lua."
+          ],
+          "pt-br": [
+            "Corrige limites em /attr, /reload mods e /reload all, criação automática de logs/talkactions/, cobrança com estorno em NPCs e preservação da codificação raw legada.",
+            "Problema conhecido (resolvido na v0.2.0): saves de logout pendentes podiam gerar erros no think de NPCs; na r3749, remova a vírgula sobrando em data/lib/000-constant.lua."
+          ]
+        },
+        "operations": {
+          "en": [
+            "First run creates a starter config.lua and SQLite database (--init-sqlite for custom paths); block ports 7171 and 7172 or use TFS_FORCE_LOOPBACK=1 with default Account Manager (1/1).",
+            "Includes read-only ./otz --check, loopback /healthz, Prometheus /metrics, optional pprof, deploy/config.production.lua, Docker Compose, systemd unit, Grafana dashboard and deploy/backup-safe.sh."
+          ],
+          "es": [
+            "El primer arranque crea config.lua y SQLite iniciales (--init-sqlite para ruta propia); bloquea los puertos 7171 y 7172 o usa TFS_FORCE_LOOPBACK=1 con el Account Manager inicial (1/1).",
+            "Incluye ./otz --check en solo lectura, /healthz en loopback, /metrics de Prometheus, pprof opcional, deploy/config.production.lua, Docker Compose, servicio systemd, panel Grafana y deploy/backup-safe.sh."
+          ],
+          "pt-br": [
+            "A primeira execução cria config.lua e banco SQLite iniciais (--init-sqlite para caminho próprio); bloqueie as portas 7171 e 7172 ou use TFS_FORCE_LOOPBACK=1 com o Account Manager padrão (1/1).",
+            "Inclui ./otz --check somente leitura, /healthz em loopback, /metrics Prometheus, pprof opcional, deploy/config.production.lua, Docker Compose, unit systemd, painel Grafana e deploy/backup-safe.sh."
+          ]
+        }
+      }
+    }
+  ]
+}

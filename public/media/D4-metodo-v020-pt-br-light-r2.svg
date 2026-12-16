@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="pt-BR" viewBox="0 0 960 522" width="960" height="522" role="img" aria-labelledby="t d">
+<title id="t">Como os absolutos da v0.2.0 são medidos</title>
+<desc id="d">Método de medição do OTZ v0.2.0 em três etapas. Em cima: ambientes rotulados separando host=bare-metal (300 bots, TFS 0.4 r3777, AUTO-GC, ticks, RAM, CPU e pausas GC STW) e host=VM (MariaDB, AUTO-GC padrão, save do mundo no Global Save). No meio: execução controlada com aquecimento, carga contínua no MariaDB e coleta direta; pausas GC STW medidas só em bare-metal. Embaixo: resultados absolutos da v0.2.0 publicados com host e cenário; Sem percentuais comparativos frente à v0.1.0 ou ao TFS 0.4 C++.</desc>
+<style>
+svg{--pg:#FAFAFA;--bg:#FFFFFF;--bg2:#F4F4F5;--ln:#85858E;--tx:#111111;--tx2:#52525B;--ac:#007D9C;--act:#00698A}
+text{font-family:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15px;fill:var(--tx)}
+.t2{fill:var(--tx2)}.h{font-weight:700;font-size:18px}.h2{font-weight:700;font-size:17px}.ac{fill:var(--act)}.sm{font-size:14.5px}
+.bx{fill:var(--bg);stroke:var(--ln);stroke-width:1.5}.bx2{fill:var(--bg2);stroke:var(--ln);stroke-width:1.5}
+.bxac{fill:var(--bg);stroke:var(--ac);stroke-width:1.75}.hl{fill:none;stroke:var(--ac);stroke-width:2}
+.ar{fill:none;stroke:var(--ln);stroke-width:2}.ah{fill:var(--ln)}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" class="ah"/></marker></defs>
+<rect width="960" height="522" fill="var(--pg)"/>
+<rect x="20" y="20" width="920" height="164" class="bx2"/>
+<text x="36" y="50" class="h">1. AMBIENTE ROTULADO · BARE-METAL VS VM</text>
+<rect x="36" y="68" width="432" height="100" class="bxac"/>
+<text x="52" y="98" class="h2 ac">host=bare-metal</text>
+<text x="52" y="126" class="sm">300 bots · TFS 0.4 r3777 · AUTO-GC</text>
+<text x="52" y="152" class="sm t2">Ticks, RAM, CPU e pausas GC STW</text>
+<rect x="492" y="68" width="432" height="100" class="bx"/>
+<text x="508" y="98" class="h2">host=VM</text>
+<text x="508" y="126" class="sm">Mapa 64,9 MiB · 5 casas</text>
+<text x="508" y="152" class="sm t2">Save do mundo no Global Save</text>
+<path d="M480 184V208" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="208" width="920" height="160" class="bx2"/>
+<text x="36" y="238" class="h">2. EXECUÇÃO CONTROLADA · CARGA CONTÍNUA</text>
+<rect x="36" y="256" width="264" height="74" class="bx"/>
+<text x="52" y="286" class="h2">Aquecimento</text>
+<text x="52" y="314" class="sm t2">Banco e mapa prontos</text>
+<rect x="336" y="256" width="288" height="74" class="bxac"/>
+<text x="352" y="286" class="h2 ac">Carga contínua</text>
+<text x="352" y="314" class="sm t2">Carga contínua no MariaDB</text>
+<rect x="660" y="256" width="264" height="74" class="bx"/>
+<text x="676" y="286" class="h2">Coleta direta</text>
+<text x="676" y="314" class="sm t2">Ticks, GC, RAM e save</text>
+<path d="M300 293H336" class="ar" marker-end="url(#a)"/>
+<path d="M624 293H660" class="ar" marker-end="url(#a)"/>
+<text x="36" y="354" class="sm t2">Pausas de memória (GC STW) medidas só em host=bare-metal (nunca em VM).</text>
+<path d="M480 368V394" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="394" width="920" height="108" class="hl"/>
+<text x="36" y="426" class="h ac">3. RESULTADOS · ABSOLUTOS DA v0.2.0</text>
+<text x="36" y="458">Cada linha declara host (bare-metal ou VM), cenário e carga testada.</text>
+<text x="36" y="486" class="t2">Sem percentuais comparativos frente à v0.1.0 ou ao TFS 0.4 C++.</text>
+</svg>

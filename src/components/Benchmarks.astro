@@ -1,0 +1,297 @@
+---
+import { pathFor, type Locale } from '../config';
+import { pages } from '../data/pages';
+import { ui } from '../data/ui';
+
+const { locale, compact = false } = Astro.props as { locale: Locale; compact?: boolean };
+const copy = pages[locale];
+const t = ui[locale];
+const reproduce = `${pathFor(locale, 'docs/contributing')}#local-benchmarks`;
+
+const badge = { bm: 'Bare-metal', vm: 'VM' } as const;
+type Host = keyof typeof badge;
+type Scenario = { title: string; host: Host; note: string; rows: [string, string][] };
+type Bench = {
+  metric: string;
+  reproduce: string;
+  kpis: { host: Host; value: string; label: string; summary: string }[];
+  anchorTitle: string;
+  anchor: { title: string; body: string }[];
+  scenarios: Scenario[];
+};
+
+const data: Bench = {
+  en: {
+    metric: 'Metric',
+    reproduce: 'How to reproduce locally',
+    kpis: [
+      { host: 'bm', value: '300 bots', label: 'Concurrent load', summary: 'Dense arena on TFS 0.4 r3777, 3 floors of 14x10, with movement, chat, party and depot. 0 losses, 0 errors. Measured point, not a player cap.' },
+      { host: 'bm', value: '<= 2 ms', label: 'Game ticks (p99.9)', summary: 'The 8.60 tick budget is 50 ms. This is under 4% of each tick, with 0 slow ticks at 300 bots.' },
+      { host: 'bm', value: '0.200 ms', label: 'Memory pause (GC)', summary: '0.200 ms per phase / 0.221 ms per cycle at 300 bots: under 0.5% of one 50 ms tick.' },
+      { host: 'vm', value: '5.18-18.05 ms', label: 'End-to-end Global Save', summary: '5.18 ms on a 64.9 MiB map (3.15M tiles, boot 5.08 s, 1.36 GiB RAM) and 18.05 ms with real houses and nested containers.' },
+    ],
+    anchorTitle: 'How to read these numbers for your server',
+    anchor: [
+      { title: 'The 50 ms ruler', body: 'On 8.60 the server runs one tick every 50 ms. Work that stays well under 50 ms leaves room for the server to respond without a visible hitch.' },
+      { title: 'The base datapack (TFS 0.4 r3777)', body: 'Every scenario loads the same catalog: 375 monsters, 130 spells and 25 NPCs. Only the map changes, so player traffic (300 bots in a dense arena), map size (64.9 MiB / 3.15M Global-style tiles) and house persistence (5 houses with nested backpacks) stay separate.' },
+      { title: 'How this compares with your server', body: 'Custom maps and scripts vary a lot. Treat these numbers as a reproducible reference and measure your own datapack with the local guide.' },
+    ],
+    scenarios: [
+      {
+        title: 'Scenario 1: 300 concurrent bots in a dense arena',
+        host: 'bm',
+        note: 'Linux bare-metal (AMD Ryzen 9 7940HS, 4 physical cores for OTZ, 3 for MariaDB) · default AUTO-GC · median of 3 runs',
+        rows: [
+          ['Datapack and map', 'TFS 0.4 r3777 · 375 monsters, 130 spells, 25 NPCs · arena of 3 floors, 14x10'],
+          ['Bot actions', 'Movement, public, channel and private chat, party, depot, containers, drops and reconnects'],
+          ['Concurrent load', '300 bots (0 losses, 0 errors)'],
+          ['Game ticks', 'p99.9 <= 2 ms (under 4% of the 50 ms budget, 0 ticks over 50 ms)'],
+          ['Memory pauses (GC)', '0.200 ms per phase / 0.221 ms per cycle (under 0.5% of one tick)'],
+          ['Memory (RSS) and boot', '56.6 -> 124.2 MiB · boot 1.02 s'],
+          ['CPU usage', '32.3% of 1 core'],
+        ],
+      },
+      {
+        title: 'Scenario 2: large Global-style map (64.9 MiB · 3.15M tiles)',
+        host: 'vm',
+        note: 'Linux VM + MariaDB · default AUTO-GC · 1 run · 2 characters check login and integrity at the edge of the map (not a player cap)',
+        rows: [
+          ['Datapack and map', 'TFS 0.4 r3777 · 64.9 MiB .otbm · 3,145,728 tiles filled with ground and items'],
+          ['Boot time', '5.08 s'],
+          ['Memory (RSS)', '1.32 GiB (1353 MiB) after boot, 1.36 GiB (1395 MiB) in operation, peak 1.38 GiB (1416 MiB)'],
+          ['End-to-end Global Save', '5.18 ms (about 10% of one 50 ms tick), including the SQL commit'],
+          ['Game ticks', 'p99.9 <= 0.5 ms (0 ticks over 50 ms, 0 errors)'],
+          ['CPU usage', '1.33%'],
+        ],
+      },
+      {
+        title: 'Scenario 3: Global Save with houses and nested containers (5 houses)',
+        host: 'vm',
+        note: 'Linux VM + MariaDB · default AUTO-GC · 1 run · 5 house owners check persistence before and after restart (not a player cap)',
+        rows: [
+          ['Scenario', 'TFS 0.4 r3777 · 5 populated houses (9 tiles each, owners, access lists and nested backpacks with items and coins)'],
+          ['End-to-end Global Save', '18.05 ms (about 36% of one 50 ms tick), including the SQL commit'],
+          ['Memory (RSS) and boot', '52.6 -> 69.9 MiB · boot 1.04 s'],
+          ['Game ticks', 'p99.9 <= 0.5 ms (0 ticks over 50 ms, 0 losses, 0 errors)'],
+          ['CPU usage', '1.07%'],
+        ],
+      },
+    ],
+  },
+  es: {
+    metric: 'Métrica',
+    reproduce: 'Cómo reproducir en local',
+    kpis: [
+      { host: 'bm', value: '300 bots', label: 'Carga simultánea', summary: 'Arena densa en TFS 0.4 r3777, 3 pisos de 14x10, con movimiento, chat, party y depot. 0 pérdidas, 0 errores. Punto medido, no es un tope de jugadores.' },
+      { host: 'bm', value: '<= 2 ms', label: 'Ticks del juego (p99,9)', summary: 'El presupuesto del tick 8.60 es 50 ms. Queda por debajo del 4% de cada tick, con 0 ticks lentos y 300 bots.' },
+      { host: 'bm', value: '0,200 ms', label: 'Pausa de memoria (GC)', summary: '0,200 ms por fase / 0,221 ms por ciclo con 300 bots: menos del 0,5% de un tick de 50 ms.' },
+      { host: 'vm', value: '5,18-18,05 ms', label: 'Global Save de punta a punta', summary: '5,18 ms en un mapa de 64,9 MiB (3,15M tiles, arranque 5,08 s, 1,36 GiB de RAM) y 18,05 ms con casas y contenedores reales.' },
+    ],
+    anchorTitle: 'Cómo leer estos números para tu servidor',
+    anchor: [
+      { title: 'La regla de los 50 ms', body: 'En 8.60 el servidor corre un tick cada 50 ms. Lo que queda bien por debajo de 50 ms deja margen para responder sin un tirón visible.' },
+      { title: 'El datapack base (TFS 0.4 r3777)', body: 'Todos los escenarios cargan el mismo catálogo: 375 monstruos, 130 hechizos y 25 NPCs. Solo cambia el mapa, para separar el tráfico (300 bots en arena densa), el tamaño (64,9 MiB / 3,15M tiles estilo Global) y la persistencia de casas (5 casas con mochilas anidadas).' },
+      { title: 'Cómo compararlo con tu servidor', body: 'Los mapas y scripts propios varían mucho. Toma estas cifras como una referencia reproducible y mide tu propio datapack con la guía local.' },
+    ],
+    scenarios: [
+      {
+        title: 'Escenario 1: 300 bots simultáneos en una arena densa',
+        host: 'bm',
+        note: 'Linux bare-metal (AMD Ryzen 9 7940HS, 4 núcleos físicos para OTZ, 3 para MariaDB) · AUTO-GC por defecto · mediana de 3 ejecuciones',
+        rows: [
+          ['Datapack y mapa', 'TFS 0.4 r3777 · 375 monstruos, 130 hechizos, 25 NPCs · arena de 3 pisos, 14x10'],
+          ['Acciones de los bots', 'Movimiento, chat público, de canal y privado, party, depot, contenedores, drops y reconexiones'],
+          ['Carga simultánea', '300 bots (0 pérdidas, 0 errores)'],
+          ['Ticks del juego', 'p99,9 <= 2 ms (por debajo del 4% del presupuesto de 50 ms, 0 ticks sobre 50 ms)'],
+          ['Pausas de memoria (GC)', '0,200 ms por fase / 0,221 ms por ciclo (menos del 0,5% de un tick)'],
+          ['Memoria (RSS) y arranque', '56,6 -> 124,2 MiB · arranque en 1,02 s'],
+          ['Uso de CPU', '32,3% de 1 núcleo'],
+        ],
+      },
+      {
+        title: 'Escenario 2: mapa grande estilo Global (64,9 MiB · 3,15M tiles)',
+        host: 'vm',
+        note: 'VM Linux + MariaDB · AUTO-GC por defecto · 1 ejecución · 2 personajes comprueban el login y la integridad en el extremo del mapa (no es un tope de jugadores)',
+        rows: [
+          ['Datapack y mapa', 'TFS 0.4 r3777 · .otbm de 64,9 MiB · 3.145.728 tiles con suelo e ítems'],
+          ['Tiempo de arranque', '5,08 s'],
+          ['Memoria (RSS)', '1,32 GiB (1353 MiB) tras el arranque, 1,36 GiB (1395 MiB) en operación, pico de 1,38 GiB (1416 MiB)'],
+          ['Global Save de punta a punta', '5,18 ms (cerca del 10% de un tick de 50 ms), con el commit SQL'],
+          ['Ticks del juego', 'p99,9 <= 0,5 ms (0 ticks sobre 50 ms, 0 errores)'],
+          ['Uso de CPU', '1,33%'],
+        ],
+      },
+      {
+        title: 'Escenario 3: Global Save con casas y contenedores anidados (5 casas)',
+        host: 'vm',
+        note: 'VM Linux + MariaDB · AUTO-GC por defecto · 1 ejecución · 5 dueños comprueban la persistencia antes y después del reinicio (no es un tope de jugadores)',
+        rows: [
+          ['Escenario', 'TFS 0.4 r3777 · 5 casas pobladas (9 tiles cada una, dueños, listas de acceso y mochilas anidadas con ítems y monedas)'],
+          ['Global Save de punta a punta', '18,05 ms (cerca del 36% de un tick de 50 ms), con el commit SQL'],
+          ['Memoria (RSS) y arranque', '52,6 -> 69,9 MiB · arranque en 1,04 s'],
+          ['Ticks del juego', 'p99,9 <= 0,5 ms (0 ticks sobre 50 ms, 0 pérdidas, 0 errores)'],
+          ['Uso de CPU', '1,07%'],
+        ],
+      },
+    ],
+  },
+  'pt-br': {
+    metric: 'Métrica',
+    reproduce: 'Como reproduzir localmente',
+    kpis: [
+      { host: 'bm', value: '300 bots', label: 'Carga simultânea', summary: 'Arena densa no TFS 0.4 r3777, 3 andares de 14x10, com movimento, chat, party e depot. 0 perdas, 0 erros. Ponto medido, não é teto de jogadores.' },
+      { host: 'bm', value: '<= 2 ms', label: 'Ticks do jogo (p99,9)', summary: 'O orçamento do tick 8.60 é 50 ms. Fica abaixo de 4% de cada tick, com 0 ticks lentos e 300 bots.' },
+      { host: 'bm', value: '0,200 ms', label: 'Pausa de memória (GC)', summary: '0,200 ms por fase / 0,221 ms por ciclo com 300 bots: menos de 0,5% de um tick de 50 ms.' },
+      { host: 'vm', value: '5,18-18,05 ms', label: 'Global Save de ponta a ponta', summary: '5,18 ms em mapa de 64,9 MiB (3,15M tiles, boot 5,08 s, 1,36 GiB de RAM) e 18,05 ms com casas e containers reais.' },
+    ],
+    anchorTitle: 'Como ler estes números para o seu servidor',
+    anchor: [
+      { title: 'A régua dos 50 ms', body: 'No 8.60 o servidor roda 1 tick a cada 50 ms. O que fica bem abaixo de 50 ms deixa folga para o servidor responder sem um engasgo visível.' },
+      { title: 'O datapack base (TFS 0.4 r3777)', body: 'Todos os cenários carregam o mesmo catálogo: 375 monstros, 130 magias e 25 NPCs. Só o mapa muda, para separar o tráfego (300 bots numa arena densa), o tamanho (64,9 MiB / 3,15M tiles estilo Global) e a persistência de casas (5 casas com mochilas aninhadas).' },
+      { title: 'Como comparar com o seu servidor', body: 'Mapas e scripts próprios variam muito. Trate estes números como uma referência reproduzível e meça o seu próprio datapack com o guia local.' },
+    ],
+    scenarios: [
+      {
+        title: 'Cenário 1: 300 bots simultâneos numa arena densa',
+        host: 'bm',
+        note: 'Linux bare-metal (AMD Ryzen 9 7940HS, 4 núcleos físicos para o OTZ, 3 para MariaDB) · AUTO-GC padrão · mediana de 3 execuções',
+        rows: [
+          ['Datapack e mapa', 'TFS 0.4 r3777 · 375 monstros, 130 magias, 25 NPCs · arena de 3 andares, 14x10'],
+          ['Ações dos bots', 'Movimento, chat público, de canal e privado, party, depot, containers, drop e reconexões'],
+          ['Carga simultânea', '300 bots (0 perdas, 0 erros)'],
+          ['Ticks do jogo', 'p99,9 <= 2 ms (abaixo de 4% do orçamento de 50 ms, 0 ticks acima de 50 ms)'],
+          ['Pausas de memória (GC)', '0,200 ms por fase / 0,221 ms por ciclo (menos de 0,5% de um tick)'],
+          ['Memória (RSS) e boot', '56,6 -> 124,2 MiB · boot em 1,02 s'],
+          ['Uso de CPU', '32,3% de 1 núcleo'],
+        ],
+      },
+      {
+        title: 'Cenário 2: mapa grande estilo Global (64,9 MiB · 3,15M tiles)',
+        host: 'vm',
+        note: 'VM Linux + MariaDB · AUTO-GC padrão · 1 execução · 2 personagens conferem login e integridade no extremo do mapa (não é teto de jogadores)',
+        rows: [
+          ['Datapack e mapa', 'TFS 0.4 r3777 · .otbm de 64,9 MiB · 3.145.728 tiles com chão e itens'],
+          ['Tempo de boot', '5,08 s'],
+          ['Memória (RSS)', '1,32 GiB (1353 MiB) após o boot, 1,36 GiB (1395 MiB) em operação, pico de 1,38 GiB (1416 MiB)'],
+          ['Global Save de ponta a ponta', '5,18 ms (cerca de 10% de um tick de 50 ms), com o commit SQL'],
+          ['Ticks do jogo', 'p99,9 <= 0,5 ms (0 ticks acima de 50 ms, 0 erros)'],
+          ['Uso de CPU', '1,33%'],
+        ],
+      },
+      {
+        title: 'Cenário 3: Global Save com casas e containers aninhados (5 casas)',
+        host: 'vm',
+        note: 'VM Linux + MariaDB · AUTO-GC padrão · 1 execução · 5 donos conferem a persistência antes e depois do reinício (não é teto de jogadores)',
+        rows: [
+          ['Cenário', 'TFS 0.4 r3777 · 5 casas populadas (9 tiles cada, donos, listas de acesso e mochilas aninhadas com itens e moedas)'],
+          ['Global Save de ponta a ponta', '18,05 ms (cerca de 36% de um tick de 50 ms), com o commit SQL'],
+          ['Memória (RSS) e boot', '52,6 -> 69,9 MiB · boot em 1,04 s'],
+          ['Ticks do jogo', 'p99,9 <= 0,5 ms (0 ticks acima de 50 ms, 0 perdas, 0 erros)'],
+          ['Uso de CPU', '1,07%'],
+        ],
+      },
+    ],
+  },
+}[locale];
+---
+<div class="bench-kpis">
+  {data.kpis.map((item) => (
+    <article class="kpi-card">
+      <span class:list={['host-tag', item.host === 'bm' ? 'is-bm' : 'is-vm']}>{badge[item.host]}</span>
+      <p class="kpi-value">{item.value}</p>
+      <p class="kpi-label">{item.label}</p>
+      <p class="kpi-summary">{item.summary}</p>
+    </article>
+  ))}
+</div>
+{!compact && (
+  <>
+    <article class="anchor-card">
+      <h2>{data.anchorTitle}</h2>
+      <ul class="anchor-list">
+        {data.anchor.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
+        ))}
+      </ul>
+    </article>
+    {data.scenarios.map((scenario) => (
+      <article class="scenario-card">
+        <header class="scenario-head">
+          <div class="scenario-title"><h2>{scenario.title}</h2><span class:list={['host-tag', scenario.host === 'bm' ? 'is-bm' : 'is-vm']}>{badge[scenario.host]}</span></div>
+          <p>{scenario.note}</p>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">{data.metric}</th><th scope="col">{t.measuredValue}</th></tr></thead>
+            <tbody>
+              {scenario.rows.map(([metric, value]) => (
+                <tr>
+                  <th scope="row">{metric}</th>
+                  <td data-label={t.measuredValue}><strong class="mono">{value}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    ))}
+    <details class="method-panel">
+      <summary>{copy.methodHeading}</summary>
+      <div class="method-body">
+        <p>{copy.metricsNote}</p>
+        <h3>{copy.gcTitle}</h3>
+        <p>{copy.gcNote}</p>
+        <p><a href={reproduce}>{data.reproduce} →</a></p>
+        <slot name="method-diagram" />
+      </div>
+    </details>
+  </>
+)}
+<style>
+  .bench-kpis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .kpi-card { display: grid; gap: .45rem; align-content: start; padding: 1.15rem 1.2rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-panel); }
+  .kpi-value { margin: 0; font: 700 var(--fs-kpi)/1.15 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+  .kpi-label { margin: 0; font-size: .95rem; font-weight: 600; color: var(--text); }
+  .kpi-summary { margin: 0; font-size: var(--fs-small); color: var(--text-2); line-height: 1.45; }
+  .host-tag { justify-self: start; display: inline-flex; align-items: center; min-block-size: 1.5rem; padding: .1rem .5rem; border-radius: var(--radius-pill); font: 600 var(--fs-label)/1.3 var(--mono); }
+  .host-tag.is-bm { color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent); }
+  .host-tag.is-vm { color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border-strong); }
+  .anchor-card { margin-top: 1.25rem; padding: 1.15rem 1.35rem; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--card); }
+  .anchor-card h2 { margin: 0 0 .85rem; font-size: 1.15rem; }
+  .anchor-list { display: grid; gap: .85rem; margin: 0; padding: 0; list-style: none; }
+  .anchor-list h3 { margin: 0 0 .2rem; font-size: 1rem; }
+  .anchor-list p { margin: 0; color: var(--text-2); font-size: var(--fs-small); line-height: 1.5; }
+  .scenario-card { margin-top: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--card); overflow: hidden; }
+  .scenario-head { padding: 1.15rem 1.35rem; background: var(--surface-1); border-bottom: 1px solid var(--border); }
+  .scenario-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; }
+  .scenario-head h2 { margin: 0; font-size: 1.15rem; max-inline-size: 42ch; }
+  .scenario-head p { margin: .45rem 0 0; color: var(--text-2); font-size: var(--fs-small); line-height: 1.5; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; overflow-wrap: normal; word-break: normal; hyphens: none; }
+  th, td { padding: .8rem .9rem; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+  tbody tr:last-child :is(th, td) { border-bottom: 0; }
+  thead th { background: var(--surface-2); font-weight: 600; }
+  td { border-inline-start: 2px solid var(--accent); }
+  td strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+  tbody th { width: 38%; font-weight: 600; }
+  .method-panel { margin-top: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-1); }
+  .method-panel summary { display: flex; align-items: center; min-block-size: 44px; padding: .85rem 1.1rem; cursor: pointer; font-weight: 600; }
+  .method-body { display: grid; gap: .85rem; padding: 0 1.1rem 1.15rem; }
+  .method-body p, .method-body h3 { margin: 0; }
+  .method-body h3 { font-size: 1rem; }
+  .method-body a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  @media (min-width: 36rem) { .bench-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .bench-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 47.99rem) {
+    thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, th, td { display: block; width: auto; }
+    tbody tr { margin: .85rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    tbody th { width: auto; background: var(--surface-2); }
+    td { border-inline-start: 0; border-bottom: 0; }
+    td::before { content: attr(data-label); display: block; margin-bottom: .25rem; color: var(--text-3); font-size: var(--fs-label); font-weight: 600; }
+    .table-wrap { overflow: visible; }
+  }
+</style>

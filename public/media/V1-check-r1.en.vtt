@@ -1,0 +1,15 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+Run ./otz --check on a copy of the datapack.
+
+00:00:02.000 --> 00:00:05.000
+OTZ checks the configuration, database and Lua.
+
+00:00:05.000 --> 00:00:09.000
+A deliberately broken XML tag triggers a warning
+in data/items/items.xml at line 28.
+
+00:00:09.000 --> 00:00:12.000
+Summary: 0 errors, 2 warnings.
+

@@ -1,0 +1,87 @@
+---
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import { relFor, type Locale } from '../../config';
+import { ui } from '../../data/ui';
+import { primaryNav } from '../../lib/nav';
+import LanguageSwitch from '../LanguageSwitch.astro';
+import ThemeToggle from '../ThemeToggle.astro';
+
+const route = Astro.locals.starlightRoute;
+const locale = (route.locale ?? 'en') as Locale;
+const slug = route.slug.split('/').slice(1).join('/');
+const t = ui[locale];
+const nav = primaryNav(locale, slug, true);
+const externalMark = '\u2197\uFE0E';
+---
+<div class="docs-header">
+  <div class="title-slot"><SiteTitle /></div>
+  <nav class="docs-site-nav" aria-label={t.menu}>
+    {nav.map((item) => (
+      <a href={item.href} rel={relFor(item.href)} aria-current={item.current ? 'page' : undefined}>
+        {item.label}{item.external ? ` ${externalMark}` : ''}
+      </a>
+    ))}
+  </nav>
+  <div class="docs-tools">
+    <div class="docs-search"><Search /></div>
+    <LanguageSwitch {locale} {slug} />
+    <ThemeToggle label={t.theme} />
+  </div>
+</div>
+<style>
+  .docs-header { display: flex; align-items: center; gap: .65rem; height: 100%; min-width: 0; }
+  .title-slot { flex-shrink: 0; min-width: 0; }
+  .docs-site-nav { display: none; align-items: center; gap: .4rem; min-width: 0; }
+  .docs-site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: .2rem;
+    color: var(--text-2);
+    font-size: .85rem;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .docs-site-nav a:hover { color: var(--text); }
+  .docs-site-nav a[aria-current="page"] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+  .docs-tools { display: flex; align-items: center; gap: .45rem; margin-inline-start: auto; }
+  .docs-search { display: flex; align-items: center; }
+  .docs-search :global(button[data-open-modal]) { justify-content: center; }
+  @media (width < 50rem) {
+    .docs-search :global(button[data-open-modal]) {
+      inline-size: 44px;
+      block-size: 44px;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text);
+    }
+  }
+  @media (width < 30rem) {
+    .docs-tools :global(.language-switch) { display: none; }
+  }
+  @media (min-width: 50rem) {
+    .docs-site-nav { display: flex; flex: 0 0 auto; min-width: max-content; }
+  }
+  @media (min-width: 50rem) and (max-width: 63.99rem) {
+    .docs-site-nav { gap: .15rem; }
+    .docs-site-nav a { font-size: .8rem; padding-inline: .12rem; }
+    .docs-search :global(button[data-open-modal]) {
+      inline-size: 44px;
+      block-size: 44px;
+      min-inline-size: 44px;
+      max-inline-size: 44px;
+      padding: 0;
+      gap: 0;
+    }
+    .docs-search :global(button[data-open-modal] > :not(svg)) { display: none; }
+  }
+  @media (min-width: 64rem) {
+    .docs-site-nav { gap: .75rem; }
+    .docs-site-nav a { font-size: .92rem; }
+  }
+</style>

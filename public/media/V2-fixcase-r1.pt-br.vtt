@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+A checagem encontra dois nomes que não batem.
+A referência ao script está em actions.xml, linha 4.
+
+00:00:03.000 --> 00:00:05.000
+O --fix-case lista os dois nomes a corrigir.
+
+00:00:05.000 --> 00:00:10.000
+Digite yes para confirmar cada mudança.
+
+00:00:10.000 --> 00:00:14.000
+A nova checagem mostra 0 erros e 0 avisos.

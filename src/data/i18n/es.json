@@ -1,0 +1,228 @@
+{
+  "hero": {
+    "eyebrow": "Código abierto · OpenTibia 8.60 · Go",
+    "heading": "Tu servidor 8.60, ahora en un motor en Go.",
+    "intro": "Carga el mapa, los scripts Lua, la base SQL y la web AAC que ya usas con TFS 0.4. Un ejecutable listo para Windows, Linux y macOS (o imagen Docker), con `--check` para revisar tu carpeta antes de abrir.",
+    "download": "Descargar v0.2.0",
+    "docs": "Probar en el servidor en vivo"
+  },
+  "meta": {
+    "Landing": [
+      "OTZ: motor OpenTibia 8.60 en Go para servidores TFS 0.4",
+      "Corre tu mapa, scripts Lua, base SQL y web AAC de TFS 0.4 en un ejecutable listo para Windows, Linux y macOS o imagen Docker. Código abierto, GPL-3.0."
+    ],
+    "Download": [
+      "Descargar OTZ para Windows, Linux y macOS",
+      "Descarga OTZ e inicia tu servidor 8.60 en local en 127.0.0.1:7171. Ejecuta --check cuando config.lua ya exista."
+    ],
+    "Changelog": [
+      "Historial de cambios de OTZ para servidores 8.60",
+      "Cambios por versión de OTZ: novedades prácticas, estabilidad, seguridad, correcciones y notas de actualización para servidores TFS 0.4 y OTServ 8.60."
+    ],
+    "Servers": [
+      "Directorio de servidores OTZ: servidores 8.60 con OTZ",
+      "Servidores OpenTibia 8.60 corriendo OTZ, registrados por sus propios administradores. Cada registro se revisa antes de publicarlo."
+    ]
+  },
+  "quickOs": {
+    "unix": [
+      {
+        "text": "Descarga el paquete de Linux o macOS y descomprímelo. El paquete ya trae un mundo inicial."
+      },
+      {
+        "text": "Inicia en loopback. El primer arranque crea `config.lua` y la base SQLite:",
+        "command": "TFS_FORCE_LOOPBACK=1 ./otz"
+      },
+      {
+        "text": "Conecta tu cliente 8.60 a `127.0.0.1:7171`. En una copia de un servidor TFS 0.4 que ya existe, ejecuta `./otz --check` cuando `config.lua` y la base estén en su sitio."
+      }
+    ],
+    "windows": [
+      {
+        "text": "Descarga `{windowsZip}` y descomprímelo. El paquete ya trae un mundo inicial."
+      },
+      {
+        "text": "Inicia en loopback en PowerShell. El doble clic exige los puertos `7171` y `7172` cerrados en el firewall:",
+        "command": "$env:TFS_FORCE_LOOPBACK = '1'; .\\otz.exe"
+      },
+      {
+        "text": "Conecta tu cliente 8.60 a `127.0.0.1:7171`. En una carpeta de servidor que ya existe, ejecuta `.\\otz.exe --check` cuando `config.lua` exista."
+      }
+    ],
+    "docker": [
+      {
+        "text": "Copia `.env.example` a `.env` y define `OTZ_DB_PASSWORD`. En Linux y macOS, ejecuta `chmod 600 .env` antes de editarlo. Desde la raíz del repositorio, inicia OTZ y MariaDB en `127.0.0.1`:",
+        "command": "docker compose -f docker-compose.local.yml up -d --build"
+      },
+      {
+        "text": "Conecta tu cliente 8.60 a `127.0.0.1:7171` y revisa los registros de arranque:",
+        "command": "docker compose -f docker-compose.local.yml logs --tail=100"
+      }
+    ]
+  },
+  "features": [
+    [
+      "Ejecutable único y compilación simple",
+      "Descarga binarios listos para Windows, Linux, macOS o imágenes Docker oficiales en GHCR, sin librerías del sistema. ¿Editas el código fuente? Recompilar lleva un solo `go build`, sin CMake ni dependencias externas."
+    ],
+    [
+      "Detecta errores antes de abrir",
+      "Ejecuta `--check` para revisar `config.lua`, mapa, ítems, tablas SQL, scripts Lua y mayúsculas en Linux en modo solo lectura, indicando archivo y línea. ¿Migras de Windows a Linux? `--fix-case` muestra cada cambio antes de aplicarlo."
+    ],
+    [
+      "Trabajo pesado fuera del bucle del juego",
+      "Cifrado (RSA/XTEA), E/S de red, escritura de guardados y preparación de monstruos en el Global Save corren fuera de la cola principal. Las casas guardan solo cambios, el decay va en lotes limitados y el GC se ajusta sobre 768 MiB."
+    ],
+    [
+      "Funciones 8.60 listas en config.lua",
+      "Cast System (con límite de espectadores y bono de EXP opcional), Guild War y claves de texto en storage Lua, además de AutoLoot, Anti-Push, monstruos sobre fields, daño abreviado (`k`) y tope de absorción opcionales en `config.lua`, sin parchear el código."
+    ],
+    [
+      "`/reload` seguro, economía atómica y protección",
+      "La memoria gestionada en Go evita que un `/reload` con error en `config.lua`, scripts, vocaciones o mods tire a quienes juegan. Comercios, casas, banco, correo y guerras se graban de forma atómica en SQL, junto a límites por IP y paquetes, corte de bucles de teletransporte, antipublicidad y `PROXY protocol`."
+    ],
+    [
+      "Detecta scripts lentos y opera con claridad",
+      "Localiza scripts Lua y ticks lentos directo en el log (`slowScriptThresholdMs`), monitorea con `/metrics` (Prometheus) y `/healthz`, migra contraseñas antiguas a `bcrypt` al iniciar sesión y despliega con `systemd` o Docker Compose."
+    ]
+  ],
+  "fixes": [
+    [
+      "Inyección Lua y SQL bloqueadas",
+      "Los textos de jugadores en libros, reportes, opcodes, talkactions y NPCs se tratan solo como datos, nunca como código Lua. Las escrituras SQL del motor usan consultas parametrizadas y escape seguro, incluido SQLite y comodines `LIKE`."
+    ],
+    [
+      "Dupes de economía y objetos perdidos en casas",
+      "Cierra dupes conocidos en comercios, ventas de casas, banco, correo offline y guerras de gremio con transacciones SQL atómicas, bloquea envíos en personajes `save = 0` y rescata objetos móviles de casas al arrancar."
+    ],
+    [
+      "Paquetes, mapas malformados y recursión",
+      "Valida longitudes de paquete, profundidad de contenedores y cálculos de objetos antes de procesar, cerrando sesiones malformadas y evitando divisiones por cero, anidación infinita y cobros sin entrega en NPCs."
+    ],
+    [
+      "Baneos persistidos y privacidad de GM",
+      "Revalida baneos guardados en la base en vez de depender solo de IDs en memoria, cierra fugas de Ghost Mode y monstruos invisibles y restringe los protocolos Admin y Manager a `127.0.0.1` por defecto."
+    ],
+    [
+      "`/attr`, `/reload` y logs corregidos",
+      "Corrige el orden de parámetros de `/attr`, `/reload mods` y `/reload all`, crea `logs/talkactions/` automáticamente y mantiene el foco del NPC mientras termina un guardado de salida."
+    ],
+    [
+      "Reglas 8.60 y clientes bien cuidados",
+      "Restaura ventanas de frags de 24 h (`86.400 s`), reglas fieles de Red Skull y visión entre pisos, convierte tildes Latin-1 en el cliente oficial y muestra avisos de Cast y guerra en rojo en OTClientv8."
+    ]
+  ],
+  "changes": [
+    "**Guardado selectivo de casas y Global Save fuera de la cola:** omite casas sin cambios y prepara XML de monstruos fuera de la cola principal.",
+    "**Ajuste automático de GC y decay por lotes:** ajusta GOGC una vez sobre 768 MiB, divide el decay en lotes de 4.096 objetos y quita esperas SQL en mensajes privados online.",
+    "**Claves de texto en storage Lua:** guarda valores de jugadores y globales por nombre de texto junto a las claves numéricas en tu base actual.",
+    "**Protección contra bucles y flood:** frena bucles de teletransporte y cadenas de doTeleportThing, acota IPs a 65.536, filtra opcodes extendidos y suma antiPushDelay opcional.",
+    "**Imágenes Docker en GHCR y --fix-case interactivo:** imágenes linux/amd64 y linux/arm64, docker compose -f docker-compose.local.yml en Linux, macOS y Windows, --check más claro y statusTimeout de 5 s por defecto."
+  ],
+  "roadmap": [
+    [
+      "v0.1.0",
+      "publicada",
+      "Ejecutable único en Go compatible con TFS 0.4 (8.60), SQLite, MySQL y MariaDB, diagnóstico `--check` y correcciones de estabilidad y seguridad."
+    ],
+    [
+      "v0.2.0",
+      "actual",
+      "La versión para quien ya corre OTZ. Lee el changelog antes de avanzar un servidor que ya está en marcha."
+    ],
+    [
+      "v0.3.0",
+      "próximo ciclo",
+      "Cambios, correcciones y mejoras definidos a partir del uso real y los reportes de la comunidad con v0.2.0."
+    ],
+    [
+      "v1.0.0",
+      "estable",
+      "Versión estable consolidada junto a la comunidad. Prueba v0.2.0, comparte tu experiencia y ayuda a madurar el motor."
+    ]
+  ],
+  "transparency": "OTZ está en desarrollo activo con apoyo de IA, validado con pruebas automáticas (incluido `-race`) y uso real con datapacks TFS 0.4 y sitios AAC. Reviso de forma constante el motor y el comportamiento del servidor para encontrar fallos y preparar correcciones para las próximas versiones; al ser un proyecto de una sola persona, a veces puede haber retrasos, pero hago todo lo posible por mantenerlo y mejorarlo. Si encuentras algún problema, abre una Issue en GitHub o cuéntalo en Discussions.",
+  "home": {
+    "metaLine": "TFS 0.4 r3777 · 1.499/1.500 piezas · Go · GPL-3.0",
+    "pill": "Novedades",
+    "why": {
+      "eyebrow": "En la práctica",
+      "heading": "Por qué correr tu 8.60 en OTZ",
+      "lead": "Conserva tu datapack TFS 0.4 y gana un motor en Go pensado para compilar fácil, correr estable y simplificar la operación del servidor.",
+      "cta": "Explorar las 318 claves de config.lua",
+      "tags": [
+        "Distribución",
+        "Diagnóstico",
+        "Rendimiento",
+        "Funciones 8.60",
+        "Estabilidad y protección",
+        "Operación"
+      ]
+    },
+    "pillars": {
+      "eyebrow": "Correcciones",
+      "heading": "Correcciones que vienen incluidas",
+      "lead": "Fallos clásicos del ecosistema 8.60 documentados por la comunidad, corregidos en el motor y cubiertos por pruebas.",
+      "cta": "Ver lista completa de correcciones y compatibilidad",
+      "tags": [
+        "Lua y SQL",
+        "Economía",
+        "Paquetes y mapas",
+        "Baneos y privacidad",
+        "Comandos y logs",
+        "Reglas 8.60"
+      ]
+    },
+    "compat": {
+      "eyebrow": "Compatibilidad",
+      "heading": "Compatible con tu base TFS 0.4",
+      "lead": "Aprovecha tu datapack, base SQL y web AAC de TFS 0.4 sin empezar de cero.",
+      "expandTitle": "Alcance actual: OTX2 y TFS 0.3.7",
+      "expandBody": "Varias opciones populares de OTX2 y TFS 0.3.7 ya funcionan desde config.lua (AutoLoot, monstruos sobre fields, daño abreviado y límite de absorción). Los datapacks completos de estos forks aún no están validados.",
+      "matrix": "Ver matriz técnica completa de compatibilidad",
+      "items": [
+        [
+          "Datapacks TFS 0.4 (8.60)",
+          "Probado en las revisiones `r3749`, `r3777` (referencia), `r3884` y `r3973`: mapa OTBM, ítems, scripts Lua, NPCs, monstruos y hechizos. En `r3749`, quita la coma sobrante en `data/lib/000-constant.lua`."
+        ],
+        [
+          "SQLite, MySQL y MariaDB",
+          "SQLite probado en las cuatro revisiones, MariaDB en `r3777` y `r3884`, y MySQL en `r3884`, sin desactivar el modo estricto. Al arrancar, OTZ comprueba el schema y aplica actualizaciones de versión de bases TFS 0.4."
+        ],
+        [
+          "Sitios web de cuentas (AAC)",
+          "MyAAC + Gesior Shop (registro, login, tienda, rankings y bloqueos), Znote AAC (registro, login, rankings y bloqueos) y Gesior2012 (login). Contraseñas `bcrypt` opcionales y `statusTimeout` de 5 s por IP por defecto para listas de servidores."
+        ],
+        [
+          "Clientes 8.60 y codificación",
+          "Probado con el cliente 8.60 oficial (tildes Latin-1 con `clientEncoding = \"latin1\"` en configs nuevas) y OTClient / OTClientv8. Las funciones extra quedan apagadas hasta activarlas en `config.lua`."
+        ]
+      ]
+    },
+    "bench": {
+      "eyebrow": "Benchmarks · v0.2.0",
+      "heading": "Rendimiento medido con datapack TFS 0.4",
+      "lead": "Cada prueba usa el catálogo completo de TFS 0.4 r3777 (375 monstruos, 130 hechizos y 25 NPCs) frente al límite de 50 ms del tick 8.60, con mapa y entorno declarados.",
+      "cta": "Ver benchmarks completos y método"
+    },
+    "quick": {
+      "eyebrow": "Pruébalo ahora",
+      "heading": "Pruébalo en una copia de tu servidor",
+      "lead": "¿Sin datapack propio? El paquete ya trae un mundo inicial y crea `config.lua` y la base SQLite en el primer arranque."
+    },
+    "servers": {
+      "eyebrow": "Directorio de servidores"
+    },
+    "news": {
+      "eyebrow": "Versión actual · v0.2.0",
+      "heading": "Novedades de v0.2.0",
+      "lead": "Principales mejoras y correcciones de esta versión.",
+      "cta": "Leer el changelog completo de v0.2.0"
+    },
+    "roadmap": {
+      "eyebrow": "Hoja de ruta",
+      "heading": "Próximos pasos",
+      "lead": "El camino de v0.2.0 a v1.0.0 se define con servidores reales y reportes de la comunidad."
+    }
+  }
+}

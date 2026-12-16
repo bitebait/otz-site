@@ -1,0 +1,31 @@
+---
+import { languages, locales, pathFor, type Locale } from '../config';
+import { ui } from '../data/ui';
+
+const { locale, slug = '' } = Astro.props as { locale: Locale; slug?: string };
+const codes = { en: 'EN', es: 'ES', 'pt-br': 'PT' };
+---
+<nav class="language-switch" aria-label={ui[locale].language}>
+  {languages.map((language) => (
+    <a href={pathFor(language, slug)} lang={locales[language].lang} data-language-choice={language}
+      aria-label={locales[language].label} aria-current={locale === language ? 'page' : undefined}>{codes[language]}</a>
+  ))}
+</nav>
+<script>
+  import { languagePreferenceKey } from '../config';
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-language-choice]')) {
+    link.addEventListener('click', () => {
+      const choice = link.dataset.languageChoice;
+      if (choice !== 'en' && choice !== 'es' && choice !== 'pt-br') return;
+      try {
+        localStorage.setItem(languagePreferenceKey, choice);
+      } catch {}
+    });
+  }
+</script>
+<style>
+  .language-switch { display: flex; align-items: center; flex-shrink: 0; }
+  a { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; padding: .25rem; text-align: center; font: 500 .75rem/1.25 var(--mono); color: var(--text-2); text-decoration: none; border-radius: 4px; }
+  a:hover, a[aria-current] { background: var(--surface-2); color: var(--text); }
+</style>

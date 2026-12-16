@@ -1,0 +1,83 @@
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>('[data-filter-group]')) {
+    const form = group.querySelector<HTMLElement>('[data-filters]');
+    const status = group.querySelector<HTMLElement>('[data-filter-status]');
+    if (!form || !status) continue;
+    const items = Array.from(group.querySelectorAll<HTMLElement>('[data-filter-item]'));
+    const buttons = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-filter-kind]'));
+
+    if (buttons.length) {
+      const applyKind = (kind: string) => {
+        let shown = 0;
+        for (const item of items) {
+          const visible = !kind || item.dataset.kind === kind;
+          item.hidden = !visible;
+          shown += Number(visible);
+        }
+        status.hidden = shown > 0;
+        for (const button of buttons) {
+          button.setAttribute('aria-pressed', String((button.dataset.filterKind ?? '') === kind));
+        }
+      };
+      const readKind = () => {
+        const kind = new URL(location.href).searchParams.get('kind') ?? '';
+        const known = buttons.some((button) => (button.dataset.filterKind ?? '') === kind);
+        applyKind(known ? kind : '');
+      };
+      form.addEventListener('click', (event) => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-filter-kind]');
+        if (!button || !form.contains(button)) return;
+        const kind = button.dataset.filterKind ?? '';
+        const url = new URL(location.href);
+        if (kind) url.searchParams.set('kind', kind);
+        else url.searchParams.delete('kind');
+        history.replaceState(history.state, '', url);
+        applyKind(kind);
+      });
+      window.addEventListener('popstate', readKind);
+      readKind();
+      form.hidden = false;
+      continue;
+    }
+
+    const controls = Array.from(form.querySelectorAll('select'));
+    const readURL = () => {
+      const { searchParams } = new URL(location.href);
+      for (const control of controls) {
+        const value = searchParams.get(control.name);
+        control.value = [...control.options].some((option) => option.value === value) ? value! : '';
+      }
+    };
+    const filter = () => {
+      let shown = 0;
+      for (const item of items) {
+        const visible = controls.every(({ name, value }) => !value || item.dataset[name] === value);
+        item.hidden = !visible;
+        shown += Number(visible);
+      }
+      status.hidden = shown > 0;
+    };
+
+    form.addEventListener('change', () => {
+      const url = new URL(location.href);
+      for (const { name, value } of controls) {
+        if (value) url.searchParams.set(name, value);
+        else url.searchParams.delete(name);
+      }
+      history.replaceState(history.state, '', url);
+      filter();
+    });
+    window.addEventListener('popstate', () => {
+      readURL();
+      filter();
+    });
+    readURL();
+    filter();
+    form.hidden = false;
+  }
+</script>
+<style is:global>
+  .filters { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-block: 1.75rem; }
+  .filters label { display: grid; gap: .25rem; font-weight: 600; min-width: 8rem; }
+  .filters select { min-block-size: 44px; max-inline-size: 100%; padding: .42rem .65rem; color: var(--text); background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+</style>

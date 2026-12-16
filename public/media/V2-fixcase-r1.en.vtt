@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+The check finds two mismatched filenames.
+The script reference is in actions.xml, line 4.
+
+00:00:03.000 --> 00:00:05.000
+--fix-case lists the two proposed renames.
+
+00:00:05.000 --> 00:00:10.000
+Type yes to confirm each rename.
+
+00:00:10.000 --> 00:00:14.000
+The new check reports 0 errors and 0 warnings.

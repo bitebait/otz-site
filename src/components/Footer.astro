@@ -1,0 +1,137 @@
+---
+import { engine, links, pathFor, relFor, type Locale } from '../config';
+import { ui } from '../data/ui';
+import BrandMark from './BrandMark.astro';
+
+const { locale, embedded = false } = Astro.props as { locale: Locale; embedded?: boolean };
+const t = ui[locale];
+const path = (slug: string) => pathFor(locale, slug);
+const externalMark = '\u2197\uFE0E';
+---
+<footer class:list={['site-footer', { embedded }]}>
+  <div class={embedded ? 'footer-inner' : 'wrap'}>
+    <div class="footer-grid">
+      <div>
+        <strong>{t.footerProduct}</strong>
+        <a href={path('')}>{t.nav.home}</a>
+        <a href={path('download')}>{t.nav.download}</a>
+        <a href={path('compare')}>{t.nav.compare}</a>
+        <a href={path('changelog')}>{t.nav.changelog}</a>
+        <a href={path('roadmap')}>{t.nav.roadmap}</a>
+      </div>
+      <div>
+        <strong>{t.footerDocs}</strong>
+        <a href={path('docs')}>{t.overview}</a>
+        <a href={path('docs/install')}>{t.installation}</a>
+        <a href={path('docs/migration')}>{t.migration}</a>
+        <a href={path('docs/upgrading')}>{t.upgrading}</a>
+        <a href={path('docs/compatibility')}>{t.compatibility}</a>
+        <a href={path('docs/configuration')}>{t.configuration}</a>
+        <a href={path('docs/operations')}>{t.operation}</a>
+      </div>
+      <div>
+        <strong>{t.footerCommunity}</strong>
+        <a href={path('servers')}>{t.nav.servers}</a>
+        <a href={path('servers/submit')}>{t.list}</a>
+        <a href={path('links')}>{t.nav.links}</a>
+        <a href={links.discussions} rel={relFor(links.discussions)}>{t.discussions}</a>
+      </div>
+      <div>
+        <strong>{t.footerProject}</strong>
+        <a href={path('about')}>{t.nav.about}</a>
+        <a href={path('media')}>{t.nav.media}</a>
+        <a href={path('docs/security')}>{t.security}</a>
+        <a href={path('legal')}>{t.licensePrivacy}</a>
+        <a href={engine} rel={relFor(engine)}>GitHub {externalMark}</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-brand">
+        <a class="footer-logo" href={path('')} aria-label="OTZ"><BrandMark /></a>
+        <span class="footer-license">GPL-3.0-or-later</span>
+      </div>
+      <p class="footer-note"><small>{t.credits} {t.independent}</small></p>
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer {
+    background: var(--surface-1);
+    border-top: 1px solid var(--border);
+    padding-block: 3rem 2rem;
+  }
+  .site-footer.embedded { background: transparent; border-top: 0; padding-block: 0; }
+  .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .footer-grid div { min-width: 0; display: grid; align-content: start; }
+  .footer-grid strong {
+    display: block;
+    margin: 0 0 .7rem;
+    font: 600 var(--fs-label)/1.3 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .footer-grid a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--text-2);
+    font-size: .875rem;
+    text-decoration: none;
+    transition: color 120ms ease;
+  }
+  .footer-grid a:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  @media (pointer: coarse) {
+    .footer-grid a { min-block-size: 44px; }
+  }
+  @media (min-width: 30rem) {
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2rem; }
+  }
+  @media (min-width: 52rem) {
+    .footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 2rem; }
+  }
+  @media (min-width: 52rem) and (hover: hover) {
+    .footer-grid a { min-block-size: 2rem; padding-block: .2rem; }
+    .footer-logo { min-block-size: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-grid a { transition: none; }
+  }
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .footer-brand { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem .85rem; min-width: 0; }
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .footer-logo:hover { color: var(--text); text-decoration: none; }
+  .site-footer .footer-logo :global(.brand-mark) { height: 18px; width: auto; }
+  .footer-license {
+    font: 500 var(--fs-label)/1 var(--mono);
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .footer-note {
+    margin: 0;
+    max-inline-size: 68ch;
+    color: var(--text-2);
+    font-size: .8125rem;
+    line-height: 1.5;
+  }
+  .footer-note small { color: inherit; font-size: inherit; }
+</style>

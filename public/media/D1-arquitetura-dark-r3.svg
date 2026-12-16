@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d">
+<title id="t">OTZ (Go) 8.60</title>
+<desc id="d">OT 8.60 → OTZ (Login 7171, Game 7172, Lua, data/, mods/) → SQL (SQLite, MySQL, MariaDB). /healthz, /metrics: 127.0.0.1:9090.</desc>
+<style>
+svg{--pg:#111317;--bg:#171A21;--bg2:#1E222B;--ln:#69717F;--tx:#FAFAFA;--tx2:#A1A1AA;--ac:#00ADD8;--act:#00ADD8}
+text{font-family:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:18px;fill:var(--tx)}
+.t2{fill:var(--tx2)}.h{font-weight:700;font-size:20px}.ac{fill:var(--act)}.big{font-size:22px}
+.bx{fill:var(--bg);stroke:var(--ln);stroke-width:1.5}.bx2{fill:var(--bg2);stroke:var(--ln);stroke-width:1.5}
+.hl{fill:none;stroke:var(--ac);stroke-width:2}.dash{fill:none;stroke:var(--ln);stroke-width:1.5;stroke-dasharray:6 5}
+.ar{fill:none;stroke:var(--ln);stroke-width:2}.ard{fill:none;stroke:var(--ln);stroke-width:2;stroke-dasharray:6 5}
+.ah{fill:var(--ln)}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" class="ah"/></marker></defs>
+<rect width="960" height="440" fill="var(--pg)"/>
+<rect x="20" y="122" width="200" height="64" class="bx"/><text x="34" y="162" class="h">OT 8.60 (TCP)</text>
+<rect x="290" y="30" width="380" height="274" class="hl"/>
+<text x="306" y="60" class="h ac">OTZ (Go)</text>
+<rect x="310" y="76" width="340" height="56" class="bx"/>
+<text x="324" y="111" class="h">Login · 7171</text>
+<rect x="310" y="152" width="340" height="56" class="bx"/>
+<text x="324" y="187" class="h">Game · 7172</text>
+<rect x="310" y="228" width="340" height="56" class="bx"/>
+<text x="324" y="263" class="h">Lua · data/ · mods/</text>
+<path d="M220 154H255V104H310" class="ar" marker-end="url(#a)"/>
+<path d="M255 154V180H310" class="ar" marker-end="url(#a)"/>
+<path d="M670 165H740" class="ar" marker-end="url(#a)"/>
+<rect x="740" y="90" width="200" height="150" class="bx"/>
+<text x="754" y="122" class="h">SQL</text>
+<text x="754" y="154" class="t2">SQLite</text>
+<text x="754" y="182" class="t2">MySQL</text>
+<text x="754" y="210" class="t2">MariaDB</text>
+<path d="M480 304V346" class="ard" marker-end="url(#a)"/>
+<rect x="290" y="346" width="380" height="76" class="dash"/>
+<text x="304" y="376" class="t2">/healthz · /metrics</text>
+<text x="304" y="402" class="t2">metricsListen 127.0.0.1:9090</text>
+</svg>

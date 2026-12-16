@@ -1,0 +1,25 @@
+{
+  "$schema": "../servers.schema.json",
+  "slug": "otzgo",
+  "name": "OTZ Public Test Server",
+  "url": "https://test.otzengine.dev",
+  "login_port": 7171,
+  "game_port": 7172,
+  "region": "BR",
+  "protocol": "8.60",
+  "style": "Baiak",
+  "rates": "Exp x100, Skill x50, Magic x25, Loot x3",
+  "description": {
+    "en": "Public Baiak 8.60 server hosted in Brazil and maintained by the OTZ project. Log in anytime to try NPCs, quests, houses and Cast live, and share bug reports. Non-commercial.",
+    "es": "Servidor público Baiak 8.60 alojado en Brasil y mantenido por el proyecto OTZ. Entra cuando quieras para probar NPCs, quests, casas y Cast en vivo, y reportar fallos. No comercial.",
+    "pt-br": "Servidor público Baiak 8.60 hospedado no Brasil e mantido pelo projeto OTZ. Entre quando quiser para testar NPCs, quests, casas e Cast ao vivo e relatar bugs. Não comercial."
+  },
+  "languages": [
+    "en",
+    "pt-br"
+  ],
+  "official": true,
+  "status": "verified",
+  "listed_on": "2026-12-12",
+  "last_confirmed": "2026-12-15"
+}

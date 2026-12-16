@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "name", "url", "region", "protocol", "style", "rates", "description", "status", "listed_on", "last_confirmed"],
+  "properties": {
+    "$schema": { "const": "../servers.schema.json" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+    "url": { "$ref": "#/$defs/https" },
+    "region": { "enum": ["BR", "LATAM", "NA", "EU", "AS", "OC", "AF"] },
+    "protocol": { "const": "8.60" },
+    "style": { "enum": ["Real Map", "Baiak", "Custom", "PvP", "Outro"] },
+    "style_other": { "type": "string", "minLength": 1, "maxLength": 20 },
+    "rates": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": {
+      "anyOf": [
+        { "$ref": "#/$defs/blurb" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "en": { "$ref": "#/$defs/blurb" },
+            "es": { "$ref": "#/$defs/blurb" },
+            "pt-br": { "$ref": "#/$defs/blurb" }
+          }
+        }
+      ]
+    },
+    "otz_version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "languages": {
+      "type": "array",
+      "items": { "enum": ["en", "es", "pt-br", "other"] },
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "status": { "enum": ["verified", "community"] },
+    "official": { "type": "boolean" },
+    "listed_on": { "type": "string", "format": "date" },
+    "last_confirmed": { "$ref": "#/$defs/date" },
+    "logo": { "type": "string", "pattern": "^/media/servers/[a-z0-9][a-z0-9-]*\\.(webp|svg)$" },
+    "contact": {
+      "type": "string",
+      "maxLength": 200,
+      "anyOf": [
+        { "$ref": "#/$defs/https" },
+        { "pattern": "^mailto:[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$" }
+      ]
+    },
+    "login_port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "game_port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+  },
+  "$defs": {
+    "blurb": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "date": { "type": "string", "format": "date" },
+    "https": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 200,
+      "pattern": "^https://(?=[^/?#]*[A-Za-z])[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+(?:[:]443)?(?:/[A-Za-z0-9._~%!$&'()*+,;=:@/-]{0,80})?$"
+    }
+  },
+  "if": { "properties": { "style": { "const": "Outro" } } },
+  "then": { "required": ["style_other"], "properties": { "style_other": {} } },
+  "else": { "properties": { "style_other": false } }
+}

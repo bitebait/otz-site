@@ -1,0 +1,72 @@
+---
+import { languages, locales, pathFor, siteURL, type Locale } from '../../config';
+import { translatedDocs } from '../../data/docs';
+import { ui } from '../../data/ui';
+
+const route = Astro.locals.starlightRoute;
+const locale = route.locale as Locale | undefined;
+const slug = route.slug.split('/').slice(1).join('/');
+const translations = slug.startsWith('docs') ? (await translatedDocs()).get(slug) ?? [] : [];
+const canonicalLocale = locale && translations.includes(locale) ? locale : 'en';
+const localeCode: Locale = locale && languages.includes(locale) ? locale : 'en';
+const absolute = (path: string) => new URL(path, Astro.site ?? siteURL).href;
+const canonical = absolute(pathFor(canonicalLocale, slug));
+const tags = route.head.filter(({ attrs }) =>
+  attrs?.hreflang == null && (translations.length === 0 ||
+    (attrs?.rel !== 'canonical' && attrs?.property !== 'og:url')));
+const og = absolute('/og.png');
+const ogLocale = { en: 'en_US', es: 'es_ES', 'pt-br': 'pt_BR' } as const;
+const entry = route.entry as { data?: { title?: string; description?: string } } | undefined;
+const entryTitle = entry?.data?.title || 'OTZ';
+const entryDescription = (entry?.data?.description || '').replaceAll('`', '');
+const imageAlt = entryDescription || 'OTZ';
+const t = ui[localeCode];
+const homeUrl = absolute(pathFor(localeCode));
+const docsUrl = absolute(pathFor(localeCode, 'docs'));
+const crumbs: Record<string, unknown>[] = [
+  { '@type': 'ListItem', position: 1, name: t.nav.home, item: homeUrl },
+  { '@type': 'ListItem', position: 2, name: t.nav.docs, item: docsUrl },
+];
+if (slug !== 'docs') crumbs.push({ '@type': 'ListItem', position: 3, name: entryTitle, item: canonical });
+const structured = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: entryTitle,
+      description: entryDescription,
+      inLanguage: locales[localeCode].lang,
+      url: canonical,
+      isPartOf: { '@type': 'WebSite', name: 'OTZ', url: new URL('/', siteURL).href },
+    },
+    { '@type': 'BreadcrumbList', itemListElement: crumbs },
+  ],
+};
+const jsonLd = JSON.stringify(structured).replace(/[<>&\u2028\u2029]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+---
+{tags.map(({ tag: Tag, attrs, content }) => content == null ? <Tag {...attrs} /> : <Tag {...attrs}>{content}</Tag>)}
+{translations.length > 0 && <>
+  <link rel="canonical" href={canonical} />
+  {languages.filter((code) => translations.includes(code)).map((code) => (
+    <link rel="alternate" hreflang={locales[code].lang} href={absolute(pathFor(code, slug))} />
+  ))}
+  {translations.includes('en') && <link rel="alternate" hreflang="x-default" href={absolute(pathFor('en', slug))} />}
+  <meta property="og:url" content={canonical} />
+</>}
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
+<meta property="og:locale" content={ogLocale[localeCode]} />
+{languages.filter((code) => code !== localeCode).map((code) => <meta property="og:locale:alternate" content={ogLocale[code]} />)}
+<meta property="og:image" content={og} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={entryTitle} />
+<meta name="twitter:description" content={imageAlt} />
+<meta name="twitter:image" content={og} />
+<meta name="twitter:image:alt" content={imageAlt} />
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+<script is:inline type="application/ld+json" set:html={jsonLd} />
+<link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin="anonymous" fetchpriority="high" />
+<link rel="preload" href="/fonts/roboto-mono.woff2" as="font" type="font/woff2" crossorigin="anonymous" fetchpriority="low" />

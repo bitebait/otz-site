@@ -1,0 +1,82 @@
+---
+import { languages, locales, type Locale } from '../config';
+import type { Media } from '../data/media';
+import { ui } from '../data/ui';
+import { isV020OrNewer } from '../lib/release';
+const { item, locale, featured = false } = Astro.props as { item: Media; locale: Locale; featured?: boolean };
+const label = item.label[locale];
+const testingNote = { en: 'in testing', es: 'en pruebas', 'pt-br': 'em teste' }[locale];
+const version = item.kind === 'videos'
+  ? (item.previewRelease && !isV020OrNewer()
+      ? `${item.previewRelease} (${testingNote})`
+      : item.version ?? (isV020OrNewer() ? item.previewRelease ?? '' : ''))
+  : item.version ? `OTZ ${item.version}` : '';
+const t = ui[locale];
+const diagram = item.kind === 'diagrams' ? item.sources?.[locale] ?? item : undefined;
+const variants = diagram ? [
+  { theme: 'dark', src: diagram.srcDark, mobile: item.kind === 'diagrams' ? item.mobileDark : undefined },
+  { theme: 'light', src: diagram.srcLight, mobile: item.kind === 'diagrams' ? item.mobileLight : undefined },
+] : [];
+---
+<figure class:list={['media', { featured, panel: featured, 'has-mobile': item.kind === 'diagrams' && Boolean(item.mobileDark) }]} data-filter-item data-kind={item.kind}>
+  {item.kind === 'videos' ? (
+    <video controls muted playsinline preload="metadata" poster={item.poster} width={item.width} height={item.height}>
+      <source src={item.webm} type="video/webm" />
+      <source src={item.mp4} type="video/mp4" />
+      {languages.map((language) => <track kind="captions" src={item.tracks[language]} srclang={locales[language].lang} label={locales[language].label} default={language === locale} />)}
+    </video>
+  ) : item.kind === 'diagrams' ? (
+    <div class="diagram-scroll" tabindex="0" role="group" aria-label={t.diagrams}>
+      {variants.map(({ theme, src, mobile }) => mobile ? (
+        <picture class={`diagram-${theme}`}>
+          <source media="(max-width: 48rem)" srcset={mobile} />
+          <img {src} alt={item.alt?.[locale] ?? label} width={item.width} height={item.height} loading="lazy" decoding="async" fetchpriority="low" />
+        </picture>
+      ) : (
+        <img class={`diagram-${theme}`} {src} alt={item.alt?.[locale] ?? label} width={item.width} height={item.height} loading="lazy" decoding="async" fetchpriority="low" />
+      ))}
+    </div>
+  ) : (
+    <a href={item.full ?? item.src}><img src={item.src} alt={item.alt?.[locale] ?? (version ? `${label}, ${version}` : label)} width={item.width} height={item.height}
+      srcset={item.srcset} sizes={item.srcset ? '(max-width: 48rem) 100vw, 40rem' : undefined} loading="lazy" decoding="async" fetchpriority="low" /></a>
+  )}
+  <figcaption>
+    {label}
+    {item.kind === 'videos' ? (
+      <> · {item.duration}{version && <> · {version}</>}<details><summary>{t.transcript}</summary><p>{item.transcript[locale]}</p></details></>
+    ) : (
+      <>{version && <> · {version}</>}
+        {item.date && <> · <time datetime={item.date}>{new Intl.DateTimeFormat(locales[locale].lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(item.date))}</time></>}
+      </>
+    )}
+    {variants.map(({ theme, src }) => <a class={`full-size diagram-${theme}`} href={src}>{t.openFullSize}</a>)}
+  </figcaption>
+</figure>
+<script>
+  for (const scrollport of document.querySelectorAll<HTMLElement>('.diagram-scroll')) {
+    scrollport.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (scrollport.scrollWidth <= scrollport.clientWidth || event.altKey || event.metaKey || event.ctrlKey) return;
+
+      event.preventDefault();
+      const direction = event.key === 'ArrowLeft' ? -1 : 1;
+      scrollport.scrollBy({ left: direction * 48 });
+    });
+  }
+</script>
+<style>
+  .media { min-inline-size: 0; }
+  .media.featured { max-inline-size: none; justify-self: stretch; width: 100%; }
+  a { display: block; }
+  :is(img, video) { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-panel); }
+  figcaption { margin-top: .5rem; }
+  .full-size { min-block-size: 44px; align-content: center; margin-top: .35rem; }
+  summary { min-block-size: 44px; align-content: center; }
+  .diagram-dark, picture.diagram-dark { display: var(--dark-diagram); }
+  .diagram-light, picture.diagram-light { display: var(--light-diagram); }
+
+  @media (max-width: 48rem) {
+    .diagram-scroll img { inline-size: 100%; block-size: auto; min-inline-size: 0; }
+    .has-mobile img { aspect-ratio: 420 / 680; object-fit: contain; }
+  }
+</style>

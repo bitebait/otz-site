@@ -1,0 +1,345 @@
+---
+import type { Locale } from '../config';
+import { ui } from '../data/ui';
+import release from '../data/release.json';
+import CopyButton from './CopyButton.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = ui[locale].term;
+const version = release.tag.replace(/^v/, '');
+const esc = (value: string) => value.replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char] || char);
+
+const banner = [
+  '   ___   _____   _____',
+  `  / _ \\ |_   _| |__  /  |  OTZ ${version} (Go)`,
+  ' | | | |  | |     / /   |  Protocol 8.60 (TFS 0.4) | linux/amd64',
+  ' | |_| |  | |    / /_   |  By BiteBait & OTZ Contributors',
+  '  \\___/   |_|   /____|  |  GPL-3.0 | github.com/bitebait/otz',
+  '----------------------------------------------------------------',
+];
+
+const bannerHtml = banner.map((line, index) => {
+  if (index === banner.length - 1) return `<span class="banner-line ascii-sep">${esc(line)}</span>`;
+  if (line.length > 24 && line[24] === '|') {
+    const logo = esc(line.slice(0, 24));
+    const meta = esc(line.slice(25)).replaceAll(`OTZ ${esc(version)}`, `<span class="ascii-title">OTZ ${esc(version)}</span>`);
+    return `<span class="banner-line"><span class="ascii-logo">${logo}</span><span class="ascii-sep">|</span><span class="ascii-meta">${meta}</span></span>`;
+  }
+  return `<span class="banner-line ascii-logo">${esc(line)}</span>`;
+}).join('');
+
+type Step = { phase: string; delay: number; kind: 'type' | 'line' | 'banner'; text?: string; cps?: number };
+
+const native: Step[] = [
+  { phase: 'check', delay: 0, kind: 'type', cps: 55, text: './otz --check' },
+  { phase: 'check', delay: 180, kind: 'line', text: 'OK config passed' },
+  { phase: 'check', delay: 160, kind: 'line', text: 'OK paths passed' },
+  { phase: 'check', delay: 180, kind: 'line', text: 'OK db passed' },
+  { phase: 'check', delay: 160, kind: 'line', text: 'OK tables passed' },
+  { phase: 'check', delay: 180, kind: 'line', text: 'OK encoding clientEncoding = "latin1"' },
+  { phase: 'check', delay: 160, kind: 'line', text: 'OK lua passed' },
+  { phase: 'check', delay: 180, kind: 'line', text: 'OK datapack passed' },
+  { phase: 'check', delay: 200, kind: 'line', text: 'SUMMARY errors=0 warnings=0' },
+  { phase: 'boot', delay: 520, kind: 'type', cps: 65, text: './otz' },
+  { phase: 'boot', delay: 220, kind: 'banner' },
+  { phase: 'boot', delay: 260, kind: 'line', text: '>> Loading config (config.lua)' },
+  { phase: 'boot', delay: 240, kind: 'line', text: '>> Starting SQL connection' },
+  { phase: 'boot', delay: 220, kind: 'line', text: '>> Loading items (OTB)' },
+  { phase: 'boot', delay: 220, kind: 'line', text: '>> Loading items (XML)' },
+  { phase: 'boot', delay: 240, kind: 'line', text: '>> Loading script systems' },
+  { phase: 'boot', delay: 220, kind: 'line', text: '>> Loading monsters' },
+  { phase: 'boot', delay: 250, kind: 'line', text: '>> Loading map and spawns...' },
+  { phase: 'boot', delay: 260, kind: 'line', text: '>> Initializing game state and binding services...' },
+  { phase: 'boot', delay: 240, kind: 'line', text: '>> All systems ready, starting server...' },
+  { phase: 'online', delay: 280, kind: 'line', text: 'Listening: 127.0.0.1:7171, 127.0.0.1:7172' },
+  { phase: 'online', delay: 160, kind: 'line', text: 'Database: sqlite | Map: forgotten.otbm' },
+  { phase: 'online', delay: 160, kind: 'line', text: 'Extras: Cast, Anti-exploit' },
+  { phase: 'online', delay: 180, kind: 'line', text: '>> OTZ server Online!' },
+];
+
+const docker: Step[] = [
+  { phase: 'compose', delay: 0, kind: 'type', cps: 45, text: 'docker compose -f docker-compose.local.yml up -d --build' },
+  { phase: 'compose', delay: 260, kind: 'line', text: '[+] Building 23.8s (22/22) FINISHED' },
+  { phase: 'compose', delay: 200, kind: 'line', text: '[ok] Image     otz:local               Built    23.8s' },
+  { phase: 'compose', delay: 170, kind: 'line', text: '[ok] Network   otz-local_backend       Created   0.0s' },
+  { phase: 'compose', delay: 170, kind: 'line', text: '[ok] Volume    otz-local_mariadb_data  Created   0.0s' },
+  { phase: 'compose', delay: 260, kind: 'line', text: '[ok] Container otz-local-mariadb-1     Healthy   5.7s' },
+  { phase: 'compose', delay: 240, kind: 'line', text: '[ok] Container otz-local-otz-1         Started   5.8s' },
+  { phase: 'boot', delay: 550, kind: 'type', cps: 45, text: 'docker compose -f docker-compose.local.yml logs --tail=100' },
+  { phase: 'boot', delay: 240, kind: 'banner' },
+  { phase: 'boot', delay: 240, kind: 'line', text: 'otz-1 | >> Loading config (/etc/otz/config.lua)' },
+  { phase: 'boot', delay: 220, kind: 'line', text: 'otz-1 | >> Starting SQL connection' },
+  { phase: 'boot', delay: 220, kind: 'line', text: 'otz-1 | >> Loading map and spawns...' },
+  { phase: 'boot', delay: 220, kind: 'line', text: 'otz-1 | > Global IP address: 127.0.0.1' },
+  { phase: 'boot', delay: 200, kind: 'line', text: 'otz-1 | > Bound ports: 7171, 7172' },
+  { phase: 'boot', delay: 220, kind: 'line', text: 'otz-1 | >> All systems ready, starting server...' },
+  { phase: 'online', delay: 240, kind: 'line', text: 'otz-1 | Database: mysql | Map: forgotten.otbm' },
+  { phase: 'online', delay: 160, kind: 'line', text: 'otz-1 | Extras: Cast' },
+  { phase: 'online', delay: 180, kind: 'line', text: 'otz-1 | >> OTZ server Online!' },
+];
+
+function lineHtml(text: string) {
+  const online = '>> OTZ server Online!';
+  const paint = (body: string) => {
+    if (body === online) return `<span class="online-line">${esc(online)}</span>`;
+    if (/^(OK |SUMMARY |\[ok\] )/.test(body)) return `<span class="ok">${esc(body)}</span>`;
+    if (body.startsWith('OTZ local endpoint:')) return `<span class="endpoint">${esc(body)}</span>`;
+    if (body.startsWith('>> ')) return `<span class="pfx">&gt;&gt; </span><span class="line">${esc(body.slice(3))}</span>`;
+    if (body.startsWith('> ')) return `<span class="pfx">&gt; </span><span class="line">${esc(body.slice(2))}</span>`;
+    for (const key of ['Listening:', 'Database:', 'Extras:']) {
+      if (body.startsWith(key)) return `<span class="k">${esc(key)}</span><span class="line">${esc(body.slice(key.length))}</span>`;
+    }
+    return `<span class="line">${esc(body)}</span>`;
+  };
+  if (text.startsWith('otz-1 |')) return `<span class="pfx">otz-1 |</span>${paint(text.slice('otz-1 |'.length).replace(/^ /, ''))}`;
+  return paint(text);
+}
+
+function rows(steps: Step[]) {
+  return steps.map((step) => {
+    const attrs = `class="row" data-phase="${step.phase}" data-delay="${step.delay}" data-kind="${step.kind}"`;
+    if (step.kind === 'banner') return `<span ${attrs}>${bannerHtml}</span>`;
+    if (step.kind === 'type') return `<span ${attrs} data-cps="${step.cps}" data-text="${esc(step.text || '')}"><span class="prompt">$ </span><span class="typed">${esc(step.text || '')}</span></span>`;
+    return `<span ${attrs}>${lineHtml(step.text || '')}</span>`;
+  }).join('');
+}
+
+const nativeHtml = rows(native);
+const dockerHtml = rows(docker);
+const nativeCmd = './otz --check';
+const dockerCmd = 'docker compose -f docker-compose.local.yml up -d --build';
+---
+<div
+  class="terminal"
+  data-term
+  data-cmd-native={nativeCmd}
+  data-cmd-docker={dockerCmd}
+  data-note-native={t.noteNative}
+  data-note-docker={t.noteDocker}
+  data-copy-label={ui[locale].copy}
+  data-pause={t.pause}
+  data-resume={t.resume}
+>
+  <div class="term-bar">
+    <div class="term-tabs" role="tablist" aria-label={t.tablistLabel}>
+      <button type="button" id="term-tab-native" role="tab" data-tab="native" aria-selected="true" aria-controls="term-panel-native">{t.tabNative}</button>
+      <button type="button" id="term-tab-docker" role="tab" data-tab="docker" aria-selected="false" aria-controls="term-panel-docker" tabindex="-1">{t.tabDocker}</button>
+    </div>
+    <p class="phases" data-phases="native">
+      <span data-phase="check">{t.phaseCheck}</span><span class="dot" aria-hidden="true">·</span>
+      <span data-phase="boot">{t.phaseBoot}</span><span class="dot" aria-hidden="true">·</span>
+      <span data-phase="online">{t.phaseOnline}</span>
+    </p>
+    <p class="phases" data-phases="docker" hidden>
+      <span data-phase="compose">{t.phaseCompose}</span><span class="dot" aria-hidden="true">·</span>
+      <span data-phase="boot">{t.phaseBoot}</span><span class="dot" aria-hidden="true">·</span>
+      <span data-phase="online">{t.phaseOnline}</span>
+    </p>
+    <div class="controls">
+      <button type="button" class="motion-only" data-pause-btn aria-pressed="false" aria-label={t.toggleLabel}>{t.pause}</button>
+      <button type="button" class="motion-only icon" data-restart aria-label={t.restartLabel} title={t.restart}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.2-5.5"/><path d="M20 4v5h-5"/></svg>
+      </button>
+      <CopyButton command={nativeCmd} {locale} />
+    </div>
+  </div>
+  <div id="term-panel-native" role="tabpanel" aria-labelledby="term-tab-native" data-panel="native">
+    <pre aria-label={t.panelAriaNative}><code set:html={nativeHtml} /></pre>
+  </div>
+  <div id="term-panel-docker" role="tabpanel" aria-labelledby="term-tab-docker" data-panel="docker" hidden>
+    <pre aria-label={t.panelAriaDocker}><code set:html={dockerHtml} /></pre>
+  </div>
+  <p class="term-note" data-note>{t.noteNative}</p>
+</div>
+<script>
+  const root = document.querySelector('[data-term]');
+  if (root instanceof HTMLElement) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tabs = [...root.querySelectorAll('[data-tab]')];
+    const pauseBtn = root.querySelector('[data-pause-btn]');
+    const restartBtn = root.querySelector('[data-restart]');
+    let mode = 'native';
+    let paused = false;
+    let rows = [];
+    let index = 0;
+    let charIndex = 0;
+    let typing = false;
+    let timer = 0;
+
+    const clear = () => clearTimeout(timer);
+    const rowsOf = (name) => [...root.querySelectorAll(`[data-panel="${name}"] .row`)];
+    const scrollRow = (row) => {
+      const pre = row.closest('pre');
+      if (pre) pre.scrollTop = pre.scrollHeight;
+    };
+    const markPhase = (phase) => {
+      const box = root.querySelector(`[data-phases="${mode}"]`);
+      if (!box) return;
+      for (const item of box.querySelectorAll('[data-phase]')) item.classList.toggle('is-on', item.dataset.phase === phase);
+    };
+    const chrome = (name) => {
+      mode = name;
+      for (const tab of tabs) {
+        const on = tab.dataset.tab === name;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      }
+      for (const panel of root.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== name;
+      for (const box of root.querySelectorAll('[data-phases]')) box.hidden = box.dataset.phases !== name;
+      const note = root.querySelector('[data-note]');
+      if (note) note.textContent = name === 'docker' ? root.dataset.noteDocker || '' : root.dataset.noteNative || '';
+      const button = root.querySelector('[data-copy]');
+      const cmd = name === 'docker' ? root.dataset.cmdDocker || '' : root.dataset.cmdNative || '';
+      if (button) {
+        button.dataset.copy = cmd;
+        button.setAttribute('aria-label', `${root.dataset.copyLabel || ''} · ${cmd}`);
+      }
+      if (pauseBtn) {
+        pauseBtn.setAttribute('aria-pressed', 'false');
+        pauseBtn.textContent = root.dataset.pause || '';
+      }
+    };
+    const showStatic = (name) => {
+      for (const row of rowsOf(name)) {
+        row.classList.add('on');
+        const typed = row.querySelector('.typed');
+        if (typed) typed.textContent = row.dataset.text || '';
+      }
+      markPhase('online');
+    };
+    const queue = (delay) => {
+      clear();
+      if (!paused) timer = setTimeout(advance, delay);
+    };
+    const typeRow = (row) => {
+      if (paused) return;
+      const typed = row.querySelector('.typed');
+      const text = row.dataset.text || '';
+      if (!typed || charIndex >= text.length) {
+        typing = false;
+        index += 1;
+        queue(Number(rows[index]?.dataset.delay || 0));
+        return;
+      }
+      typed.textContent += text[charIndex];
+      charIndex += 1;
+      scrollRow(row);
+      timer = setTimeout(() => typeRow(row), Number(row.dataset.cps || 55));
+    };
+    const advance = () => {
+      if (paused) return;
+      if (index >= rows.length) {
+        markPhase('online');
+        timer = setTimeout(() => { if (!paused) start(mode); }, 5000);
+        return;
+      }
+      const row = rows[index];
+      markPhase(row.dataset.phase || '');
+      if (row.dataset.kind === 'type') {
+        const typed = row.querySelector('.typed');
+        if (typed) typed.textContent = '';
+        typing = true;
+        charIndex = 0;
+        row.classList.add('on');
+        scrollRow(row);
+        typeRow(row);
+        return;
+      }
+      row.classList.add('on');
+      scrollRow(row);
+      index += 1;
+      queue(Number(rows[index]?.dataset.delay || 0));
+    };
+    const start = (name) => {
+      clear();
+      paused = false;
+      typing = false;
+      index = 0;
+      charIndex = 0;
+      chrome(name);
+      rows = rowsOf(name);
+      for (const row of rows) {
+        row.classList.remove('on');
+        const typed = row.querySelector('.typed');
+        if (typed) typed.textContent = reduce ? row.dataset.text || '' : '';
+      }
+      if (reduce) {
+        showStatic(name);
+        return;
+      }
+      queue(Number(rows[0]?.dataset.delay || 0));
+    };
+
+    tabs.forEach((tab, tabIndex) => {
+      tab.addEventListener('click', () => start(tab.dataset.tab || 'native'));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const next = tabs[(tabIndex + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        next.focus();
+        start(next.dataset.tab || 'native');
+      });
+    });
+    pauseBtn?.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+      pauseBtn.textContent = paused ? root.dataset.resume || '' : root.dataset.pause || '';
+      if (!paused) {
+        if (typing) typeRow(rows[index]);
+        else queue(0);
+      } else clear();
+    });
+    restartBtn?.addEventListener('click', () => start(mode));
+    start('native');
+  }
+</script>
+<style>
+  .terminal {
+    container-type: inline-size;
+    background: #111317;
+    color: #e6edf3;
+    border: 1px solid #3a404d;
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+    min-width: 0;
+  }
+  :global([data-theme="dark"]) .terminal,
+  :global(:root:not([data-theme="light"])) .terminal { border-color: #2a2f3a; }
+  .term-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-height: 3rem; padding: .2rem .45rem .2rem .35rem; background: #171a21; border-bottom: 1px solid #2a2f3a; }
+  .term-tabs { display: flex; align-items: stretch; }
+  .term-tabs button { min-block-size: 44px; padding: 0 .85rem; background: transparent; border: 0; border-bottom: 2px solid transparent; color: #a1a1aa; font: 600 .8rem/1 var(--mono); }
+  .term-tabs button[aria-selected="true"] { color: #fafafa; border-bottom-color: #00add8; background: rgb(0 173 216 / .08); }
+  .phases { display: flex; align-items: center; gap: .35rem; margin: 0; color: #a1a1aa; font: 600 .72rem/1 var(--mono); }
+  .phases [data-phase].is-on { color: #fafafa; }
+  .dot { color: #69717f; }
+  .controls { display: flex; align-items: center; gap: .25rem; margin-inline-start: auto; }
+  .controls button { min-inline-size: 44px; min-block-size: 44px; padding: 0 .7rem; background: transparent; border: 1px solid #3a404d; border-radius: 4px; color: #e6edf3; font: 600 .75rem/1 var(--mono); }
+  .controls .icon { padding: 0; }
+  pre { block-size: 18.5rem; margin: 0; overflow: auto; overscroll-behavior: contain; padding: .85rem 1rem; font-size: clamp(.62rem, 2.25cqi, .82rem); line-height: 1.45; }
+  pre code { display: block; white-space: pre; overflow-wrap: normal; word-break: normal; }
+  /* Rows are injected with set:html, so scoped selectors never match them. */
+  pre code :global(.row),
+  pre code :global(.banner-line) { display: block; white-space: pre; }
+  pre code :global(.prompt) { color: #00add8; user-select: none; }
+  pre code :global(.ascii-logo) { color: #00add8; font-weight: 700; }
+  pre code :global(.ascii-sep) { color: #69717f; }
+  pre code :global(.ascii-title) { color: #fafafa; font-weight: 700; }
+  pre code :global(.ascii-meta),
+  pre code :global(.pfx),
+  pre code :global(.k) { color: #a1a1aa; }
+  pre code :global(.line),
+  pre code :global(.typed) { color: #e6edf3; }
+  pre code :global(.ok),
+  pre code :global(.online-line) { color: var(--ok); }
+  pre code :global(.online-line) { font-weight: 600; }
+  pre code :global(.endpoint) { color: #38c6ec; }
+  .term-note { margin: 0; padding: .55rem .9rem .7rem; border-top: 1px solid #2a2f3a; color: #a1a1aa; font-size: var(--fs-small); }
+  :global(.js) .terminal :global(.row) { display: none; }
+  :global(.js) .terminal :global(.row.on) { display: block; }
+  html:not(.js) .terminal [data-panel="docker"] { display: none; }
+  html:not(.js) .terminal pre { max-block-size: 26rem; block-size: auto; }
+  @media (prefers-reduced-motion: reduce) { .motion-only { display: none; } }
+  @media (min-width: 62rem) {
+    pre { block-size: 20.5rem; font-size: clamp(.72rem, 1.45cqi, .82rem); }
+  }
+</style>

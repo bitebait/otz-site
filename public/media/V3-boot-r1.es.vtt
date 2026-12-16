@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.000
+Iniciamos OTZ para una prueba local.
+
+00:00:01.000 --> 00:00:03.500
+OTZ carga la configuración, la base de datos y los objetos.
+
+00:00:03.500 --> 00:00:07.500
+OTZ carga los scripts, los mods y el mapa inicial.
+
+00:00:07.500 --> 00:00:10.000
+OTZ está en línea y solo escucha en 127.0.0.1.
+

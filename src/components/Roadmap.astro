@@ -1,0 +1,34 @@
+---
+import { editorial, ui } from '../data/ui';
+import { isV020OrNewer } from '../lib/release';
+import type { Locale } from '../config';
+import InlineCopy from './InlineCopy.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const t = ui[locale];
+const released = isV020OrNewer();
+const items = editorial[locale].roadmap
+  .map(([version, stage, note]) => [version, released && version === 'v0.2.0' ? t.stageNow : stage, note] as const);
+const toneOf = (version: string, stage: string) => (stage === t.stageNow ? 'is-current' : version === 'v0.1.0' ? 'is-released' : 'is-next');
+---
+<ol class="roadmap">
+  {items.map(([version, stage, note]) => (
+    <li class={toneOf(version, stage)}>
+      <p class:list={['label', toneOf(version, stage)]}>{stage}</p>
+      <h3 class="mono">{version}</h3>
+      <p><InlineCopy value={note} /></p>
+    </li>
+  ))}
+</ol>
+<style>
+  .roadmap { display: grid; gap: 1rem; padding: 0; list-style: none; }
+  .roadmap li { margin: 0; padding: 1rem 1rem 1.1rem; background: var(--card); border: 1px solid var(--border); border-top: 1px solid var(--border); border-radius: var(--radius-panel); }
+  .roadmap li.is-current { border-top: 3px solid var(--accent); }
+  .label { display: inline-flex; align-items: center; min-block-size: 1.5rem; margin: 0 0 .55rem; padding: .1rem .5rem; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); }
+  .label.is-current { background: var(--accent-soft); color: var(--accent-text); }
+  .label.is-released { background: var(--ok-soft); color: var(--ok); }
+  h3 { margin: 0 0 .55rem; }
+  li p:last-child { margin: 0; }
+  @media (min-width: 48rem) { .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .roadmap { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

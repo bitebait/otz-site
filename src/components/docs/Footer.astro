@@ -1,0 +1,14 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+import type { Locale } from '../../config';
+import SiteFooter from '../Footer.astro';
+
+const locale = (Astro.locals.starlightRoute.locale ?? 'en') as Locale;
+---
+<DefaultFooter {...Astro.props} />
+<div class="docs-site-footer">
+  <SiteFooter {locale} embedded />
+</div>
+<style>
+  .docs-site-footer { border-top: 1px solid var(--border); margin-top: 2.5rem; padding-top: 2rem; }
+</style>

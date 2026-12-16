@@ -1,0 +1,135 @@
+@font-face {
+  font-family: Hanken Grotesk;
+  src: url('/fonts/hanken-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Roboto Mono;
+  src: url('/fonts/roboto-mono.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --sans: "Hanken Grotesk", system-ui, "Segoe UI", sans-serif;
+  --mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-display: clamp(1.95rem, 1.35rem + 2.2vw, 3.15rem);
+  --fs-h1: clamp(1.65rem, 1.3rem + 1.35vw, 2.35rem);
+  --fs-h2: clamp(1.4rem, 1.18rem + .85vw, 1.85rem);
+  --fs-h3: 1.25rem;
+  --fs-kpi: clamp(1.45rem, 1.15rem + 1vw, 1.95rem);
+  --radius-pill: 999px;
+  --fs-body: 1rem;
+  --fs-small: .875rem;
+  --fs-mono: .9375rem;
+  --fs-label: .75rem;
+  --accent-bright: #00add8;
+  --radius: 6px;
+  --radius-panel: 10px;
+  --dark-diagram: block;
+  --light-diagram: none;
+  --light-bg: #fafafa;
+  --light-surface-1: #f4f4f5;
+  --light-surface-2: #ededf0;
+  --light-card: #fff;
+  --light-border: #e4e4e7;
+  --light-border-strong: #85858e;
+  --light-text: #111;
+  --light-text-2: #52525b;
+  --light-text-3: #666670;
+  --light-accent: #007d9c;
+  --light-accent-text: #00698a;
+  --light-on-accent: #fff;
+  --light-ok: #15803d;
+  --light-warn: #b45309;
+  --light-err: #b91c1c;
+}
+:root, [data-theme="dark"], .terminal {
+  color-scheme: dark;
+  --bg: #111317;
+  --surface-1: #171a21;
+  --surface-2: #1e222b;
+  --card: #171a21;
+  --border: #2a2f3a;
+  --border-strong: #69717f;
+  --text: #fafafa;
+  --text-2: #a1a1aa;
+  --text-3: #8b8b94;
+  --accent: #00add8;
+  --accent-text: #00add8;
+  --accent-hover: #1dc2ea;
+  --accent-active: #0095ba;
+  --seg-active: var(--surface-2);
+  --on-accent: #111317;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --err: #f87171;
+  --accent-soft: rgb(0 173 216 / .12);
+  --ok-soft: rgb(74 222 128 / .11);
+  --warn-soft: rgb(251 191 36 / .11);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .28);
+  --code-bg: #0d0f13;
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --dark-diagram: none;
+  --light-diagram: block;
+  --bg: var(--light-bg);
+  --surface-1: var(--light-surface-1);
+  --surface-2: var(--light-surface-2);
+  --card: var(--light-card);
+  --border: var(--light-border);
+  --border-strong: var(--light-border-strong);
+  --text: var(--light-text);
+  --text-2: var(--light-text-2);
+  --text-3: var(--light-text-3);
+  --accent: var(--light-accent);
+  --accent-text: var(--light-accent-text);
+  --accent-hover: #00698a;
+  --accent-active: #005875;
+  --seg-active: var(--card);
+  --on-accent: var(--light-on-accent);
+  --ok: var(--light-ok);
+  --warn: var(--light-warn);
+  --err: var(--light-err);
+  --accent-soft: rgb(0 125 156 / .08);
+  --ok-soft: rgb(21 128 61 / .08);
+  --warn-soft: rgb(180 83 9 / .08);
+  --shadow-sm: 0 1px 2px rgb(17 17 17 / .06);
+  --code-bg: #f4f4f5;
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --dark-diagram: none;
+    --light-diagram: block;
+    --bg: var(--light-bg);
+    --surface-1: var(--light-surface-1);
+    --surface-2: var(--light-surface-2);
+    --card: var(--light-card);
+    --border: var(--light-border);
+    --border-strong: var(--light-border-strong);
+    --text: var(--light-text);
+    --text-2: var(--light-text-2);
+    --text-3: var(--light-text-3);
+    --accent: var(--light-accent);
+    --accent-text: var(--light-accent-text);
+    --accent-hover: #00698a;
+    --accent-active: #005875;
+    --seg-active: var(--card);
+    --on-accent: var(--light-on-accent);
+    --ok: var(--light-ok);
+    --warn: var(--light-warn);
+    --err: var(--light-err);
+    --accent-soft: rgb(0 125 156 / .08);
+    --ok-soft: rgb(21 128 61 / .08);
+    --warn-soft: rgb(180 83 9 / .08);
+    --shadow-sm: 0 1px 2px rgb(17 17 17 / .06);
+    --code-bg: #f4f4f5;
+    --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  }
+}
+@media (min-width: 64rem) { :root { --fs-body: 1.0625rem; } }
+:root { --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }

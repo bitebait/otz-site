@@ -1,0 +1,228 @@
+{
+  "hero": {
+    "eyebrow": "Open source · OpenTibia 8.60 · Go",
+    "heading": "Your 8.60 server, on a Go engine.",
+    "intro": "Load the map, Lua scripts, SQL database and AAC site you already run on TFS 0.4. One ready-to-run build for Windows, Linux and macOS (or a Docker image), with `--check` to inspect your folder before opening.",
+    "download": "Download v0.2.0",
+    "docs": "Try the live test server"
+  },
+  "meta": {
+    "Landing": [
+      "OTZ: OpenTibia 8.60 engine in Go for TFS 0.4 servers",
+      "Run your TFS 0.4 map, Lua scripts, SQL database and AAC site on one ready build for Windows, Linux and macOS or a Docker image. Open source, GPL-3.0."
+    ],
+    "Download": [
+      "Download OTZ for Windows, Linux and macOS",
+      "Download OTZ and start your 8.60 server locally on 127.0.0.1:7171. Run --check once config.lua is in place."
+    ],
+    "Changelog": [
+      "OTZ Changelog: releases for 8.60 server admins",
+      "Version history for OTZ: practical features, stability, security, fixes and upgrade notes for TFS 0.4 and OTServ 8.60 servers."
+    ],
+    "Servers": [
+      "OTZ Server Directory: 8.60 servers running OTZ",
+      "OpenTibia 8.60 servers running OTZ, submitted by their administrators. Every entry is reviewed before going live."
+    ]
+  },
+  "quickOs": {
+    "unix": [
+      {
+        "text": "Download the Linux or macOS package and extract it. The package already includes a starter world."
+      },
+      {
+        "text": "Start on loopback. The first boot creates `config.lua` and the SQLite database:",
+        "command": "TFS_FORCE_LOOPBACK=1 ./otz"
+      },
+      {
+        "text": "Connect your 8.60 client to `127.0.0.1:7171`. On a copy of an existing TFS 0.4 server, run `./otz --check` after `config.lua` and the database are in place."
+      }
+    ],
+    "windows": [
+      {
+        "text": "Download `{windowsZip}` and extract it. The package already includes a starter world."
+      },
+      {
+        "text": "Start on loopback in PowerShell. A double-click needs ports `7171` and `7172` closed in the firewall:",
+        "command": "$env:TFS_FORCE_LOOPBACK = '1'; .\\otz.exe"
+      },
+      {
+        "text": "Connect your 8.60 client to `127.0.0.1:7171`. On an existing server folder, run `.\\otz.exe --check` after `config.lua` exists."
+      }
+    ],
+    "docker": [
+      {
+        "text": "Copy `.env.example` to `.env` and set `OTZ_DB_PASSWORD`. On Linux and macOS, run `chmod 600 .env` before you edit it. From the repository, start OTZ and MariaDB on `127.0.0.1`:",
+        "command": "docker compose -f docker-compose.local.yml up -d --build"
+      },
+      {
+        "text": "Connect your 8.60 client to `127.0.0.1:7171` and read the startup logs:",
+        "command": "docker compose -f docker-compose.local.yml logs --tail=100"
+      }
+    ]
+  },
+  "features": [
+    [
+      "Single binary, easy to build",
+      "Download ready-to-run builds for Windows, Linux, macOS or official GHCR Docker images with no system library setup. Editing the source? Recompile with a single `go build` command, no CMake or external dependencies."
+    ],
+    [
+      "Catch datapack errors before boot",
+      "Run `--check` to inspect `config.lua`, map, items, SQL tables, Lua scripts and Linux filename case in read-only mode, reporting file and line. Moving from Windows to Linux? `--fix-case` previews each rename before applying."
+    ],
+    [
+      "Heavy work off the game loop",
+      "RSA/XTEA crypto, network I/O, world save writes and Global Save monster prep run outside the main queue. Houses save only what changed, item decay runs in bounded batches and GC auto-tunes above 768 MiB."
+    ],
+    [
+      "Popular 8.60 features in config.lua",
+      "Cast System (with viewer caps and optional EXP bonus), Guild Wars and text keys in Lua storage, plus optional AutoLoot, Anti-Push, monsters on fields, abbreviated damage (`k`) and absorption caps ready in `config.lua` without patching the source."
+    ],
+    [
+      "Safer `/reload`, economy and network guards",
+      "Managed memory in Go keeps a broken `/reload` of `config.lua`, scripts, vocations or mods from dropping online players. Trades, houses, bank, mail and wars commit atomically in SQL, alongside per-IP/packet caps, teleport-loop guards, anti-advertising and `PROXY protocol`."
+    ],
+    [
+      "Spot laggy scripts and run with clarity",
+      "Flag slow Lua scripts and slow ticks right in the logs (`slowScriptThresholdMs`), monitor via Prometheus `/metrics` and `/healthz`, upgrade legacy passwords to `bcrypt` on login and deploy cleanly with `systemd` or Docker Compose."
+    ]
+  ],
+  "fixes": [
+    [
+      "Lua and SQL injection blocked",
+      "Player input in books, reports, opcodes, talkactions and NPCs is treated strictly as text, never Lua code. Engine SQL writes use parameterized queries and safe escaping, including SQLite and `LIKE` wildcards."
+    ],
+    [
+      "Economy dupes and lost house items",
+      "Closes known dupes in trades, house sales, bank transfers, offline mail and guild wars with atomic SQL commits, blocks transfers on `save = 0` characters and rescues movable house items on startup."
+    ],
+    [
+      "Malformed packets, maps and recursion",
+      "Validates packet lengths, container depth and item math before processing, dropping malformed sessions and preventing divide-by-zero crashes, unbounded nesting and NPC charge-without-delivery bugs."
+    ],
+    [
+      "Persisted bans and GM privacy",
+      "Revalidates persisted bans against the database instead of stale in-memory IDs, closes Ghost Mode and invisible-monster visibility leaks and restricts Admin and Manager protocols to `127.0.0.1` by default."
+    ],
+    [
+      "Fixed `/attr`, `/reload` and server logs",
+      "Fixes `/attr` argument order, `/reload mods` and `/reload all`, creates `logs/talkactions/` automatically and keeps NPC focus intact while a logout save is pending."
+    ],
+    [
+      "8.60 gameplay rules and clients",
+      "Restores full 24 h (`86,400 s`) frag windows, accurate Red Skull checks and multi-floor sight, converts Latin-1 accents on the official client and renders Cast and war notices in red on OTClientv8."
+    ]
+  ],
+  "changes": [
+    "**Selective house saves and off-queue Global Save:** skips unchanged houses and prepares monster XML off the main queue.",
+    "**Automatic GC tuning and bounded decay:** tunes GOGC once above 768 MiB live memory, processes decay in 4,096-item batches and removes SQL waits on online PMs.",
+    "**Text keys in Lua storage:** stores player and global values by text name alongside numeric keys on existing databases.",
+    "**Loop and flood guards:** breaks teleport loops and nested doTeleportThing chains, caps IP tables at 65,536, limits extended opcodes and adds opt-in antiPushDelay.",
+    "**Official GHCR Docker images and --fix-case:** multi-arch linux/amd64 and linux/arm64 images, docker compose -f docker-compose.local.yml on Linux, macOS and Windows, clearer --check output and 5 s default statusTimeout."
+  ],
+  "roadmap": [
+    [
+      "v0.1.0",
+      "released",
+      "Single Go executable for TFS 0.4 (8.60), SQLite, MySQL and MariaDB, read-only `--check` diagnostics and stability and security fixes."
+    ],
+    [
+      "v0.2.0",
+      "current",
+      "The release for servers already running OTZ. Read the changelog before you move an existing server forward."
+    ],
+    [
+      "v0.3.0",
+      "next cycle",
+      "Changes, fixes and improvements shaped by real-world use and community reports from servers running v0.2.0."
+    ],
+    [
+      "v1.0.0",
+      "stable",
+      "Stable release shaped together with the community. Try v0.2.0, share feedback from your server and help the engine mature."
+    ]
+  ],
+  "transparency": "OTZ is under active development with AI assistance, backed by automated tests (including `-race`) and real runs with TFS 0.4 datapacks and AAC sites. I am constantly reviewing the engine and server behavior, tracking down bugs, and preparing fixes for upcoming releases; since this is a one-person project, updates can sometimes take a bit longer, but I am doing my best to maintain and improve it. If you spot a problem, open a GitHub Issue or join Discussions.",
+  "home": {
+    "metaLine": "TFS 0.4 r3777 · 1,499/1,500 items · Go · GPL-3.0",
+    "pill": "What's new",
+    "why": {
+      "eyebrow": "In practice",
+      "heading": "Why run your 8.60 server on OTZ",
+      "lead": "Keep your TFS 0.4 datapack and gain a Go engine built for faster builds, steadier gameplay and simpler daily operation.",
+      "cta": "Explore all 318 config.lua keys",
+      "tags": [
+        "Build & deploy",
+        "Diagnostics",
+        "Performance",
+        "8.60 features",
+        "Stability & guards",
+        "Operations"
+      ]
+    },
+    "pillars": {
+      "eyebrow": "Fixes",
+      "heading": "Fixes that come built in",
+      "lead": "Long-standing 8.60 bugs documented by the community, fixed in the engine and covered by tests.",
+      "cta": "See the full fix list and compatibility guide",
+      "tags": [
+        "Lua & SQL",
+        "Economy",
+        "Packets & maps",
+        "Bans & privacy",
+        "Commands & logs",
+        "8.60 rules"
+      ]
+    },
+    "compat": {
+      "eyebrow": "Compatibility",
+      "heading": "Built for your TFS 0.4 setup",
+      "lead": "Reuse your TFS 0.4 datapack, SQL database and AAC site without starting over.",
+      "expandTitle": "Current scope: OTX2 and TFS 0.3.7",
+      "expandBody": "Popular config.lua options from OTX2 and TFS 0.3.7 already work today (AutoLoot, monsters walking on fields, abbreviated damage and absorption cap). Full datapacks from these forks have not been validated yet.",
+      "matrix": "See the full technical compatibility matrix",
+      "items": [
+        [
+          "TFS 0.4 datapacks (8.60)",
+          "Tested on revisions `r3749`, `r3777` (reference), `r3884` and `r3973`: OTBM maps, items, Lua scripts, NPCs, monsters and spells. On `r3749`, remove the trailing comma in `data/lib/000-constant.lua`."
+        ],
+        [
+          "SQLite, MySQL and MariaDB",
+          "SQLite tested on all four revisions, MariaDB on `r3777` and `r3884`, and MySQL on `r3884`, without disabling strict mode. On startup, OTZ checks the schema and applies TFS 0.4 database version updates."
+        ],
+        [
+          "Account websites (AAC)",
+          "MyAAC + Gesior Shop (registration, login, shop, rankings and bans), Znote AAC (registration, login, rankings and bans) and Gesior2012 (login). Optional `bcrypt` passwords and 5 s default `statusTimeout` per IP for server lists."
+        ],
+        [
+          "8.60 clients and encoding",
+          "Tested with the official 8.60 client (Latin-1 accents with `clientEncoding = \"latin1\"` on new configs) and OTClient / OTClientv8. Extra options stay off until enabled in `config.lua`."
+        ]
+      ]
+    },
+    "bench": {
+      "eyebrow": "Benchmarks · v0.2.0",
+      "heading": "Measured on a real TFS 0.4 datapack",
+      "lead": "Every run uses the full TFS 0.4 r3777 catalog (375 monsters, 130 spells and 25 NPCs) against the 50 ms 8.60 tick budget, with map size and host labeled.",
+      "cta": "See full benchmarks and method"
+    },
+    "quick": {
+      "eyebrow": "Try it now",
+      "heading": "Try it on a copy of your server",
+      "lead": "No datapack of your own? The package already includes a starter world and creates `config.lua` and the SQLite database on the first boot."
+    },
+    "servers": {
+      "eyebrow": "Server Directory"
+    },
+    "news": {
+      "eyebrow": "Current release · v0.2.0",
+      "heading": "New in v0.2.0",
+      "lead": "Key additions and fixes shipped in the current release.",
+      "cta": "Read the full v0.2.0 changelog"
+    },
+    "roadmap": {
+      "eyebrow": "Roadmap",
+      "heading": "What's next",
+      "lead": "The path from v0.2.0 to v1.0.0 is shaped by real servers and community reports."
+    }
+  }
+}

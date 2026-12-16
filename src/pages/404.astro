@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { languages, locales, pathFor } from '../config';
+---
+<Base locale="en" title="Page not found · OTZ" description="The requested page could not be found." plain noindex>
+  <div class="wrap page">
+    <h1>Page not found</h1>
+    <nav aria-label="OTZ home pages" class="actions">
+      {languages.map((locale) => <a class="button" lang={locales[locale].lang} href={pathFor(locale)}>{locales[locale].label}</a>)}
+    </nav>
+  </div>
+</Base>

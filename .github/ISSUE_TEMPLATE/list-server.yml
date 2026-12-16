@@ -1,0 +1,41 @@
+name: List an OTZ server
+description: Request a free listing for an OTServ 8.60 server running OTZ.
+title: "Server listing: "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Server name
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Official HTTPS website
+    validations:
+      required: true
+  - type: input
+    id: otz
+    attributes:
+      label: OTZ version in use
+    validations:
+      required: true
+  - type: textarea
+    id: listing
+    attributes:
+      label: Listing information
+      description: Include your region, 8.60 protocol, style, rates, languages and a short description. Use public contact links only.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification (optional)
+      description: Share public proof that you control the website and the server runs OTZ. Remove credentials and private data from any evidence.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Listing rules
+      options:
+        - label: I administer this server and have read the submission rules.
+          required: true

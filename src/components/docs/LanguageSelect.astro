@@ -1,0 +1,9 @@
+---
+import LanguageSwitch from '../LanguageSwitch.astro';
+import type { Locale } from '../../config';
+
+const route = Astro.locals.starlightRoute;
+const locale = (route.locale ?? 'en') as Locale;
+const slug = route.slug.split('/').slice(1).join('/');
+---
+<LanguageSwitch {locale} {slug} />
