@@ -6,12 +6,12 @@ const onThisPage = Astro.locals.t('tableOfContents.onThisPage');
 const headings = toc?.items ?? [{ slug: '_top', text: entry.data.title, children: [] }];
 ---
 <div class="mobile-nav print:hidden" data-docs-mobile>
-  <button class="header-menu" type="button" data-docs-menu aria-label={menu} aria-expanded="false" aria-controls="starlight__sidebar">
+  <button class="header-menu" type="button" data-docs-menu popovertarget="starlight__sidebar" aria-label={menu} aria-expanded="false" aria-controls="starlight__sidebar">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
       <path d="M4 6h16M4 12h16M4 18h16"/>
     </svg>
   </button>
-  <button class="toolbar-menu" type="button" data-docs-menu aria-expanded="false" aria-controls="starlight__sidebar">{menu}</button>
+  <button class="toolbar-menu" type="button" data-docs-menu popovertarget="starlight__sidebar" aria-expanded="false" aria-controls="starlight__sidebar">{menu}</button>
   <details>
     <summary>{onThisPage}</summary>
     <div class="toc-panel">
@@ -25,19 +25,32 @@ const headings = toc?.items ?? [{ slug: '_top', text: entry.data.title, children
   const main = document.querySelector<HTMLElement>('.main-frame');
   if (toolbar && toc && main) {
     const menuButtons = toolbar.querySelectorAll<HTMLButtonElement>('[data-docs-menu]');
+    const pane = document.getElementById('starlight__sidebar');
     let menuTrigger: HTMLButtonElement | undefined;
-    const setMenuOpen = (open: boolean) => {
+    const syncMenu = (open: boolean) => {
       menuButtons.forEach((button) => button.setAttribute('aria-expanded', String(open)));
       document.body.toggleAttribute('data-mobile-menu-expanded', open);
       main.inert = open;
     };
+    const setMenuOpen = (open: boolean) => {
+      if (pane && pane.popover != null) {
+        pane.togglePopover(open);
+        return;
+      }
+      syncMenu(open);
+    };
+
+    pane?.addEventListener('toggle', (event) => {
+      syncMenu((event as ToggleEvent).newState === 'open');
+    });
 
     menuButtons.forEach((button) => button.addEventListener('click', () => {
-      const open = !document.body.hasAttribute('data-mobile-menu-expanded');
       toc.open = false;
       menuTrigger = button;
-      setMenuOpen(open);
     }));
+    pane?.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setMenuOpen(false);
+    });
 
     toc.addEventListener('toggle', () => {
       if (toc.open) setMenuOpen(false);
@@ -53,7 +66,7 @@ const headings = toc?.items ?? [{ slug: '_top', text: entry.data.title, children
       if (toc.open) {
         toc.open = false;
         toc.querySelector('summary')?.focus();
-      } else if (document.body.hasAttribute('data-mobile-menu-expanded')) {
+      } else if (pane?.matches(':popover-open') || document.body.hasAttribute('data-mobile-menu-expanded')) {
         setMenuOpen(false);
         menuTrigger?.focus();
       }

@@ -1,0 +1,12 @@
+<script>
+  for (const scrollport of document.querySelectorAll<HTMLElement>('.diagram-scroll')) {
+    scrollport.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (scrollport.scrollWidth <= scrollport.clientWidth || event.altKey || event.metaKey || event.ctrlKey) return;
+
+      event.preventDefault();
+      const direction = event.key === 'ArrowLeft' ? -1 : 1;
+      scrollport.scrollBy({ left: direction * 48 });
+    });
+  }
+</script>

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { languagePreferenceKey, languages, locales, pathFor, siteURL, type Locale } from '../config';
 import { ui } from '../data/ui';
+import DiagramScroll from '../components/DiagramScroll.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import ThemeInit from '../components/ThemeInit.astro';
@@ -80,5 +81,6 @@ const ogLocale = { en: 'en_US', es: 'es_ES', 'pt-br': 'pt_BR' } as const;
     {!plain && <Header {locale} {slug} />}
     <main id="content" tabindex="-1"><slot /></main>
     {!plain && <Footer {locale} />}
+    {!plain && <DiagramScroll />}
   </body>
 </html>

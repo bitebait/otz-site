@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { engine, locales, siteURL } from './src/config.ts';
 import cloudflareHeaders from './scripts/cloudflare-headers.mjs';
@@ -47,8 +48,10 @@ const sidebar = [
 export default defineConfig({
   site: siteURL,
   trailingSlash: 'always',
+  // Astro 7 defaults this to 'jsx' and drops spaces between inline tags.
+  compressHTML: true,
   build: { inlineStylesheets: 'never' },
-  markdown: { rehypePlugins: [externalLinkRel] },
+  markdown: { processor: unified({ rehypePlugins: [externalLinkRel] }) },
   integrations: [
     // Use the sitemap endpoints in src/pages for translation-aware indexing.
     { name: '@astrojs/sitemap' },

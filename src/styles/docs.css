@@ -113,8 +113,11 @@ site-search button[data-open-modal] > kbd { font-family: var(--mono); }
   [data-has-sidebar] mobile-starlight-toc { display: none; }
   #starlight__sidebar { inset-block-start: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height)); }
   .sidebar-content :is(a, summary) { min-block-size: 44px; align-content: center; }
-  [data-mobile-menu-expanded] #starlight__sidebar { --sl-sidebar-visibility: visible; }
-  body[data-mobile-menu-expanded] { overflow: hidden; }
+  #starlight__sidebar:popover-open { --sl-sidebar-visibility: visible; }
+  body:has(#starlight__sidebar:popover-open) { overflow: hidden; }
+}
+@media (min-width: 50rem) {
+  #starlight__sidebar { scrollbar-gutter: auto; }
 }
 .sidebar-content summary { margin-top: .75rem; }
 .sidebar-content [aria-current="page"] {

@@ -181,3 +181,13 @@ describe('root page for crawlers', () => {
     }
   });
 });
+
+describe('docs menu after Starlight 0.43', () => {
+  it('opens the mobile sidebar with the popover API and restores the desktop gutter', () => {
+    const nav = readFileSync(new URL('../src/components/docs/MobileNavigation.astro', import.meta.url), 'utf8');
+    const docs = readFileSync(new URL('../src/styles/docs.css', import.meta.url), 'utf8');
+    assert.match(nav, /togglePopover|popovertarget/);
+    assert.match(docs, /#starlight__sidebar:popover-open/);
+    assert.match(docs, /#starlight__sidebar\s*\{\s*scrollbar-gutter:\s*auto/);
+  });
+});
