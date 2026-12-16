@@ -8,18 +8,99 @@ import { publishedJavascriptHref } from './markdown-guard.mjs';
 // reaches the 2000 character header limit.
 export const maxInlineScriptHashes = 24;
 
-const contentExtensions = new Set(['.html', '.htm', '.txt', '.xml', '.svg']);
-const placeholder = /\{\{[^{}\n]*\}\}/;
+const contentExtensions = new Set(['.html', '.htm', '.txt', '.xml', '.svg', '.json']);
+const placeholder = /\{\{[^{}]{0,200}\}\}/;
 const docsPage = /^(?:en|es|pt-br)\/docs\/.+\.html$/i;
 
 function posix(value) {
   return value.split(path.sep).join('/');
 }
 
+function isNameStart(char) {
+  return /[A-Za-z_:]/.test(char || '');
+}
+
+function isNameChar(char) {
+  return /[A-Za-z0-9_:\-.]/.test(char || '');
+}
+
+// Browsers keep `>` inside quotes and accept an attribute glued to a quote or a slash.
+function eachStartTag(html, visit) {
+  const length = html.length;
+  let index = 0;
+  while (index < length) {
+    const start = html.indexOf('<', index);
+    if (start === -1) return;
+    if (html.startsWith('<!--', start)) {
+      const end = html.indexOf('-->', start + 4);
+      index = end === -1 ? length : end + 3;
+      continue;
+    }
+    if (html.startsWith('<!', start) || html.startsWith('<?', start) || html.startsWith('</', start)) {
+      index = start + 1;
+      continue;
+    }
+    let cursor = start + 1;
+    if (!/[A-Za-z]/.test(html[cursor] || '')) {
+      index = start + 1;
+      continue;
+    }
+    cursor += 1;
+    while (cursor < length && /[\w:-]/.test(html[cursor])) cursor += 1;
+    const attrs = [];
+    while (cursor < length && html[cursor] !== '>') {
+      const char = html[cursor];
+      if (char === '/' || /\s/.test(char)) {
+        cursor += 1;
+        continue;
+      }
+      if (!isNameStart(char)) {
+        cursor += 1;
+        continue;
+      }
+      const nameStart = cursor;
+      cursor += 1;
+      while (cursor < length && isNameChar(html[cursor])) cursor += 1;
+      const name = html.slice(nameStart, cursor);
+      while (cursor < length && html[cursor] !== '>' && /\s/.test(html[cursor])) cursor += 1;
+      let value = '';
+      if (html[cursor] === '=') {
+        cursor += 1;
+        while (cursor < length && /\s/.test(html[cursor])) cursor += 1;
+        const quote = html[cursor];
+        if (quote === '"' || quote === "'") {
+          cursor += 1;
+          const valueStart = cursor;
+          while (cursor < length && html[cursor] !== quote) cursor += 1;
+          value = html.slice(valueStart, cursor);
+          if (html[cursor] === quote) cursor += 1;
+        } else {
+          const valueStart = cursor;
+          while (cursor < length && html[cursor] !== '>' && !/\s/.test(html[cursor])) cursor += 1;
+          value = html.slice(valueStart, cursor);
+        }
+      }
+      attrs.push({ name, value });
+    }
+    if (html[cursor] === '>') cursor += 1;
+    visit(attrs);
+    index = cursor > start ? cursor : start + 1;
+  }
+}
+
+function attributeNamed(attrs, name) {
+  return attrs.find((attr) => attr.name.toLowerCase() === name);
+}
+
 export function sidebarHasPopover(html) {
-  const tag = html.match(/<[^>]*\bid=["']starlight__sidebar["'][^>]*>/i);
-  if (!tag) return false;
-  return /(?:^|[\s<])popover(?:[\s=/>]|$)/i.test(tag[0]);
+  let found = false;
+  eachStartTag(keepOpeningTags(html), (attrs) => {
+    if (found) return;
+    const id = attributeNamed(attrs, 'id');
+    if (!id || id.value.toLowerCase() !== 'starlight__sidebar') return;
+    found = Boolean(attributeNamed(attrs, 'popover'));
+  });
+  return found;
 }
 
 function classTokens(tag) {
@@ -65,18 +146,18 @@ function keepOpeningTags(html) {
   return out + html.slice(cursor);
 }
 
+const handlerName = /^on[a-z]{3,}$/i;
+
 export function inlineHandlerAttribute(html) {
-  const tag = /<[a-zA-Z][\w:-]*(\s[^<>]*)?>/g;
-  const handler = /(?:^|\s)on[a-z]{3,}\s*=/i;
-  const visible = keepOpeningTags(html);
-  let match;
-  while ((match = tag.exec(visible))) {
-    if (handler.test(match[1] || '')) return true;
-  }
-  return false;
+  let hit = false;
+  eachStartTag(keepOpeningTags(html), (attrs) => {
+    if (hit) return;
+    hit = attrs.some((attr) => handlerName.test(attr.name));
+  });
+  return hit;
 }
 
-const pendingPlaceholder = /\{\{PENDING_[A-Za-z0-9_:.-]+\}\}/;
+const pendingPlaceholder = /\{\{\s*PENDING_/;
 const jsonLdType = /\btype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json)(?=[\s/]|$)/i;
 
 export function publishedPlaceholder(value) {
@@ -112,6 +193,7 @@ export function assertHashBudget(source, hashes, max = maxInlineScriptHashes) {
 export async function guardDist(root, options = {}) {
   const started = Date.now();
   const max = options.maxInlineScriptHashes ?? maxInlineScriptHashes;
+  const limit = Number.isFinite(options.maxMs) ? options.maxMs : 2000;
   const dir = path.resolve(root);
   const names = await readdir(dir, { recursive: true });
   const hashes = new Set();
@@ -127,10 +209,12 @@ export async function guardDist(root, options = {}) {
     if (publishedPlaceholder(text)) {
       throw new Error(`published file includes a draft placeholder: ${rel}`);
     }
+    if (ext === '.svg' || ext === '.html' || ext === '.htm') {
+      if (publishedJavascriptHref(text)) throw new Error(`published page includes a javascript URL: ${rel}`);
+      if (inlineHandlerAttribute(text)) throw new Error(`published page includes an inline event handler: ${rel}`);
+    }
     if (ext !== '.html' && ext !== '.htm') continue;
     htmlFiles += 1;
-    if (publishedJavascriptHref(text)) throw new Error(`published page includes a javascript URL: ${rel}`);
-    if (inlineHandlerAttribute(text)) throw new Error(`published page includes an inline event handler: ${rel}`);
     if (unwrappedMarkdownTable(text)) throw new Error(`markdown table is outside its scroll container: ${rel}`);
     if (docsPage.test(rel)) {
       docs += 1;
@@ -149,7 +233,7 @@ export async function guardDist(root, options = {}) {
   }
   assertHashBudget(headers, hashes, max);
   const ms = Date.now() - started;
-  if (ms > 2000) throw new Error(`dist guard exceeded 2000ms (${ms})`);
+  if (ms > limit) throw new Error(`dist guard exceeded ${limit}ms (${ms})`);
   return { ms, htmlFiles, docs, hashes: hashes.size };
 }
 

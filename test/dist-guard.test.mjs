@@ -9,7 +9,7 @@ import { guardDist } from '../scripts/dist-guard.mjs';
 
 const baseHeaders = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
 const marker = '{' + '{example}' + '}';
-const pendingMarker = '{' + '{PENDING_V020_BENCHMARK:boot}' + '}';
+const pendingMarker = '{' + '{PENDING_EXAMPLE:boot}' + '}';
 const scriptBody = 'document.documentElement.dataset.ready="1"';
 const dirs = [];
 
@@ -26,41 +26,73 @@ function docsPage({
   pending = false,
   jsonLd = false,
   embeddedHandlers = false,
+  unclosed = false,
 } = {}) {
-  const sidebar = popover
-    ? '<sl-sidebar-pane popover id="starlight__sidebar"></sl-sidebar-pane>'
-    : '<sl-sidebar-pane id="starlight__sidebar"></sl-sidebar-pane>';
+  const sidebar = popover === 'spaced'
+    ? '<sl-sidebar-pane popover id = "starlight__sidebar"></sl-sidebar-pane>'
+    : popover === 'title'
+      ? '<sl-sidebar-pane id="starlight__sidebar" title="a popover"></sl-sidebar-pane>'
+      : popover === 'decoy'
+        ? '<div data-id="starlight__sidebar" title="a popover" popovertarget="starlight__sidebar"></div>'
+        : popover
+          ? '<sl-sidebar-pane popover id="starlight__sidebar"></sl-sidebar-pane>'
+          : '<sl-sidebar-pane id="starlight__sidebar"></sl-sidebar-pane>';
   const rates = '<table><tr><td>Rates</td></tr></table>';
   const tableHtml = table === 'bare'
     ? rates
     : table === 'after-wrap'
       ? `<div class="md-table-wrap">${rates}</div>${rates}`
       : `<div class="md-table-wrap"><div>${rates}</div></div>`;
+  const pendingText = pending === 'spaced'
+    ? '{' + '{ \n PENDING_EXAMPLE:boot }' + '}'
+    : pendingMarker;
   const sample = leaked
     ? `<p>Draft ${marker} left in the page.</p>`
     : pending
-      ? `<code>${pendingMarker}</code><pre><code>${pendingMarker}</code></pre>`
-      : `<code>${marker}</code><pre><code>${marker}</code></pre>`;
+      ? `<code>${pendingText}</code><pre><code>${pendingText}</code></pre>`
+      : `<code>${marker}</code><pre><code>${'{' + '{draft\nprice}' + '}'}</code></pre>`;
   const json = jsonLd ? `<script type="application/ld+json">{"name":"${marker}"}</script>` : '';
   const click = handler === 'script'
     ? '<script onclick="go()"></script>'
-    : handler
-      ? '<button onclick="go()">Go</button>'
-      : '<p>onclick is only a word here</p>';
+    : handler === 'glued'
+      ? '<a href="x"onclick="alert(1)">x</a>'
+      : handler === 'slash'
+        ? '<img/onerror=alert(1)>'
+        : handler === 'gt'
+          ? '<img alt="a>b" onerror="alert(1)">'
+          : handler === 'value'
+            ? '<img alt="onerror=alert(1)">'
+            : handler
+              ? '<button onclick="go()">Go</button>'
+              : '<p>onclick is only a word here</p>';
   const embedded = embeddedHandlers
     ? `<script>var sample = '<button onclick="go()">';</script><style>.x{content:"<i onclick=go()>"}</style>`
     : '';
-  return `<!doctype html><html><body>${sidebar}${click}${embedded}<a href="${href}">site</a><div class="sl-markdown-content">${tableHtml}${sample}${json}</div><script>${scriptBody}</script><table><tr><td>outside</td></tr></table></body></html>`;
+  const region = `<div class="sl-markdown-content">${tableHtml}${sample}${json}${unclosed ? '' : '</div>'}`;
+  return `<!doctype html><html><body>${sidebar}${click}${embedded}<a href="${href}">site</a>${region}<script>${scriptBody}</script><table><tr><td>outside</td></tr></table></body></html>`;
 }
 
 async function tree(options = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'dist-guard-'));
   dirs.push(dir);
+  if (options.empty) return dir;
   const html = options.html || docsPage();
-  await mkdir(path.join(dir, 'en', 'docs'), { recursive: true });
-  await writeFile(path.join(dir, 'en', 'docs', 'index.html'), html);
-  await writeFile(path.join(dir, 'index.html'), '<!doctype html><html><body><table><tr><td>outside</td></tr></table></body></html>');
+  if (options.docs !== false) {
+    await mkdir(path.join(dir, 'en', 'docs'), { recursive: true });
+    await writeFile(path.join(dir, 'en', 'docs', 'index.html'), html);
+  }
+  if (options.page !== false) {
+    await writeFile(path.join(dir, 'index.html'), '<!doctype html><html><body><table><tr><td>outside</td></tr></table></body></html>');
+  }
   await writeFile(path.join(dir, 'notes.txt'), 'Plain notes without a template marker.');
+  if (options.svg) {
+    await mkdir(path.join(dir, 'media'), { recursive: true });
+    await writeFile(path.join(dir, 'media', 'zz-probe.svg'), options.svg);
+  }
+  if (options.json) {
+    await writeFile(path.join(dir, 'catalog.json'), options.json);
+  }
+  if (options.skipHeaders) return dir;
   const hashes = new Set([...scriptHashes(html)]);
   const headers = options.headers
     ? options.headers(injectScriptHashes(baseHeaders, hashes), hashes)
@@ -142,5 +174,141 @@ describe('built site guard', () => {
   it('rejects an inline script hash over the budget', async () => {
     const dir = await tree();
     await assert.rejects(() => guardDist(dir, { maxInlineScriptHashes: 0 }), /inline script hash budget exceeded: 1 > 0/);
+  });
+
+  it('rejects a javascript scheme split by a tab', async () => {
+    const dir = await tree({ html: docsPage({ href: 'java&#9;script:alert(3)' }) });
+    await assert.rejects(() => guardDist(dir), /published page includes a javascript URL/);
+  });
+
+  it('rejects an unquoted javascript URL', async () => {
+    const html = docsPage().replace('<a href="https://otzengine.dev">site</a>', '<a href=javascript:alert(1)>site</a>');
+    const dir = await tree({ html });
+    await assert.rejects(() => guardDist(dir), /published page includes a javascript URL/);
+  });
+
+  it('rejects a javascript form action', async () => {
+    const html = docsPage().replace(
+      '<a href="https://otzengine.dev">site</a>',
+      '<form action="/stay"><button formaction="javascript:alert(1)">site</button></form>',
+    );
+    const dir = await tree({ html });
+    await assert.rejects(() => guardDist(dir), /published page includes a javascript URL/);
+  });
+
+  it('rejects a placeholder split across lines', async () => {
+    const probe = '{' + '{draft\nprice}' + '}';
+    const dir = await tree({ html: docsPage().replace('</body>', `<p>Probe four ${probe} here.</p></body>`) });
+    await assert.rejects(() => guardDist(dir), /published file includes a draft placeholder/);
+  });
+
+  it('rejects a pending placeholder with space inside code', async () => {
+    const dir = await tree({ html: docsPage({ pending: 'spaced' }) });
+    await assert.rejects(() => guardDist(dir), /published file includes a draft placeholder/);
+  });
+
+  it('rejects a javascript URL in an svg', async () => {
+    const dir = await tree({
+      svg: '<svg xmlns="http://www.w3.org/2000/svg"><a href="java&#9;script:alert(1)">x</a></svg>',
+    });
+    await assert.rejects(() => guardDist(dir), /published page includes a javascript URL/);
+  });
+
+  it('rejects an inline handler in an svg', async () => {
+    const dir = await tree({
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>',
+    });
+    await assert.rejects(() => guardDist(dir), /published page includes an inline event handler/);
+  });
+
+  it('rejects a draft placeholder in json', async () => {
+    const secret = '{' + '{secret}' + '}';
+    const dir = await tree({ json: `{"note":"${secret}"}\n` });
+    await assert.rejects(() => guardDist(dir), /published file includes a draft placeholder/);
+  });
+
+  it('rejects a handler glued to the previous quoted value', async () => {
+    const dir = await tree({ html: docsPage({ handler: 'glued' }) });
+    await assert.rejects(() => guardDist(dir), /published page includes an inline event handler/);
+  });
+
+  it('rejects a handler after a slash in the tag', async () => {
+    const dir = await tree({ html: docsPage({ handler: 'slash' }) });
+    await assert.rejects(() => guardDist(dir), /published page includes an inline event handler/);
+  });
+
+  it('rejects a handler after a quoted value that contains >', async () => {
+    const dir = await tree({ html: docsPage({ handler: 'gt' }) });
+    await assert.rejects(() => guardDist(dir), /published page includes an inline event handler/);
+  });
+
+  it('accepts handler text stored in an attribute value', async () => {
+    const result = await guardDist(await tree({ html: docsPage({ handler: 'value' }) }));
+    assert.equal(result.docs, 1);
+  });
+
+  it('accepts a popover attribute when id has spaces around the equals sign', async () => {
+    const result = await guardDist(await tree({ html: docsPage({ popover: 'spaced' }) }));
+    assert.equal(result.docs, 1);
+  });
+
+  it('rejects a sidebar whose title only contains the word popover', async () => {
+    const dir = await tree({ html: docsPage({ popover: 'title' }) });
+    await assert.rejects(() => guardDist(dir), /docs sidebar is missing the popover attribute/);
+  });
+
+  it('rejects a decoy id and popover target', async () => {
+    const dir = await tree({ html: docsPage({ popover: 'decoy' }) });
+    await assert.rejects(() => guardDist(dir), /docs sidebar is missing the popover attribute/);
+  });
+
+  it('rejects a bare table inside an unclosed markdown region', async () => {
+    const dir = await tree({ html: docsPage({ table: 'bare', unclosed: true }) });
+    await assert.rejects(() => guardDist(dir), /markdown table is outside its scroll container/);
+  });
+
+  it('rejects a submit policy line that drops an inline script hash', async () => {
+    const dir = await tree({
+      headers: (source) => source.split('\n').map((line) => {
+        if (!/(?:^|\s)script-src /.test(line) || !line.includes('challenges.cloudflare.com')) return line;
+        return line.replace(/ 'sha256-[^']+'/g, '');
+      }).join('\n'),
+    });
+    await assert.rejects(() => guardDist(dir), /missing an inline script hash/);
+  });
+
+  it('rejects unsafe-inline in the built header policy', async () => {
+    const dir = await tree({
+      headers: (source) => source.replaceAll('script-src ', "script-src 'unsafe-inline' "),
+    });
+    await assert.rejects(() => guardDist(dir), /script-src must not allow unsafe-inline/);
+  });
+
+  it('rejects a build without security headers', async () => {
+    const dir = await tree({ skipHeaders: true });
+    await assert.rejects(() => guardDist(dir), /security headers are missing/);
+  });
+
+  it('rejects a build without docs pages', async () => {
+    const dir = await tree({ docs: false });
+    await assert.rejects(() => guardDist(dir), /built docs pages are missing/);
+  });
+
+  it('rejects an empty build', async () => {
+    const dir = await tree({ empty: true });
+    await assert.rejects(() => guardDist(dir), /built pages are missing/);
+  });
+
+  it('rejects a run over options.maxMs', async () => {
+    const dir = await tree();
+    await assert.rejects(() => guardDist(dir, { maxMs: -1 }), /dist guard exceeded -1ms/);
+  });
+
+  it('accepts a static svg and json file', async () => {
+    const result = await guardDist(await tree({
+      svg: '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#mark"/></svg>',
+      json: '{"ok":true}\n',
+    }));
+    assert.equal(result.docs, 1);
   });
 });

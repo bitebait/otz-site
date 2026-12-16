@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 
 const faults = [];
 const rawActive = /<\s*(?:script|iframe|object|embed)\b|javascript:|\son[a-z]{3,}\s*=/i;
+const activeUrlAttribute = /(?:xlink:href|formaction|action|href|src)\s*=\s*(?:["']\s*)?javascript:/i;
 
 function character(code) {
   if (!Number.isInteger(code) || code < 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return '';
@@ -24,6 +25,14 @@ export function decodeEntities(value) {
     current = next;
   }
   return current;
+}
+
+function stripControls(value) {
+  return String(value).replace(/[\u0000-\u001F\u007F]/g, '');
+}
+
+function normalized(value) {
+  return stripControls(decodeEntities(value));
 }
 
 export function clearMarkdownFaults() {
@@ -76,13 +85,16 @@ export function wrapMarkdownTables(node) {
 
 export function visitMarkdown(node) {
   if (!node || typeof node !== 'object') return;
-  if (node.type === 'raw' && typeof node.value === 'string' && rawActive.test(decodeEntities(node.value))) {
-    fail('Markdown cannot include raw active content');
+  if (node.type === 'raw' && typeof node.value === 'string') {
+    const decoded = decodeEntities(node.value);
+    if (rawActive.test(decoded) || /javascript:/i.test(stripControls(decoded))) {
+      fail('Markdown cannot include raw active content');
+    }
   }
   if (node.type === 'element' && node.tagName === 'a') {
     const href = node.properties?.href;
     const value = Array.isArray(href) ? href.join('') : href;
-    if (typeof value === 'string' && /^\s*javascript:/i.test(decodeEntities(value))) fail('Markdown cannot include a javascript URL');
+    if (typeof value === 'string' && /^\s*javascript:/i.test(normalized(value))) fail('Markdown cannot include a javascript URL');
     if (typeof value === 'string' && /^https?:/i.test(value)) {
       const current = node.properties.rel;
       const parts = new Set(String(Array.isArray(current) ? current.join(' ') : current || '').split(/\s+/).filter(Boolean));
@@ -101,7 +113,7 @@ export function visitMarkdown(node) {
 }
 
 export function publishedJavascriptHref(html) {
-  return /href\s*=\s*["']\s*javascript:/i.test(decodeEntities(html));
+  return activeUrlAttribute.test(normalized(html));
 }
 
 export function markdownGuard() {
