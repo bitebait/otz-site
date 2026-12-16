@@ -1,6 +1,7 @@
 const shorteners = new Set(['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'cutt.ly', 'rb.gy', 'shorturl.at']);
 const reservedHost = /\.(localhost|local|internal|test|example|invalid|lan|home|onion|arpa)$/;
-const unsafeText = /[<>\r\n\p{Cc}]|https?:\/\/|www\./iu;
+const bidiControl = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+const unsafeText = /[<>\r\n\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]|https?:\/\/|www\./iu;
 const privateText = /\/home\/|\{\{|PENDING_|file:\/\/|localhost|\b(?:\d{1,3}\.){3}\d{1,3}\b/iu;
 const emoji = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u;
 const regions = new Set(['BR', 'LATAM', 'NA', 'EU', 'AS', 'OC', 'AF']);
@@ -132,11 +133,15 @@ function normalizeContact(value: unknown): string | undefined {
 
 export function sanitizeNote(value: string): string {
   return value
+    .replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu, '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
+    .replaceAll('[', '&#91;')
+    .replaceAll(']', '&#93;')
     .replaceAll('`', '&#96;')
-    .replace(/@(?=[A-Za-z0-9])/g, '@\u200b');
+    .replace(/@(?=[A-Za-z0-9])/g, '@\u200b')
+    .replace(/(?<!&)#(?=\d)/g, '#\u200b');
 }
 
 export function utcDay(now: Date = new Date()): string {
@@ -201,7 +206,7 @@ export function buildCommunityServer(input: unknown, today: string): {
   const contact = normalizeContact(body.contact);
   let note = '';
   if (body.verification_note != null && body.verification_note !== '') {
-    if (typeof body.verification_note !== 'string' || body.verification_note.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(body.verification_note)) reject();
+    if (typeof body.verification_note !== 'string' || body.verification_note.length > 500 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(body.verification_note) || bidiControl.test(body.verification_note)) reject();
     note = body.verification_note;
   }
   if (typeof body.turnstile_token !== 'string' || body.turnstile_token.length < 1 || body.turnstile_token.length > 2048) reject();

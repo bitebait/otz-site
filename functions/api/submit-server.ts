@@ -17,7 +17,44 @@ const headers = {
   'content-type': 'application/json; charset=utf-8',
   'cache-control': 'no-store',
   'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+  'cross-origin-resource-policy': 'same-origin',
+  'x-robots-tag': 'noindex, nofollow',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
 };
+
+const maxBodyBytes = 8192;
+
+async function readBoundedBody(request: Request): Promise<Uint8Array | Response> {
+  if (request.body == null) {
+    const raw = await request.arrayBuffer();
+    if (raw.byteLength > maxBodyBytes) return fail(413, 'invalid_input');
+    return new Uint8Array(raw);
+  }
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = value ?? new Uint8Array();
+    total += chunk.byteLength;
+    if (total > maxBodyBytes) {
+      await reader.cancel();
+      return fail(413, 'invalid_input');
+    }
+    if (chunk.byteLength) chunks.push(chunk);
+  }
+  reader.releaseLock();
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
 
 function fail(status: number, code: string, extra?: Record<string, string>): Response {
   return new Response(JSON.stringify({ error: code }), { status, headers: { ...headers, ...extra } });
@@ -149,9 +186,15 @@ export async function onRequest(context: { request: Request; env?: Env }): Promi
   const media = (request.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
   if (media !== 'application/json') return fail(415, 'invalid_input');
   const declaredLength = Number(request.headers.get('content-length'));
-  if (Number.isFinite(declaredLength) && declaredLength > 8192) return fail(413, 'invalid_input');
-  const raw = await request.arrayBuffer();
-  if (raw.byteLength > 8192) return fail(413, 'invalid_input');
+  if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) return fail(413, 'invalid_input');
+  let raw: Uint8Array;
+  try {
+    const read = await readBoundedBody(request);
+    if (read instanceof Response) return read;
+    raw = read;
+  } catch {
+    return fail(400, 'invalid_input');
+  }
   const allowed = origins(env);
   const origin = request.headers.get('origin');
   if (!origin || !allowed.includes(origin)) return fail(403, 'invalid_input');
@@ -244,6 +287,14 @@ export async function onRequest(context: { request: Request; env?: Env }): Promi
     if (!pulls.ok) throw new Error('upstream');
     const reviews = await readJSON(pulls);
     if (!Array.isArray(reviews)) throw new Error('upstream');
+    let openSubmissionPulls = 0;
+    for (const review of reviews) {
+      const ref = typeof review?.head?.ref === 'string' ? review.head.ref : '';
+      if (branchPattern.test(ref)) openSubmissionPulls += 1;
+    }
+    if (Math.max(queued.length, openSubmissionPulls) >= pendingLimit(env.MAX_PENDING_SUBMISSIONS)) {
+      return fail(429, 'queue_full');
+    }
     for (const review of reviews) {
       const title = typeof review?.title === 'string' ? review.title : '';
       const ref = typeof review?.head?.ref === 'string' ? review.head.ref : '';
