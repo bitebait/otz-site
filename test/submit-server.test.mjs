@@ -34,6 +34,14 @@ const valid = {
   contact: 'https://contact.example.com/about',
 };
 
+function assertSecurityHeaders(response) {
+  assert.equal(response.headers.get('x-frame-options'), 'DENY');
+  assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(response.headers.get('content-security-policy'), "default-src 'none'; frame-ancestors 'none'");
+}
+
 function jsonResponse(status, body) {
   return new Response(body == null ? '' : JSON.stringify(body), {
     status,
@@ -108,6 +116,31 @@ describe('public URL rules', () => {
     assert.match(note, /&lt;ok&gt;/);
     assert.match(note, /&amp; more/);
   });
+
+  it('strips bidi controls and neutralizes issue references and markdown', () => {
+    const note = sanitizeNote('Closes #123 ![img](https://evil.example/a.png) \u202E\u2066\u200F\u061C\u202A\u200E');
+    assert.match(note, /#\u200b123/);
+    assert.equal(/(?<!&)#\d/.test(note), false);
+    assert.equal(note.includes('['), false);
+    assert.equal(note.includes(']'), false);
+    assert.match(note, /&#91;img&#93;\(https:\/\/evil\.example\/a\.png\)/);
+    assert.equal(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/.test(note), false);
+    const today = '2026-12-16';
+    const base = {
+      name: 'Amber Ot',
+      url: 'https://amber.example.com',
+      region: 'EU',
+      style: 'PvP',
+      rates: 'exp x5',
+      description: 'A small community server in São Paulo for weekend play.',
+      consent: true,
+      turnstile_token: 'token-ok',
+    };
+    assert.throws(() => buildCommunityServer({ ...base, name: 'Amber\u202E Ot' }, today));
+    assert.throws(() => buildCommunityServer({ ...base, description: 'Weekend\u200F play for friends.' }, today));
+    assert.throws(() => buildCommunityServer({ ...base, rates: 'exp\u061C x5' }, today));
+    assert.throws(() => buildCommunityServer({ ...base, verification_note: 'All good\u2066' }, today));
+  });
 });
 
 describe('submit server', () => {
@@ -144,6 +177,7 @@ describe('submit server', () => {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assertSecurityHeaders(response);
     assert.deepEqual(JSON.parse(text), { url: 'https://github.com/bitebait/otz-site/pull/7' });
     assert.equal(text.includes('turnstile-secret-value'), false);
     assert.equal(text.includes('github-token-value'), false);
@@ -165,8 +199,10 @@ describe('submit server', () => {
     assert.match(fence[1], /@\u200bmaintainer/);
     assert.match(fence[1], /&#96;fix&#96;/);
     assert.match(fence[1], /&lt;ok&gt;/);
-    assert.match(fence[1], /Closes #12/);
-    assert.match(fence[1], /\]\(https:\/\/evil\.example\/a\.png\)/);
+    assert.match(fence[1], /Closes #\u200b12/);
+    assert.equal(/(?<!&)#\d/.test(fence[1]), false);
+    assert.match(fence[1], /&#91;x&#93;\(https:\/\/evil\.example\/a\.png\)/);
+    assert.equal(fence[1].includes(']('), false);
     const outside = pull.body.replace(fence[0], '');
     assert.equal(outside.includes('`'), false);
     assert.equal(outside.includes('Closes #12'), false);
@@ -216,6 +252,43 @@ describe('submit server', () => {
     assert.equal(calls.length, 0);
     const response = await post(valid, { method: 'PUT' });
     assert.equal(response.headers.get('allow'), 'POST');
+    assertSecurityHeaders(response);
+  });
+
+  it('stops a chunked body over 8192 bytes without Content-Length', async () => {
+    let reads = 0;
+    let cancelled = false;
+    const request = {
+      method: 'POST',
+      headers: new Headers({
+        'content-type': 'application/json; charset=utf-8',
+        origin: 'https://otzengine.dev',
+      }),
+      body: {
+        getReader() {
+          return {
+            async read() {
+              reads += 1;
+              if (reads === 1) return { done: false, value: new Uint8Array(8000) };
+              if (reads === 2) return { done: false, value: new Uint8Array(200) };
+              if (reads === 3) return { done: false, value: new Uint8Array(100) };
+              return { done: true };
+            },
+            async cancel() {
+              cancelled = true;
+            },
+            releaseLock() {},
+          };
+        },
+      },
+    };
+    const response = await onRequest({ request, env });
+    const result = await errorOf(response);
+    assert.equal(result.status, 413);
+    assert.equal(result.body.error, 'invalid_input');
+    assert.equal(reads, 2);
+    assert.equal(cancelled, true);
+    assertSecurityHeaders(response);
   });
 
   it('drops a filled honeypot before any outbound call', async () => {
@@ -260,6 +333,10 @@ describe('submit server', () => {
       { description: 'Join at https://amber.example.com/now today.' },
       { name: 'SUPER SERVER' },
       { name: 'Amber 😀' },
+      { name: 'Amber\u202E Ot' },
+      { description: 'Weekend\u200F play for friends.' },
+      { rates: 'exp\u061C x5' },
+      { verification_note: 'All good\u2066' },
     ];
     for (const attack of attacks) {
       const calls = mockFetch(() => { throw new Error('fetch should not run'); });
@@ -374,6 +451,26 @@ describe('submit server', () => {
     assert.equal(unrelated.status, 502);
     assert.equal(unrelated.body.error, 'upstream_error');
     assert.equal(longer.some((call) => call.method === 'POST' && call.url.includes('/git/refs')), false);
+
+    const unlabeled = mockFetch(({ url, method }) => {
+      if (url.startsWith('https://challenges.cloudflare.com/')) {
+        return jsonResponse(200, { success: true, action: 'submit-server', hostname: 'otzengine.dev' });
+      }
+      if (url.includes('/issues?')) return jsonResponse(200, []);
+      if (url.includes('/contents/src/data/servers/amber-ot.json') && method === 'GET') return jsonResponse(404, {});
+      if (url.includes('/contents/src/data/servers?')) return jsonResponse(200, []);
+      if (url.includes('/pulls?') && method === 'GET') {
+        return jsonResponse(200, Array.from({ length: 20 }, (_, index) => ({
+          title: `notes ${index}`,
+          head: { ref: `submission/other-ot-${index.toString(16).padStart(8, '0')}` },
+        })));
+      }
+      throw new Error(url);
+    });
+    const hiddenQueue = await errorOf(await post(valid));
+    assert.equal(hiddenQueue.status, 429);
+    assert.equal(hiddenQueue.body.error, 'queue_full');
+    assert.equal(unlabeled.some((call) => call.method === 'POST' && call.url.includes('/git/refs')), false);
   });
 
   it('stays unavailable when a secret is missing and never echoes it', async () => {

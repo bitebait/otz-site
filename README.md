@@ -37,30 +37,22 @@ Server administrators can submit a listing through `/en/servers/submit/`, `/es/s
 
 For manual pull requests, copy `src/data/_templates/server-template.json` into `src/data/servers/<slug>.json`, fill in the public server fields, and run `pnpm validate` before opening a pull request. Directory filters can be shared through the page URL.
 
-## Cloudflare Pages deployment
+## Deployment
 
-Configure Cloudflare Pages with Node.js 24:
+Host your own static copy with Node.js 24 and pnpm 12:
 
-- **Install command:** `pnpm install --frozen-lockfile`
-- **Build command:** `pnpm build`
-- **Build output directory:** `dist`
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+```
 
-The build generates sitemaps, `robots.txt`, social preview metadata, and Cloudflare security headers with inline script hashes. Set `SITE_URL` if the canonical production URL changes.
+`pnpm build` writes the site to `dist/`. Set `SITE_URL` when the public address is not `https://otzengine.dev`.
 
-### Environment variables
+Optional automatic server submissions use anti-bot verification (Turnstile) and a least-privilege repository token, configured as secrets in the hosting environment.
 
-The site builds as static files (`output: 'static'`) with an isolated Cloudflare Pages Function at `functions/api/submit-server.ts` for automated server listing pull requests. Configure these variables in Cloudflare Pages (never commit secrets to the repository):
+## Security
 
-| Variable | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Public build variable | *(unset)* | Cloudflare Turnstile site key for the `/servers/submit/` widget. When unset, no third-party widget script is loaded and the form shows the fallback flow. |
-| `TURNSTILE_SECRET_KEY` | Secret | *(required for live submit)* | Server-side Cloudflare Turnstile verification secret. |
-| `GITHUB_SUBMISSION_TOKEN` | Secret | *(required for live submit)* | Fine-grained PAT or GitHub App installation token scoped only to `bitebait/otz-site` (`Contents: Read & Write` and `Pull requests: Read & Write`). |
-| `GITHUB_REPO` | Plain text (optional) | `bitebait/otz-site` | Target repository (`owner/repo`) where submission pull requests are opened. |
-| `ALLOWED_ORIGINS` | Plain text (optional) | `https://otzengine.dev` | Comma-separated list of allowed `Origin` values for `POST /api/submit-server`. |
-| `MAX_PENDING_SUBMISSIONS` | Plain text (optional) | `20` | Maximum number of open `server-submission` pull requests allowed at once. |
-
-The benchmarks page publishes absolute v0.2.0 measurements, with the host labeled on every row. The public test server listing keeps the version that server is actually running.
+Report vulnerabilities privately. See [SECURITY.md](./SECURITY.md).
 
 ## License
 
