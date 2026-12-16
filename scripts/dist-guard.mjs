@@ -22,15 +22,23 @@ export function sidebarHasPopover(html) {
   return /(?:^|[\s<])popover(?:[\s=/>]|$)/i.test(tag[0]);
 }
 
+function classTokens(tag) {
+  const found = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(tag);
+  return (found?.[1] ?? found?.[2] ?? found?.[3] ?? '').split(/\s+/).filter(Boolean);
+}
+
+// A closing div does not repeat class="md-table-wrap", so follow every open div.
 function bareTable(region) {
   const token = /<\/?([a-zA-Z][\w:-]*)\b[^>]*>/g;
-  let wrapDepth = 0;
+  const divWrap = [];
   let match;
   while ((match = token.exec(region))) {
     const name = match[1].toLowerCase();
     const closing = match[0].startsWith('</');
-    if (name === 'table' && !closing && wrapDepth <= 0) return true;
-    if (name === 'div' && /\bmd-table-wrap\b/.test(match[0])) wrapDepth += closing ? -1 : 1;
+    if (name === 'table' && !closing && !divWrap.includes(true)) return true;
+    if (name !== 'div' || match[0].endsWith('/>')) continue;
+    if (closing) divWrap.pop();
+    else divWrap.push(classTokens(match[0]).includes('md-table-wrap'));
   }
   return false;
 }
@@ -39,19 +47,43 @@ export function unwrappedMarkdownTable(html) {
   return markdownRegions(html).some((region) => bareTable(region));
 }
 
+function keepOpeningTags(html) {
+  const open = /<(script|style)\b[^>]*>/gi;
+  let out = '';
+  let cursor = 0;
+  let match;
+  while ((match = open.exec(html))) {
+    out += html.slice(cursor, match.index + match[0].length);
+    const closer = new RegExp(`</${match[1]}\\s*>`, 'ig');
+    closer.lastIndex = open.lastIndex;
+    const end = closer.exec(html);
+    if (!end) return out;
+    out += end[0];
+    cursor = end.index + end[0].length;
+    open.lastIndex = cursor;
+  }
+  return out + html.slice(cursor);
+}
+
 export function inlineHandlerAttribute(html) {
   const tag = /<[a-zA-Z][\w:-]*(\s[^<>]*)?>/g;
   const handler = /(?:^|\s)on[a-z]{3,}\s*=/i;
+  const visible = keepOpeningTags(html);
   let match;
-  while ((match = tag.exec(html))) {
+  while ((match = tag.exec(visible))) {
     if (handler.test(match[1] || '')) return true;
   }
   return false;
 }
 
+const pendingPlaceholder = /\{\{PENDING_[A-Za-z0-9_:.-]+\}\}/;
+const jsonLdType = /\btype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json)(?=[\s/]|$)/i;
+
 export function publishedPlaceholder(value) {
-  const stripped = String(value)
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+  const raw = String(value);
+  if (pendingPlaceholder.test(raw)) return true;
+  const stripped = raw
+    .replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi, (full, attrs) => (jsonLdType.test(attrs) ? full : ''))
     .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, '')
     .replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, '');
   return placeholder.test(stripped);
