@@ -51,7 +51,7 @@ export const cliVersion = '0.2.0';
 export const cli: Media = {
   kind: 'screenshots', src: '/media/S1-cli-r1.webp',
   srcset: '/media/S1-cli-r1.webp 960w, /media/S1-cli-large-r1.webp 1200w',
-  full: '/media/otz-cli-r1.png', width: 960, height: 548, version: 'v0.1.0',
+  full: '/media/otz-cli-r1.png', width: 960, height: 548, version: 'v0.2.0',
   label: { en: ui.en.cli, es: ui.es.cli, 'pt-br': ui['pt-br'].cli },
 };
 
