@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "~0.37.0",
-    "astro": "^5.18.0",
+    "astro": "^7.4.7",
     "ajv": "^8.17.0",
     "ajv-formats": "^3.0.1",
     "sharp": "^0.35.5"
