@@ -1,12 +1,103 @@
 ---
 import Base from '../layouts/Base.astro';
-import { languages, locales, pathFor } from '../config';
+import InlineCopy from '../components/InlineCopy.astro';
+import { engine, languages, links, locales, pathFor, relFor, siteURL, type Locale } from '../config';
+import { editorial, ui } from '../data/ui';
+import { officialServer } from '../data/servers';
+import { releaseTag } from '../lib/release';
+
+const locale: Locale = 'en';
+const copy = editorial[locale];
+const t = ui[locale];
+const home = copy.home;
+const [title, description] = copy.meta.Landing;
+const homeUrl = new URL(pathFor(locale), siteURL).href;
+const license = 'https://spdx.org/licenses/GPL-3.0-or-later.html';
+const structured = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'OTZ',
+      url: homeUrl,
+      inLanguage: locales[locale].lang,
+      description,
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'OTZ',
+      softwareVersion: releaseTag,
+      description,
+      url: homeUrl,
+      downloadUrl: links.latest,
+      codeRepository: engine,
+      license,
+      programmingLanguage: 'Go',
+      operatingSystem: ['Windows', 'Linux', 'macOS'],
+      applicationCategory: 'DeveloperApplication',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+  ],
+};
+const hosted = officialServer.region === 'BR' ? 'Hosted in Brazil' : officialServer.region;
+const readMore = [
+  [pathFor('en'), locales.en.label],
+  [pathFor('es'), locales.es.label],
+  [pathFor('pt-br'), locales['pt-br'].label],
+  [pathFor('en', 'docs'), t.nav.docs],
+  [pathFor('en', 'compare'), t.nav.compare],
+  [pathFor('en', 'download'), t.nav.download],
+  [pathFor('en', 'servers'), t.nav.servers],
+  ['/llms.txt', 'llms.txt'],
+  [engine, 'GitHub'],
+] as const;
 ---
-<Base locale="en" title="OTZ" description="Choose your language." plain gate>
-  <div class="wrap page">
-    <h1>OTZ</h1>
-    <nav aria-label="Language" class="actions">
-      {languages.map((locale) => <a class="button" lang={locales[locale].lang} href={pathFor(locale)}>{locales[locale].label}</a>)}
+<Base locale={locale} {title} {description} {structured} plain gate>
+  <div class="wrap page root-brief">
+    <nav aria-label={t.language} class="actions">
+      {languages.map((code) => <a class="button" lang={locales[code].lang} href={pathFor(code)}>{locales[code].label}</a>)}
+    </nav>
+    <header>
+      <p class="section-eyebrow">{copy.hero.eyebrow}</p>
+      <h1>{copy.hero.heading}</h1>
+      <p class="lead"><InlineCopy value={copy.hero.intro} /></p>
+      <p class="meta-line mono">OTZ {releaseTag} · <a href={license} rel={relFor(license)}>GPL-3.0-or-later</a></p>
+    </header>
+    <section>
+      <h2>{home.compat.heading}</h2>
+      <p>{home.compat.lead}</p>
+      <ul>
+        {home.compat.items.map(([heading, body]) => (
+          <li><strong><InlineCopy value={heading} /></strong>{' '}<InlineCopy value={body} /></li>
+        ))}
+      </ul>
+    </section>
+    <section>
+      <h2>{home.why.heading}</h2>
+      <ul>
+        {copy.features.map(([heading, body]) => (
+          <li><strong><InlineCopy value={heading} /></strong>{' '}<InlineCopy value={body} /></li>
+        ))}
+      </ul>
+    </section>
+    <section>
+      <h2>{t.officialServerName}</h2>
+      <p>
+        <a href={officialServer.url} rel={relFor(officialServer.url)}>{officialServer.url}</a>
+        {' · '}{t.portsLine}{' · '}{hosted}
+      </p>
+    </section>
+    <nav aria-label={t.overview} class="actions">
+      {readMore.map(([href, label]) => <a class="button" href={href} rel={relFor(href)}>{label}</a>)}
     </nav>
   </div>
 </Base>
+<style>
+  .root-brief { display: grid; gap: 2rem; }
+  .root-brief header { display: grid; gap: .35rem; }
+  .root-brief h1 { max-inline-size: 22ch; }
+  .root-brief h2 { margin: 0 0 .6rem; }
+  .root-brief ul { max-inline-size: 72ch; }
+  .meta-line { margin: 0; color: var(--text-2); }
+</style>

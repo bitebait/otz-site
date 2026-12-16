@@ -143,3 +143,41 @@ describe('headers and markdown', () => {
     assert.equal(tree.children[0].children.length, 1);
   });
 });
+
+describe('root page for crawlers', () => {
+  it('serves real English copy and JSON-LD on / without JavaScript', () => {
+    const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+    const gate = readFileSync(new URL('../src/layouts/Base.astro', import.meta.url), 'utf8');
+    const en = JSON.parse(readFileSync(new URL('../src/data/i18n/en.json', import.meta.url), 'utf8'));
+    assert.equal(page.includes('Choose your language.'), false);
+    assert.match(page, /copy\.meta\.Landing/);
+    assert.match(page, /'@type': 'WebSite'/);
+    assert.match(page, /'@type': 'SoftwareApplication'/);
+    assert.match(page, /softwareVersion: releaseTag/);
+    assert.match(page, /from '\.\.\/data\/ui'/);
+    assert.match(page, /from '\.\.\/config'/);
+    assert.match(page, /from '\.\.\/lib\/release'/);
+    assert.match(page, /plain gate/);
+    assert.match(page, /home\.compat\.items/);
+    assert.match(page, /copy\.features/);
+    assert.match(page, /GPL-3\.0-or-later/);
+    assert.match(page, /Hosted in Brazil/);
+    assert.match(page, /officialServer\.url/);
+    assert.match(page, /pathFor\('en', 'docs'\)/);
+    assert.match(page, /pathFor\('en', 'compare'\)/);
+    assert.match(page, /pathFor\('en', 'download'\)/);
+    assert.match(page, /pathFor\('en', 'servers'\)/);
+    assert.match(page, /'\/llms\.txt'/);
+    assert.match(page, /\[engine, 'GitHub'\]/);
+    assert.equal(/<script/i.test(page), false);
+    assert.match(gate, /localStorage\.getItem\('otz-language'\)/);
+    assert.match(gate, /navigator\.language/);
+    assert.match(gate, /type="application\/ld\+json"/);
+    assert.equal(Array.isArray(en.meta.Landing) && en.meta.Landing.length === 2, true);
+    assert.equal(en.meta.Landing.some((line) => /choose your language/i.test(line)), false);
+    const facts = JSON.stringify(en.home.compat) + JSON.stringify(en.features);
+    for (const fact of ['r3749', 'r3973', 'SQLite', 'MySQL', 'MariaDB', 'MyAAC', 'Znote', 'Gesior2012', 'go build']) {
+      assert.match(facts, new RegExp(fact));
+    }
+  });
+});
