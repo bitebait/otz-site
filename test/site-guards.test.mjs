@@ -77,6 +77,10 @@ describe('headers and markdown', () => {
     }
     const joined = headers.replaceAll('\n  ! Content-Security-Policy', '');
     assert.throws(() => assertHeaderPolicy(joined), /must replace the site-wide policy/);
+    assert.throws(
+      () => assertHeaderPolicy(headers.replace("connect-src 'self' https://cloudflareinsights.com", "connect-src 'self' https://evil.example")),
+      /must stay on this site or Cloudflare Web Analytics/,
+    );
   });
 
   it('refuses raw active markdown and published javascript links', () => {

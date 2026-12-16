@@ -46,6 +46,11 @@ export function assertHeaderPolicy(source) {
   if (!globalCsp || globalCsp.includes('challenges.cloudflare.com') || !globalCsp.includes("default-src 'self'")) {
     throw new Error('the site-wide policy must stay limited to this site');
   }
+  const allowedConnect = new Set(["'self'", 'https://cloudflareinsights.com']);
+  const globalConnect = (/connect-src ([^;\n]+)/.exec(globalCsp)?.[1] || '').trim().split(/\s+/).filter(Boolean);
+  if (!globalConnect.length || globalConnect.some((token) => !allowedConnect.has(token))) {
+    throw new Error('site-wide connections must stay on this site or Cloudflare Web Analytics');
+  }
   for (const path of submitPaths) {
     const block = blocks.find((item) => item.path === path);
     const lines = block?.lines || [];
@@ -59,8 +64,10 @@ export function assertHeaderPolicy(source) {
     if (!csp) throw new Error(`missing submit policy for ${path}`);
     if (!/script-src [^;\n]*https:\/\/challenges\.cloudflare\.com/.test(csp)) throw new Error(`submit script policy is incomplete for ${path}`);
     if (!/frame-src [^;\n]*https:\/\/challenges\.cloudflare\.com/.test(csp)) throw new Error(`submit frame policy is incomplete for ${path}`);
-    const connect = /connect-src ([^;\n]+)/.exec(csp)?.[1] || '';
-    if (connect.trim() !== "'self'") throw new Error(`submit connections must stay on this site for ${path}`);
+    const connect = (/connect-src ([^;\n]+)/.exec(csp)?.[1] || '').trim().split(/\s+/).filter(Boolean);
+    if (!connect.length || connect.some((token) => !allowedConnect.has(token))) {
+      throw new Error(`submit connections must stay on this site or Cloudflare Web Analytics for ${path}`);
+    }
   }
   for (const block of blocks) {
     if (block.path === '/*' || submitPaths.includes(block.path)) continue;

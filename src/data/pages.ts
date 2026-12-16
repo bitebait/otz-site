@@ -22,7 +22,7 @@ export const pages = {
     gcTitle: 'Why memory pauses (GC) are measured on bare-metal',
     gcNote: 'OpenTibia 8.60 runs a game tick every 50 ms. Virtual machines add hypervisor clock jitter, so Go memory pauses are published only for bare metal with default AUTO-GC: 0.200 ms per phase / 0.221 ms per cycle at 300 bots.',
     privacy: 'Privacy', license: 'Engine license',
-    privacyCopy: 'No analytics or advertising trackers. The server submission page uses Cloudflare Turnstile only for spam protection; all other pages load no third-party scripts and set no tracking cookies. Your theme preference is saved in this browser. External services and community servers have their own policies.',
+    privacyCopy: 'Cookie-free, privacy-first web analytics (Cloudflare Web Analytics); no advertising trackers or tracking cookies. The server submission page uses Cloudflare Turnstile only for spam protection. Your theme preference is saved in this browser. External services and community servers have their own policies.',
     licenseCopy: 'The OTZ engine is licensed under GPL-3.0-or-later. The license is in the engine repository.',
     changelog: {
       latest: 'Current',
@@ -187,7 +187,7 @@ export const pages = {
     gcTitle: 'Por qué medimos las pausas de memoria (GC) en bare-metal',
     gcNote: 'OpenTibia 8.60 procesa un tick cada 50 ms. Las máquinas virtuales añaden ruido de reloj del hipervisor, así que las pausas de memoria de Go se publican solo en bare-metal con AUTO-GC por defecto: 0,200 ms por fase / 0,221 ms por ciclo con 300 bots.',
     privacy: 'Privacidad', license: 'Licencia del motor',
-    privacyCopy: 'Sin analítica ni rastreadores publicitarios. La página de envío de servidores usa Cloudflare Turnstile solo para proteger contra el spam; las demás páginas no cargan scripts de terceros ni cookies de rastreo. El navegador guarda tu preferencia de tema. Los servicios externos y los servidores comunitarios tienen sus propias políticas.',
+    privacyCopy: 'Analítica web sin cookies centrada en la privacidad (Cloudflare Web Analytics); sin rastreadores publicitarios ni cookies de seguimiento. La página de envío de servidores usa Cloudflare Turnstile solo para proteger contra el spam. El navegador guarda tu preferencia de tema. Los servicios externos y los servidores comunitarios tienen sus propias políticas.',
     licenseCopy: 'El motor OTZ se distribuye bajo GPL-3.0-or-later. Consulta la licencia en el repositorio del motor.',
     changelog: {
       latest: 'Actual',
@@ -352,7 +352,7 @@ export const pages = {
     gcTitle: 'Por que medimos pausas de memória (GC) em bare-metal',
     gcNote: 'O OpenTibia 8.60 roda um tick de jogo a cada 50 ms. Máquinas virtuais introduzem ruído de relógio do hipervisor, então as pausas de memória do Go saem só do bare-metal com AUTO-GC padrão: 0,200 ms por fase / 0,221 ms por ciclo com 300 bots.',
     privacy: 'Privacidade', license: 'Licença da engine',
-    privacyCopy: 'Sem ferramentas de análise nem rastreadores de publicidade. A página de envio de servidores usa Cloudflare Turnstile apenas para proteção contra spam; as demais páginas não carregam scripts de terceiros nem cookies de rastreamento. O navegador guarda sua preferência de tema. Serviços externos e servidores da comunidade têm as próprias políticas.',
+    privacyCopy: 'Métricas de acesso sem cookies com foco em privacidade (Cloudflare Web Analytics); sem rastreadores de publicidade nem cookies de rastreamento. A página de envio de servidores usa Cloudflare Turnstile apenas para proteção contra spam. O navegador guarda sua preferência de tema. Serviços externos e servidores da comunidade têm as próprias políticas.',
     licenseCopy: 'A engine do OTZ é licenciada sob GPL-3.0-or-later. Consulte a licença no repositório da engine.',
     changelog: {
       latest: 'Atual',
