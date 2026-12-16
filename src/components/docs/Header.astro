@@ -9,7 +9,7 @@ import ThemeToggle from '../ThemeToggle.astro';
 
 const route = Astro.locals.starlightRoute;
 const locale = (route.locale ?? 'en') as Locale;
-const slug = route.slug.split('/').slice(1).join('/');
+const slug = route.id.split('/').slice(1).join('/');
 const t = ui[locale];
 const nav = primaryNav(locale, slug, true);
 const externalMark = '\u2197\uFE0E';

@@ -1,6 +1,7 @@
 ---
 import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
 import type { Locale } from '../../config';
+import DiagramScroll from '../DiagramScroll.astro';
 import SiteFooter from '../Footer.astro';
 
 const locale = (Astro.locals.starlightRoute.locale ?? 'en') as Locale;
@@ -9,6 +10,7 @@ const locale = (Astro.locals.starlightRoute.locale ?? 'en') as Locale;
 <div class="docs-site-footer">
   <SiteFooter {locale} embedded />
 </div>
+<DiagramScroll />
 <style>
   .docs-site-footer { border-top: 1px solid var(--border); margin-top: 2.5rem; padding-top: 2rem; }
 </style>

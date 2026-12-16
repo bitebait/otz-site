@@ -5,7 +5,7 @@ import { ui } from '../../data/ui';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale as Locale | undefined;
-const slug = route.slug.split('/').slice(1).join('/');
+const slug = route.id.split('/').slice(1).join('/');
 const translations = slug.startsWith('docs') ? (await translatedDocs()).get(slug) ?? [] : [];
 const canonicalLocale = locale && translations.includes(locale) ? locale : 'en';
 const localeCode: Locale = locale && languages.includes(locale) ? locale : 'en';

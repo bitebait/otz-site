@@ -3,7 +3,7 @@ import DefaultPageTitle from '@astrojs/starlight/components/PageTitle.astro';
 import { engine, pathFor, relFor, type Locale } from '../../config';
 import { ui } from '../../data/ui';
 
-const { entry, locale, slug } = Astro.locals.starlightRoute;
+const { entry, locale, id: slug } = Astro.locals.starlightRoute;
 const language = (locale ?? 'en') as Locale;
 const t = ui[language];
 const docsURL = pathFor(language, 'docs');

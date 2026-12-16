@@ -6,7 +6,7 @@ import { docsDiagrams } from '../../data/media';
 import InlineCopy from '../InlineCopy.astro';
 import MediaFigure from '../MediaFigure.astro';
 
-const { locale, slug } = Astro.locals.starlightRoute;
+const { locale, id: slug } = Astro.locals.starlightRoute;
 const currentLocale = (locale ?? 'en') as Locale;
 const docKey = slug.split('/').slice(1).join('/');
 const figure = docsDiagrams[docKey];

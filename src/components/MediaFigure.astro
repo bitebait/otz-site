@@ -52,18 +52,6 @@ const variants = diagram ? [
     {variants.map(({ theme, src }) => <a class={`full-size diagram-${theme}`} href={src}>{t.openFullSize}</a>)}
   </figcaption>
 </figure>
-<script>
-  for (const scrollport of document.querySelectorAll<HTMLElement>('.diagram-scroll')) {
-    scrollport.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      if (scrollport.scrollWidth <= scrollport.clientWidth || event.altKey || event.metaKey || event.ctrlKey) return;
-
-      event.preventDefault();
-      const direction = event.key === 'ArrowLeft' ? -1 : 1;
-      scrollport.scrollBy({ left: direction * 48 });
-    });
-  }
-</script>
 <style>
   .media { min-inline-size: 0; }
   .media.featured { max-inline-size: none; justify-self: stretch; width: 100%; }
