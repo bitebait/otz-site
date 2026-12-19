@@ -443,6 +443,20 @@ describe('built site guard', () => {
       'corrige defeitos do tfs 0.4',
       'resuelve fallos del tfs 0.4',
       'soluciona fallos de c++',
+      'corrige errores de TFS 0.4',
+      'corrige erros do TFS 0.4',
+      'fixes issues in TFS 0.4',
+      'fixes errors in TFS 0.4',
+      'fixes problems in C++',
+      'corrige problemas do TFS 0.4',
+      'bugs do TFS 0.4',
+      'errores del TFS 0.4',
+      'falhas do TFS 0.4',
+      'known TFS 0.4 bugs',
+      "TFS 0.4's issues",
+      'c++ defects',
+      'OTZ closes classic bugs\nfrom TFS 0.4',
+      'corrige errores\nde TFS 0.4',
     ];
     for (const phrase of phrases) {
       const dir = await tree({ html: docsPage({ mark: `<p>${phrase}</p>` }) });
@@ -461,6 +475,12 @@ describe('built site guard', () => {
       'OTZ preserves 8.60 gameplay while focusing on security, atomic persistence, and runtime stability.',
       'Handles /attr, /reload mods and /reload all cleanly.',
       'corrige el foco de NPC al salir.',
+      'Fixes Server list statusTimeout',
+      'compatible with TFS 0.4 r3777',
+      'fallos clásicos. TFS 0.4 stays compatible.',
+      'falhas clássicas. O TFS 0.4 continua compatível.',
+      `fallos clásicos ${'nota '.repeat(30)}TFS 0.4`,
+      `falhas clássicas ${'nota '.repeat(30)}TFS 0.4`,
     ].map((line) => `<p>${line}</p>`).join('');
     const result = await guardDist(await tree({ html: docsPage({ mark }) }));
     assert.equal(result.docs, 1);
