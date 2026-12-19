@@ -61,7 +61,7 @@ Anota siempre revisión, datapack, motor de base de datos, CPU, versión de Go y
 ## Compatibilidad y documentación
 
 - Mantén el protocolo 8.60, datapack, `config.lua`, schemas SQL y API Lua compatibles con TFS 0.4.
-- Documenta correcciones o diferencias intencionales en la [matriz de compatibilidad](https://github.com/bitebait/otz/blob/main/scripts/compat/MATRIX.md) y actualiza `CHANGELOG.md` para cambios visibles para administradores.
+- Documenta diferencias intencionales de comportamiento en la [matriz de compatibilidad](https://github.com/bitebait/otz/blob/main/scripts/compat/MATRIX.md) y actualiza `CHANGELOG.md` para cambios visibles para administradores.
 - Mantén contraseñas, archivos `.env`, bases reales y recursos propietarios fuera de commits e issues.
 - Colabora con guías, traducciones (EN, ES, PT-BR) y reportes en [GitHub Issues](https://github.com/bitebait/otz/issues). Reporta fallos de seguridad en privado en [Seguridad](/es/docs/security/).
 

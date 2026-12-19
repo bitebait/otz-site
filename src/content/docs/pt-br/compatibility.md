@@ -1,6 +1,6 @@
 ---
 title: "Compatibilidade"
-description: "Revisões TFS 0.4 testadas, bancos suportados, correções herdadas, AACs e limites atuais."
+description: "Revisões TFS 0.4 testadas, bancos suportados, proteções integradas, AACs e limites atuais."
 lang: "pt-BR"
 sidebar:
   label: "Compatibilidade"
@@ -31,22 +31,22 @@ Rode `./otz --check` antes de ligar o servidor. Ele aponta erros de Lua e de dat
 - `getTownTemplePosition` lê o ID da cidade no primeiro argumento.
 - `dodirectory` carrega scripts Lua a partir de `dataDirectory` (passe `true` como segundo argumento para subpastas; links simbólicos dentro do datapack são recusados).
 
-## Correções herdadas do TFS 0.4
+## Estabilidade e proteções integradas
 
-O OTZ preserva a jogabilidade 8.60 e fecha falhas clássicas de segurança, persistência e estabilidade do TFS 0.4.
+O OTZ preserva a jogabilidade 8.60 com foco em segurança, persistência atômica e estabilidade em execução.
 
-| Área | O que falhava no TFS 0.4 | Como o OTZ resolve |
-|---|---|---|
-| Injeção de código Lua | Textos em livros, reportes, opcodes, talkactions e NPCs podiam rodar como Lua. | Trata entrada do jogador só como texto, nunca código. |
-| SQL injection e escape | Consultas concatenadas, escape falho no SQLite e curingas `LIKE` sem escape. | Gravações parametrizadas e escape seguro. |
-| Pacotes e mapas malformados | Estouros de buffer, queda com pacote truncado e recursão sem limite. | Valida tamanhos e limites e encerra sessões inválidas. |
-| Dupes de economia | Saves separados em trade, casas, banco, mail e guerras de guilda. | Transação SQL atômica única com reversão em erro. |
-| Perda de itens em casas | Itens móveis em containers fixos removidos sumiam no boot. | Resgata para o piso da casa ou Depot, ou isola a casa com segurança. |
-| Crashes em reload e loops | Reload quebrado, divisão por zero e loops de teleporte ou NPC derrubavam o servidor. | Mantém a config anterior se o reload falhar e corta loops. |
-| Bans e privacidade de GM | Bans checavam ID de memória; monstros invisíveis e GMs em Ghost Mode vazavam. | Revalida bans persistidos e bloqueia vazamento de visibilidade. |
-| Admin e proteção por IP | Admin/Manager aceitavam acesso remoto; tabela de IPs crescia sem limite. | Restringe Admin/Manager a `127.0.0.1` e limita tabelas por IP. |
-| Combate, Frags e loot | Dia de frag curto (84600 s), Red Skull indevida e falha de visão entre andares. | Usa dia de 86400 s, regras fiéis de skull e visão por andar. |
-| Comandos, logs e acentos | `/attr` invertido, `/reload mods` falho, pasta de log ausente e acentos quebrados. | Corrige `/attr` e `/reload`, cria `logs/talkactions/` e converte Latin-1. |
+| Área | Como o OTZ opera |
+|---|---|
+| Isolamento de entrada Lua | Trata entradas de jogadores em livros, reportes, opcodes, talkactions e NPCs só como texto, nunca como código. |
+| Consultas SQL e escape | Usa gravações parametrizadas e escape seguro, inclusive no SQLite e em curingas LIKE. |
+| Validação de pacotes e mapas | Aplica checagens estritas de tamanho, cálculos e profundidade de containers, encerrando sessões malformadas. |
+| Saves atômicos de economia | Grava trades, vendas de casas, banco, correio e guerras de guilda em transação SQL única com reversão em erro. |
+| Proteção de itens em casas | Resgata itens móveis de containers fixos removidos para o piso da casa ou Depot, ou isola a casa com segurança. |
+| Reloads e loops seguros | Mantém a configuração anterior se o reload falhar e corta loops de teleporte ou NPC com segurança. |
+| Bans e visibilidade | Revalida bans persistidos no banco de dados e aplica checagens de visibilidade para criaturas invisíveis e Ghost Mode. |
+| Admin e limites por IP | Restringe Admin e Manager a 127.0.0.1 por padrão e limita tabelas de rastreamento por IP. |
+| Combate, frags e visão | Aplica dia de frag de 86400 s, regras consistentes de skull e checagem de visão entre andares. |
+| Comandos, logs e codificação | Valida /attr e /reload mods, cria logs/talkactions/ automaticamente e converte acentos Latin-1 com segurança. |
 
 <a id="otx2-e-tfs-037"></a>
 

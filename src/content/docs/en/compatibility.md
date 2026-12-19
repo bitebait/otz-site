@@ -1,6 +1,6 @@
 ---
 title: "Compatibility"
-description: "Tested TFS 0.4 revisions, supported databases, inherited fixes, AACs, and current limits."
+description: "Tested TFS 0.4 revisions, supported databases, built-in safeguards, AACs, and current limits."
 lang: "en"
 sidebar:
   label: "Compatibility"
@@ -31,22 +31,22 @@ Run `./otz --check` before boot. It reports Lua and datapack issues with file an
 - `getTownTemplePosition` reads town ID from its first argument.
 - `dodirectory` loads Lua files from `dataDirectory` (pass `true` as second argument for subdirectories; symlinks inside the datapack are rejected).
 
-## Inherited TFS 0.4 fixes
+## Built-in stability and safeguards
 
-OTZ keeps 8.60 gameplay faithful while closing classic security, persistence and stability bugs from TFS 0.4.
+OTZ preserves 8.60 gameplay while focusing on security, atomic persistence, and runtime stability.
 
-| Area | What failed in TFS 0.4 | How OTZ handles it |
-|---|---|---|
-| Lua code injection | Player input in books, reports, opcodes, talkactions, and NPCs could run as Lua. | Treats player input strictly as text, never code. |
-| SQL injection and escaping | Concatenated queries, broken SQLite escaping, unescaped `LIKE` wildcards. | Parameterized writes and safe escaping. |
-| Malformed packets and maps | Buffer overflows, truncated packet crashes, unbounded container recursion. | Strict length and depth checks; drops malformed sessions. |
-| Economy dupes | Non-atomic saves in trades, houses, bank, mail, and guild wars. | Single atomic SQL transaction with rollback on error. |
-| House item loss | Movable items inside removed fixed containers vanished on boot. | Rescues items to house tile or depot, or safely quarantines the house. |
-| Reload and math crashes | Broken reloads, divide-by-zero items, NPC/teleport loops crashed the server. | Keeps previous config on failed reload; breaks loops safely. |
-| Bans and GM privacy | Stale runtime ban checks; invisible monsters and Ghost Mode GMs leaked. | Revalidates persisted bans and enforces visibility checks everywhere. |
-| Admin and IP protection | Admin/Manager open to remote peers; IP rate tables grew forever. | Restricts Admin/Manager to `127.0.0.1` and bounds IP tracking tables. |
-| Combat, frags, and loot | Short 84600 s frag day, false Red Skull cases, floor sight bugs. | Uses 86400 s days, accurate skull rules, and floor visibility checks. |
-| Commands, logs, and accents | Broken `/attr` order, `/reload mods`, missing log folders, broken UTF-8 accents. | Fixes `/attr` and `/reload`, creates `logs/talkactions/`, converts Latin-1 safely. |
+| Area | How OTZ handles it |
+|---|---|
+| Lua input isolation | Treats player input in books, reports, opcodes, talkactions, and NPCs strictly as text, never executable code. |
+| SQL queries and escaping | Uses parameterized engine writes and safe escaping, including SQLite and LIKE wildcards. |
+| Packet and map validation | Enforces strict length, item math, and container depth checks, dropping malformed sessions cleanly. |
+| Atomic economy saves | Commits trades, house sales, bank transfers, offline mail, and guild wars in a single SQL transaction with rollback on error. |
+| House item preservation | Recovers movable items from removed fixed containers to the house tile or depot, or isolates the house safely. |
+| Safe reloads and loops | Keeps the previous configuration if a reload fails and breaks teleport or NPC loops safely. |
+| Bans and visibility | Revalidates persisted bans against the database and enforces visibility checks for invisible creatures and Ghost Mode. |
+| Admin and IP limits | Restricts Admin and Manager protocols to 127.0.0.1 by default and bounds per-IP tracking tables. |
+| Combat, frags, and sight | Applies 86400 s frag days, consistent skull rules, and multi-floor visibility checks. |
+| Commands, logs, and encoding | Validates /attr and /reload mods, creates logs/talkactions/ automatically, and converts Latin-1 accents safely. |
 
 <a id="otx2-and-tfs-037"></a>
 

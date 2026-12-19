@@ -249,6 +249,41 @@ export function stalePublishedFact(html) {
   return '';
 }
 
+const originDefectPatterns = [
+  /\binherited (?:tfs 0\.4 )?fixes/i,
+  /\bcorrecciones heredadas/i,
+  /\bcorre[\u00e7c][\u00f5o]es herdadas/i,
+  /\bwhat failed in tfs 0\.4/i,
+  /\bqu[\u00e9e] fallaba en tfs 0\.4/i,
+  /\bo que falhava no tfs 0\.4/i,
+  /\bbugs? (?:from|in|of) tfs 0\.4/i,
+  /\bfallos? cl[\u00e1a]sicos?[^.!?]{0,80}tfs 0\.4/i,
+  /\bfalhas? cl[\u00e1a]ssicas?[^.!?]{0,80}tfs 0\.4/i,
+  /\blong-standing 8\.60 bugs/i,
+  /\bfallos cl[\u00e1a]sicos del ecosistema 8\.60/i,
+  /\bbugs antigos do ecossistema 8\.60/i,
+  /\bcloses known dupes/i,
+  /\bcierra dupes conocidos/i,
+  /\bfecha dupes conhecidos/i,
+  /\bknown economy dupes/i,
+  /\bdupes conocidos de econom[\u00edi]a/i,
+  /\bdupes conhecidos na economia/i,
+  /\bfixes that come built in/i,
+  /\bcorrecciones que vienen incluidas/i,
+  /\bcorre[\u00e7c][\u00f5o]es que v[\u00eae]m junto/i,
+  /\b(?:corrige|corrigindo|fixes?|fixed|resuelve|soluciona) (?:defeitos?|bugs?|falhas?|fallos?|errores?|erros?|errors?|issues?|problemas?|problems?) (?:do|de|del|from|in) (?:tfs ?0\.4|c\+\+)/i,
+  /\b(?:bugs?|erros?|errores|defeitos?|fallos?|falhas?) (?:do|de|del|of|in|from) (?:tfs ?0\.4|c\+\+)/i,
+  /\b(?:tfs ?0\.4|c\+\+)(?:'s)? (?:bugs?|defects?|issues?)/i,
+];
+
+export function originDefectClaim(html) {
+  const text = decodeText(stripTags(String(html))).replace(/\s+/g, ' ');
+  for (const pattern of originDefectPatterns) {
+    if (pattern.test(text)) return 'published page claims an origin defect fix';
+  }
+  return '';
+}
+
 export function publishedPlaceholder(value) {
   const raw = String(value);
   if (pendingPlaceholder.test(raw)) return true;
@@ -308,6 +343,8 @@ export async function guardDist(root, options = {}) {
     if (bareExternalArrow(text)) throw new Error(`published page includes a bare external arrow: ${rel}`);
     const stale = stalePublishedFact(text);
     if (stale) throw new Error(`${stale}: ${rel}`);
+    const origin = originDefectClaim(text);
+    if (origin) throw new Error(`${origin}: ${rel}`);
     if (unwrappedMarkdownTable(text)) throw new Error(`markdown table is outside its scroll container: ${rel}`);
     if (docsPage.test(rel)) {
       docs += 1;

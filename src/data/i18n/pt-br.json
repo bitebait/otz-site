@@ -88,28 +88,28 @@
   ],
   "fixes": [
     [
-      "Injeção Lua e SQL bloqueadas",
+      "Segurança em entradas Lua e SQL",
       "Entradas de jogadores em livros, reportes, opcodes, talkactions e NPCs são tratadas só como texto, nunca como código Lua. Gravações SQL da engine usam consultas parametrizadas e escape seguro, inclusive no SQLite e em curingas `LIKE`."
     ],
     [
-      "Dupes de economia e itens perdidos em casas",
-      "Fecha dupes conhecidos em trades, vendas de casas, banco, correio offline e guerras de guilda com gravação SQL atômica, bloqueia envios em personagens `save = 0` e resgata itens móveis de casas no boot."
+      "Economia atômica e proteção em casas",
+      "Grava trades, vendas de casas, banco, correio offline e guerras de guilda com transação SQL atômica, bloqueia envios em personagens `save = 0` e resgata itens móveis de casas no boot."
     ],
     [
-      "Pacotes, mapas malformados e recursão",
-      "Valida tamanhos de pacote, profundidade de containers e cálculos de itens antes de processar, encerrando sessões inválidas e evitando divisão por zero, aninhamento infinito e cobrança sem entrega em NPCs."
+      "Validação de pacotes, mapas e containers",
+      "Valida tamanhos de pacote, profundidade de containers e cálculos de itens antes de processar, encerrando sessões malformadas e mantendo cobrança e entrega consistentes em NPCs."
     ],
     [
-      "Bans persistidos e privacidade de GM",
-      "Revalida bans diretamente no banco em vez de depender só de IDs em memória, fecha vazamentos de Ghost Mode e monstros invisíveis e restringe os protocolos Admin e Manager a `127.0.0.1` por padrão."
+      "Bans no banco e controle de visibilidade",
+      "Revalida bans persistidos diretamente no banco de dados, aplica regras de visibilidade para Ghost Mode e monstros invisíveis e restringe os protocolos Admin e Manager a `127.0.0.1` por padrão."
     ],
     [
-      "`/attr`, `/reload` e logs corrigidos",
-      "Corrige a ordem de parâmetros do `/attr`, `/reload mods` e `/reload all`, cria `logs/talkactions/` automaticamente e preserva o foco de NPC enquanto o save de logout está pendente."
+      "`/attr`, `/reload` e logs confiáveis",
+      "Trata `/attr`, `/reload mods` e `/reload all` de forma consistente, cria `logs/talkactions/` automaticamente e preserva o foco de NPC enquanto o save de logout está pendente."
     ],
     [
       "Regras 8.60 e clientes bem tratados",
-      "Restaura janelas de frags de 24 h (`86.400 s`), regras fiéis de Red Skull e visão entre andares, converte acentos Latin-1 no cliente oficial e exibe avisos de Cast e guerra em vermelho no OTClientv8."
+      "Usa janelas de frags de 24 h (`86.400 s`), regras consistentes de Red Skull e visão entre andares, converte acentos Latin-1 no cliente oficial e exibe avisos de Cast e guerra em vermelho no OTClientv8."
     ]
   ],
   "changes": [
@@ -123,7 +123,7 @@
     [
       "v0.1.0",
       "lançada",
-      "Executável único em Go compatível com TFS 0.4 (8.60), SQLite, MySQL e MariaDB, diagnóstico `--check` e correções de estabilidade e segurança."
+      "Executável único em Go compatível com TFS 0.4 (8.60), SQLite, MySQL e MariaDB, diagnóstico `--check` e proteções de estabilidade e segurança."
     ],
     [
       "v0.2.0",
@@ -160,10 +160,10 @@
       ]
     },
     "pillars": {
-      "eyebrow": "Correções",
-      "heading": "Correções que vêm junto",
-      "lead": "Bugs antigos do ecossistema 8.60 documentados pela comunidade, corrigidos na engine e cobertos por testes.",
-      "cta": "Ver lista completa de correções e compatibilidade",
+      "eyebrow": "Estabilidade",
+      "heading": "Estabilidade e proteções integradas",
+      "lead": "Proteções integradas na engine para a operação diária e cobertas por testes automatizados.",
+      "cta": "Ver proteções integradas e compatibilidade",
       "tags": [
         "Lua e SQL",
         "Economia",

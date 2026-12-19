@@ -167,17 +167,17 @@
         "en": [
           "Single Go executable covering 8.60 protocol, TFS 0.4 Lua API, combat, houses, guilds, raids and Cast.",
           "Tested across four TFS 0.4 revisions (SQLite on r3749, r3777, r3884 and r3973; MariaDB on r3777 and r3884; MySQL strict mode on r3884), plus MyAAC, Znote and Gesior2012 login.",
-          "Atomic SQL economy transactions, parameterized engine queries, read-only --check diagnostics and stability and security fixes."
+          "Atomic SQL economy transactions, parameterized engine queries, read-only --check diagnostics and built-in stability and security safeguards."
         ],
         "es": [
           "Ejecutable único en Go con protocolo 8.60, API Lua TFS 0.4, combate, casas, gremios, raids y Cast.",
           "Probado en cuatro revisiones de TFS 0.4 (SQLite en r3749, r3777, r3884 y r3973; MariaDB en r3777 y r3884; MySQL en modo estricto en r3884), además de MyAAC, Znote y login en Gesior2012.",
-          "Transacciones SQL atómicas en economía, consultas parametrizadas en el motor, diagnóstico --check y correcciones de estabilidad y seguridad."
+          "Transacciones SQL atómicas en economía, consultas parametrizadas en el motor, diagnóstico --check y protecciones de estabilidad y seguridad."
         ],
         "pt-br": [
           "Executável único em Go cobrindo protocolo 8.60, API Lua TFS 0.4, combate, casas, guildas, raids e Cast.",
           "Testado em quatro revisões do TFS 0.4 (SQLite em r3749, r3777, r3884 e r3973; MariaDB em r3777 e r3884; MySQL em modo estrito em r3884), além de MyAAC, Znote e login no Gesior2012.",
-          "Transações SQL atômicas na economia, consultas parametrizadas na engine, diagnóstico --check e correções de estabilidade e segurança."
+          "Transações SQL atômicas na economia, consultas parametrizadas na engine, diagnóstico --check e proteções de estabilidade e segurança."
         ]
       },
       "sections": {
@@ -186,19 +186,22 @@
             "Ready-to-run Go executable covering protocol 8.60, TFS 0.4 Lua API, combat, spells, NPCs, houses, guilds, wars, parties, trade, depot, mail, raids and Cast.",
             "Tested on four TFS 0.4 revisions (SQLite on r3749, r3777, r3884 and r3973; MariaDB on r3777 and r3884; MySQL strict mode on r3884), plus MyAAC + Gesior Shop, Znote AAC and Gesior2012 login.",
             "Includes opt-in TFS 0.3.7 and OTX2 options (AutoLoot, monsters walking on fields, abbreviated damage, absorption cap) and Latin-1 encoding by default on new configs (existing configs keep raw).",
-            "Automated GitHub Releases for Windows, Linux and macOS with SHA256SUMS.txt and build provenance attestations."
+            "Automated GitHub Releases for Windows, Linux and macOS with SHA256SUMS.txt and build provenance attestations.",
+            "Includes validated /attr handling, /reload mods and /reload all, automatic logs/talkactions/ creation, transactional NPC purchases and legacy raw encoding preservation."
           ],
           "es": [
             "Ejecutable único en Go listo para usar, con protocolo 8.60, API Lua TFS 0.4, combate, hechizos, NPCs, casas, gremios, guerras, party, trade, depot, correo, raids y Cast.",
             "Probado en cuatro revisiones de TFS 0.4 (SQLite en r3749, r3777, r3884 y r3973; MariaDB en r3777 y r3884; MySQL en modo estricto en r3884), además de MyAAC + Gesior Shop, Znote AAC y login en Gesior2012.",
             "Incluye opciones activables de TFS 0.3.7 y OTX2 (AutoLoot, monstruos sobre fields, daño abreviado, límite de absorción) y codificación Latin-1 por defecto en configuraciones nuevas (las existentes mantienen raw).",
-            "Paquetes automatizados en GitHub Releases para Windows, Linux y macOS con SHA256SUMS.txt y atestaciones de compilación."
+            "Paquetes automatizados en GitHub Releases para Windows, Linux y macOS con SHA256SUMS.txt y atestaciones de compilación.",
+            "Incluye manejo validado de /attr, /reload mods y /reload all, creación automática de logs/talkactions/, compras transaccionales en NPCs y conservación de codificación raw."
           ],
           "pt-br": [
             "Executável único em Go pronto para rodar, cobrindo protocolo 8.60, API Lua TFS 0.4, combate, magias, NPCs, casas, guildas, guerras, party, trade, depot, correio, raids e Cast.",
             "Testado em quatro revisões do TFS 0.4 (SQLite em r3749, r3777, r3884 e r3973; MariaDB em r3777 e r3884; MySQL em modo estrito em r3884), além de MyAAC + Gesior Shop, Znote AAC e login no Gesior2012.",
             "Traz opções ativáveis do TFS 0.3.7 e OTX2 (AutoLoot, monstros em fields, dano abreviado, limite de absorção) e codificação Latin-1 por padrão em configurações novas (configurações existentes mantêm raw).",
-            "Pacotes automatizados no GitHub Releases para Windows, Linux e macOS com SHA256SUMS.txt e atestações de build."
+            "Pacotes automatizados no GitHub Releases para Windows, Linux e macOS com SHA256SUMS.txt e atestações de build.",
+            "Inclui tratamento validado de /attr, /reload mods e /reload all, criação automática de logs/talkactions/, compras transacionais em NPCs e preservação da codificação raw legada."
           ]
         },
         "performance": {
@@ -218,46 +221,40 @@
         "security": {
           "en": [
             "Atomic SQL transactions for trades, house sales, bank transfers, offline mail and guild wars.",
-            "Protects against Lua injection and SQL injection in engine queries, malformed packets or maps, known economy dupes, failed /reload crashes and ghost-mode leaks.",
+            "Input validation against Lua and SQL injection in engine queries, strict packet and map bounds, atomic economy safeguards, safer /reload handling and strict visibility checks.",
             "Keeps Admin and Manager protocols local-only by default and adds opt-in bcrypt passwords, PROXY protocol and per-IP connection, packet and Account Manager limits."
           ],
           "es": [
             "Transacciones SQL atómicas para comercios, ventas de casas, banco, correo offline y guerras de gremios.",
-            "Protege frente a inyección Lua y SQL en consultas del motor, paquetes o mapas malformados, dupes conocidos de economía, fallos en /reload y fugas de modo fantasma.",
+            "Validación de entradas frente a inyección Lua y SQL en consultas del motor, límites estrictos en paquetes y mapas, resguardo atómico en economía, manejo seguro de /reload y control estricto de visibilidad.",
             "Mantiene Admin y Manager solo en local por defecto y añade bcrypt opcional, PROXY protocol y límites por IP en conexiones, paquetes y Account Manager."
           ],
           "pt-br": [
             "Transações SQL atômicas para trades, vendas de casas, banco, correio offline e guerras de guildas.",
-            "Protege contra injeção Lua e SQL nas consultas da engine, pacotes ou mapas malformados, dupes conhecidos na economia, falhas de /reload e vazamentos de modo ghost.",
+            "Validação de entradas contra injeção Lua e SQL nas consultas da engine, limites estritos em pacotes e mapas, proteção atômica na economia, tratamento seguro de /reload e controle estrito de visibilidade.",
             "Mantém Admin e Manager restritos ao acesso local por padrão e adiciona bcrypt opcional, PROXY protocol e limites por IP em conexões, pacotes e Account Manager."
           ]
         },
         "fixes": {
-          "en": [
-            "Fixes /attr bounds, /reload mods and /reload all, automatic logs/talkactions/ creation, NPC payment-before-delivery refunds and legacy raw encoding preservation.",
-            "Known issue (resolved in v0.2.0): pending logout saves could log NPC think errors until focus cleared; on r3749, remove the trailing comma in data/lib/000-constant.lua."
-          ],
-          "es": [
-            "Corrige límites en /attr, /reload mods y /reload all, creación automática de logs/talkactions/, cobro previo con reembolso en NPCs y conservación de codificación raw.",
-            "Problema conocido (resuelto en v0.2.0): los guardados de salida pendientes podían registrar errores en think de NPCs; en r3749, quita la coma final en data/lib/000-constant.lua."
-          ],
-          "pt-br": [
-            "Corrige limites em /attr, /reload mods e /reload all, criação automática de logs/talkactions/, cobrança com estorno em NPCs e preservação da codificação raw legada.",
-            "Problema conhecido (resolvido na v0.2.0): saves de logout pendentes podiam gerar erros no think de NPCs; na r3749, remova a vírgula sobrando em data/lib/000-constant.lua."
-          ]
+          "en": [],
+          "es": [],
+          "pt-br": []
         },
         "operations": {
           "en": [
             "First run creates a starter config.lua and SQLite database (--init-sqlite for custom paths); block ports 7171 and 7172 or use TFS_FORCE_LOOPBACK=1 with default Account Manager (1/1).",
-            "Includes read-only ./otz --check, loopback /healthz, Prometheus /metrics, optional pprof, deploy/config.production.lua, Docker Compose, systemd unit, Grafana dashboard and deploy/backup-safe.sh."
+            "Includes read-only ./otz --check, loopback /healthz, Prometheus /metrics, optional pprof, deploy/config.production.lua, Docker Compose, systemd unit, Grafana dashboard and deploy/backup-safe.sh.",
+            "Known issue (resolved in v0.2.0): pending logout saves could log NPC think errors until focus cleared; on r3749, remove the trailing comma in data/lib/000-constant.lua."
           ],
           "es": [
             "El primer arranque crea config.lua y SQLite iniciales (--init-sqlite para ruta propia); bloquea los puertos 7171 y 7172 o usa TFS_FORCE_LOOPBACK=1 con el Account Manager inicial (1/1).",
-            "Incluye ./otz --check en solo lectura, /healthz en loopback, /metrics de Prometheus, pprof opcional, deploy/config.production.lua, Docker Compose, servicio systemd, panel Grafana y deploy/backup-safe.sh."
+            "Incluye ./otz --check en solo lectura, /healthz en loopback, /metrics de Prometheus, pprof opcional, deploy/config.production.lua, Docker Compose, servicio systemd, panel Grafana y deploy/backup-safe.sh.",
+            "Problema conocido (resuelto en v0.2.0): los guardados de salida pendientes podían registrar errores en think de NPCs; en r3749, quita la coma final en data/lib/000-constant.lua."
           ],
           "pt-br": [
             "A primeira execução cria config.lua e banco SQLite iniciais (--init-sqlite para caminho próprio); bloqueie as portas 7171 e 7172 ou use TFS_FORCE_LOOPBACK=1 com o Account Manager padrão (1/1).",
-            "Inclui ./otz --check somente leitura, /healthz em loopback, /metrics Prometheus, pprof opcional, deploy/config.production.lua, Docker Compose, unit systemd, painel Grafana e deploy/backup-safe.sh."
+            "Inclui ./otz --check somente leitura, /healthz em loopback, /metrics Prometheus, pprof opcional, deploy/config.production.lua, Docker Compose, unit systemd, painel Grafana e deploy/backup-safe.sh.",
+            "Problema conhecido (resolvido na v0.2.0): saves de logout pendentes podiam gerar erros no think de NPCs; na r3749, remova a vírgula sobrando em data/lib/000-constant.lua."
           ]
         }
       }
