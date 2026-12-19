@@ -229,13 +229,20 @@ const staleExtras = /Extras:\s*Cast,\s*Anti-exploit/;
 const loopbackListen = 'Listening: 127.0.0.1:7171';
 const loopbackForce = 'TFS_FORCE_LOOPBACK=1 ./otz';
 
+function stripTags(value) {
+  return value.replace(/<[^>]+>/g, '');
+}
+
 export function stalePublishedFact(html) {
   const text = decodeText(html);
   if (staleLogin.test(text)) return 'published page repeats a stale login lockout claim';
   if (staleBind.test(text)) return 'published page repeats a stale bind address claim';
-  if (staleExtras.test(text)) return 'published page repeats a stale extras line';
+  // Terminal labels and values sit in sibling spans. Slice first so one tab
+  // cannot borrow the command from another, then match the visible text.
   for (const part of tabPanelSlices(text)) {
-    if (part.includes(loopbackListen) && !part.includes(loopbackForce)) {
+    const plain = stripTags(part);
+    if (staleExtras.test(plain)) return 'published page repeats a stale extras line';
+    if (plain.includes(loopbackListen) && !plain.includes(loopbackForce)) {
       return 'published page shows loopback listen without TFS_FORCE_LOOPBACK=1 ./otz in the same tab';
     }
   }
