@@ -10,7 +10,7 @@ sidebar:
 
 El `config.lua` define red, base, rates, combate y funciones opcionales de OTZ. Abajo están las **318 claves canónicas** y los **20 aliases heredados**, con el valor por defecto y el efecto.
 
-Usa `Ctrl+F` (o la búsqueda de arriba) para encontrar cualquier clave al momento.
+Busca en esta página para encontrar cualquier clave.
 
 ## Cómo configurar sin equivocarte
 

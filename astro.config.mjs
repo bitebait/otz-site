@@ -57,6 +57,7 @@ export default defineConfig({
     { name: '@astrojs/sitemap' },
     starlight({
       title: 'OTZ',
+      titleDelimiter: '·',
       favicon: '/favicon.svg',
       disable404Route: true,
       customCss: ['./src/styles/docs.css'],

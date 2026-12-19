@@ -22,7 +22,7 @@ const systems = [
 ] as const;
 ---
 <div class="actions download-actions">
-  <a class="button primary" href={links.latest} rel={relFor(links.latest)}>{copy.primaryCta} {releaseTag} <span aria-hidden="true">↗</span></a>
+  <a class="button primary" href={links.latest} rel={relFor(links.latest)}>{copy.primaryCta} {releaseTag} <span aria-hidden="true">{'\u2197\uFE0E'}</span></a>
   <a class="section-link" href={path('changelog')}>{copy.changelogLink} →</a>
   <a class="section-link" href="#docker">{copy.dockerShortcut} ↓</a>
 </div>
@@ -78,7 +78,7 @@ const systems = [
   <p class="callout">{dockerNote}</p>
   <div class="actions">
     <a class="section-link" href={path('docs/operations')}>{t.operation} →</a>
-    {released && <a class="section-link" href={links.ghcr} rel={relFor(links.ghcr)}>GHCR <span aria-hidden="true">↗</span></a>}
+    {released && <a class="section-link" href={links.ghcr} rel={relFor(links.ghcr)}>GHCR <span aria-hidden="true">{'\u2197\uFE0E'}</span></a>}
   </div>
 </section>
 <style>
