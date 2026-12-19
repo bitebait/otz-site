@@ -184,6 +184,64 @@ export function bareExternalArrow(html) {
   return /\u2197(?!\uFE0E)/.test(decodeNumericEntities(String(html)));
 }
 
+const namedEntities = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  aacute: 'á',
+  eacute: 'é',
+  iacute: 'í',
+  oacute: 'ó',
+  uacute: 'ú',
+  ntilde: 'ñ',
+  ccedil: 'ç',
+  atilde: 'ã',
+  otilde: 'õ',
+};
+
+function decodeText(value) {
+  return decodeNumericEntities(String(value)).replace(/&([A-Za-z]+);/g, (full, name) => (
+    Object.prototype.hasOwnProperty.call(namedEntities, name) ? namedEntities[name] : full
+  ));
+}
+
+function tabPanelSlices(html) {
+  const starts = [];
+  for (const match of html.matchAll(/<div\b[^>]*\brole\s*=\s*(?:"tabpanel"|'tabpanel')[^>]*>/gi)) {
+    starts.push(match.index);
+  }
+  if (!starts.length) return [html];
+  const parts = [];
+  if (starts[0] > 0) parts.push(html.slice(0, starts[0]));
+  for (let index = 0; index < starts.length; index += 1) {
+    const end = index + 1 < starts.length ? starts[index + 1] : html.length;
+    parts.push(html.slice(starts[index], end));
+  }
+  return parts;
+}
+
+const staleLogin = /overlapping login|inicios de sesión solapados|intentos de login superpuestos|logins sobrepostos|tentativas de login sobrepostas/i;
+const staleBind = /binds only to the address set in|aceita conexões apenas no endereço configurado em|escucha solo en la dirección/i;
+const staleExtras = /Extras:\s*Cast,\s*Anti-exploit/;
+const loopbackListen = 'Listening: 127.0.0.1:7171';
+const loopbackForce = 'TFS_FORCE_LOOPBACK=1 ./otz';
+
+export function stalePublishedFact(html) {
+  const text = decodeText(html);
+  if (staleLogin.test(text)) return 'published page repeats a stale login lockout claim';
+  if (staleBind.test(text)) return 'published page repeats a stale bind address claim';
+  if (staleExtras.test(text)) return 'published page repeats a stale extras line';
+  for (const part of tabPanelSlices(text)) {
+    if (part.includes(loopbackListen) && !part.includes(loopbackForce)) {
+      return 'published page shows loopback listen without TFS_FORCE_LOOPBACK=1 ./otz in the same tab';
+    }
+  }
+  return '';
+}
+
 export function publishedPlaceholder(value) {
   const raw = String(value);
   if (pendingPlaceholder.test(raw)) return true;
@@ -241,6 +299,8 @@ export async function guardDist(root, options = {}) {
     htmlFiles += 1;
     if (pipeTitleDelimiter(text)) throw new Error(`published page uses a pipe title delimiter: ${rel}`);
     if (bareExternalArrow(text)) throw new Error(`published page includes a bare external arrow: ${rel}`);
+    const stale = stalePublishedFact(text);
+    if (stale) throw new Error(`${stale}: ${rel}`);
     if (unwrappedMarkdownTable(text)) throw new Error(`markdown table is outside its scroll container: ${rel}`);
     if (docsPage.test(rel)) {
       docs += 1;

@@ -40,7 +40,7 @@ const native: Step[] = [
   { phase: 'check', delay: 160, kind: 'line', text: 'OK lua passed' },
   { phase: 'check', delay: 180, kind: 'line', text: 'OK datapack passed' },
   { phase: 'check', delay: 200, kind: 'line', text: 'SUMMARY errors=0 warnings=0' },
-  { phase: 'boot', delay: 520, kind: 'type', cps: 65, text: './otz' },
+  { phase: 'boot', delay: 520, kind: 'type', cps: 65, text: 'TFS_FORCE_LOOPBACK=1 ./otz' },
   { phase: 'boot', delay: 220, kind: 'banner' },
   { phase: 'boot', delay: 260, kind: 'line', text: '>> Loading config (config.lua)' },
   { phase: 'boot', delay: 240, kind: 'line', text: '>> Starting SQL connection' },
@@ -53,7 +53,7 @@ const native: Step[] = [
   { phase: 'boot', delay: 240, kind: 'line', text: '>> All systems ready, starting server...' },
   { phase: 'online', delay: 280, kind: 'line', text: 'Listening: 127.0.0.1:7171, 127.0.0.1:7172' },
   { phase: 'online', delay: 160, kind: 'line', text: 'Database: sqlite | Map: forgotten.otbm' },
-  { phase: 'online', delay: 160, kind: 'line', text: 'Extras: Cast, Anti-exploit' },
+  { phase: 'online', delay: 160, kind: 'line', text: 'Extras: Cast' },
   { phase: 'online', delay: 180, kind: 'line', text: '>> OTZ server Online!' },
 ];
 

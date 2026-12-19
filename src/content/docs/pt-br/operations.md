@@ -16,7 +16,7 @@ Veja como colocar o OTZ em produção com Docker Compose ou `systemd`. Os arquiv
 
 | Área | Opções principais | Para que serve |
 |---|---|---|
-| Limites de rede | `maxPacketsPerSecond`, `maxConnectionsPerIP`, `maxConnections`, `firstPacketTimeoutMs`, `readTimeoutMs`, `writeTimeoutMs`, `loginBlockSameProtocol` | Limita pacotes por sessão, conexões por IP, prazos de conexão e recusa logins sobrepostos na mesma conexão. |
+| Limites de rede | `maxPacketsPerSecond`, `maxConnectionsPerIP`, `maxConnections`, `firstPacketTimeoutMs`, `readTimeoutMs`, `writeTimeoutMs`, `loginBlockSameProtocol` | Limita pacotes por sessão, conexões por IP e prazos de conexão, bloqueia o IP em todos os protocolos e limita logins simultâneos por IP. |
 | Account Manager | `accountManager`, `accountManagerMaxAccountsPerIP`, `accountManagerWindowSeconds` | O perfil mantém o Account Manager ligado (`accountManager = true`, 5 contas novas por IP por hora). Use `accountManager = false` quando um AAC cuida do cadastro. |
 | Nomes e outfits | `reservedNamePatterns`, `forbiddenNames`, `deletePlayersWithMonsterName`, `enforceOutfitColorMax`, `inviteExhaustMs` | Bloqueia nomes reservados e de monstros, recusa cores de outfit inválidas e limita convites de party. |
 | Limite por tile | `tileLimit`, `protectionTileLimit`, `houseTileLimit` | Limita pilhas de itens em tiles comuns, protection zones e casas. |
