@@ -413,4 +413,56 @@ describe('built site guard', () => {
     }));
     assert.equal(result.docs, 1);
   });
+
+  it('rejects origin defect claims in English, Spanish and Portuguese', async () => {
+    const phrases = [
+      'inherited fixes',
+      'inherited tfs 0.4 fixes',
+      'correcciones heredadas',
+      'corre&#231;&#245;es herdadas',
+      'what failed in tfs 0.4',
+      'qu&#233; fallaba en tfs 0.4',
+      'o que falhava no tfs 0.4',
+      'bugs from tfs 0.4',
+      'bug in tfs 0.4',
+      'fallos clásicos de seguridad de TFS 0.4',
+      'falhas clássicas de estabilidade do TFS 0.4',
+      'long-standing 8.60 bugs',
+      'fallos clásicos del ecosistema 8.60',
+      'bugs antigos do ecossistema 8.60',
+      'closes known dupes',
+      'cierra dupes conocidos',
+      'fecha dupes conhecidos',
+      'known economy dupes',
+      'dupes conocidos de economía',
+      'dupes conhecidos na economia',
+      'fixes that come built in',
+      'correcciones que vienen incluidas',
+      'correções que vêm junto',
+      'fixes bugs from tfs 0.4',
+      'corrige defeitos do tfs 0.4',
+      'resuelve fallos del tfs 0.4',
+      'soluciona fallos de c++',
+    ];
+    for (const phrase of phrases) {
+      const dir = await tree({ html: docsPage({ mark: `<p>${phrase}</p>` }) });
+      await assert.rejects(() => guardDist(dir), /origin defect fix/);
+    }
+  });
+
+  it('accepts neutral safeguard wording in English, Spanish and Portuguese', async () => {
+    const mark = [
+      'built-in safeguards',
+      'protecciones integradas',
+      'proteções integradas',
+      'intentional behavior differences',
+      'diferencias intencionales de comportamiento',
+      'diferenças intencionais de comportamento',
+      'OTZ preserves 8.60 gameplay while focusing on security, atomic persistence, and runtime stability.',
+      'Handles /attr, /reload mods and /reload all cleanly.',
+      'corrige el foco de NPC al salir.',
+    ].map((line) => `<p>${line}</p>`).join('');
+    const result = await guardDist(await tree({ html: docsPage({ mark }) }));
+    assert.equal(result.docs, 1);
+  });
 });

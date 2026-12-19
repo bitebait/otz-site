@@ -61,7 +61,7 @@ Always record the revision, datapack, database engine, CPU, Go version, and scen
 ## Compatibility and documentation
 
 - Keep protocol 8.60, datapack, `config.lua`, SQL schema, and Lua API behavior compatible with TFS 0.4.
-- Document intentional fixes or behavior differences in the [compatibility matrix](https://github.com/bitebait/otz/blob/main/scripts/compat/MATRIX.md) and update `CHANGELOG.md` for user-visible changes.
+- Document intentional behavior differences in the [compatibility matrix](https://github.com/bitebait/otz/blob/main/scripts/compat/MATRIX.md) and update `CHANGELOG.md` for user-visible changes.
 - Keep secrets, `.env` files, real databases, and proprietary assets out of commits and issues.
 - Help with guides, translations (EN, ES, PT-BR), and bug reports on [GitHub Issues](https://github.com/bitebait/otz/issues). Report security issues privately via [Security](/en/docs/security/).
 

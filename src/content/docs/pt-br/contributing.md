@@ -61,7 +61,7 @@ Registre sempre revisão, datapack, banco de dados, CPU, versão do Go e cenári
 ## Compatibilidade e documentação
 
 - Mantenha protocolo 8.60, datapack, `config.lua`, schemas SQL e API Lua compatíveis com o TFS 0.4.
-- Documente correções ou diferenças intencionais na [matriz de compatibilidade](https://github.com/bitebait/otz/blob/main/scripts/compat/MATRIX.md) e atualize `CHANGELOG.md` para mudanças visíveis a admins.
+- Documente diferenças intencionais de comportamento na [matriz de compatibilidade](https://github.com/bitebait/otz/blob/main/scripts/compat/MATRIX.md) e atualize `CHANGELOG.md` para mudanças visíveis a admins.
 - Nunca envie senhas, arquivos `.env`, bancos reais ou arquivos proprietários em commits ou issues.
 - Ajude com guias, traduções (EN, ES, PT-BR) e relatos de bugs no [GitHub Issues](https://github.com/bitebait/otz/issues). Relate vulnerabilidades em sigilo em [Segurança](/pt-br/docs/security/).
 

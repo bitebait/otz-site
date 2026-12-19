@@ -1,6 +1,6 @@
 ---
 title: "Compatibilidad"
-description: "Revisiones TFS 0.4 probadas, bases compatibles, correcciones heredadas, AAC y límites actuales."
+description: "Revisiones TFS 0.4 probadas, bases compatibles, protecciones integradas, AAC y límites actuales."
 lang: "es"
 sidebar:
   label: "Compatibilidad"
@@ -31,22 +31,22 @@ Ejecuta `./otz --check` antes de iniciar. Señala errores de Lua y del datapack 
 - `getTownTemplePosition` lee el ID de ciudad en el primer argumento.
 - `dodirectory` carga archivos Lua desde `dataDirectory` (pasa `true` como segundo argumento para subcarpetas; los enlaces simbólicos dentro del datapack se rechazan).
 
-## Correcciones heredadas de TFS 0.4
+## Estabilidad y protecciones integradas
 
-OTZ mantiene fiel la jugabilidad 8.60 y cierra fallos clásicos de seguridad, persistencia y estabilidad de TFS 0.4.
+OTZ mantiene fiel la jugabilidad 8.60 con foco en seguridad, persistencia atómica y estabilidad en ejecución.
 
-| Área | Qué fallaba en TFS 0.4 | Cómo lo resuelve OTZ |
-|---|---|---|
-| Inyección de código Lua | Textos en libros, reportes, opcodes, talkactions y NPCs podían ejecutarse como Lua. | Trata la entrada del jugador solo como texto, nunca código. |
-| Inyección SQL y escape | Consultas concatenadas, escape roto en SQLite y comodines `LIKE` sin escapar. | Escrituras parametrizadas y escape seguro. |
-| Paquetes y mapas malformados | Desbordamientos de búfer, caídas con paquetes truncados y recursión sin límite. | Valida longitudes y límites, cerrando sesiones malformadas. |
-| Dupes de economía | Guardados separados en comercio, casas, banco, correo y guerras de gremio. | Transacción SQL atómica única con reversión ante error. |
-| Pérdida de objetos en casas | Objetos movibles dentro de contenedores fijos retirados desaparecían al arrancar. | Rescata objetos al piso de la casa o Depot, o aísla la casa con seguridad. |
-| Caídas en reload y bucles | Recargas rotas, divisiones por cero y bucles de teletransporte o NPC tiraban el servidor. | Conserva la config previa si falla el reload y corta bucles. |
-| Baneos y privacidad de GM | Baneos en memoria y fugas de monstruos invisibles o GMs en Ghost Mode. | Revalida baneos guardados y bloquea fugas de visibilidad. |
-| Admin y protección por IP | Admin/Manager abiertos a conexiones remotas; tabla de IPs sin límite. | Restringe Admin/Manager a `127.0.0.1` y acota tablas por IP. |
-| Combate, Frags y botín | Día de frag corto (84600 s), Red Skull indebida y errores de vista por piso. | Usa días de 86400 s, reglas fieles de skull y control de visión por piso. |
-| Comandos, logs y tildes | `/attr` invertido, `/reload mods` roto, carpetas de log ausentes y tildes rotas. | Corrige `/attr` y `/reload`, crea `logs/talkactions/` y convierte Latin-1. |
+| Área | Cómo lo gestiona OTZ |
+|---|---|
+| Aislamiento de entrada Lua | Trata la entrada del jugador en libros, reportes, opcodes, talkactions y NPCs solo como texto, nunca como código. |
+| Consultas SQL y escape | Usa escrituras parametrizadas y escape seguro, incluido SQLite y comodines LIKE. |
+| Validación de paquetes y mapas | Aplica controles estrictos de longitud, cálculos y profundidad de contenedores, cerrando sesiones malformadas. |
+| Guardados económicos atómicos | Graba comercios, casas, banco, correo y guerras de gremio en una única transacción SQL con reversión ante error. |
+| Resguardo de objetos en casas | Rescata objetos movibles de contenedores fijos retirados al piso de la casa o al Depot, o aísla la casa con seguridad. |
+| Recargas y bucles seguros | Conserva la configuración previa si falla una recarga y corta bucles de teletransporte o NPC con seguridad. |
+| Baneos y visibilidad | Revalida baneos guardados en la base de datos y aplica controles de visibilidad para criaturas invisibles y Ghost Mode. |
+| Admin y límites por IP | Restringe Admin y Manager a 127.0.0.1 por defecto y acota las tablas de seguimiento por IP. |
+| Combate, frags y visión | Aplica días de frag de 86400 s, reglas consistentes de skull y control de visión por piso. |
+| Comandos, logs y codificación | Valida /attr y /reload mods, crea logs/talkactions/ automáticamente y convierte acentos Latin-1 con seguridad. |
 
 <a id="otx2-y-tfs-037"></a>
 

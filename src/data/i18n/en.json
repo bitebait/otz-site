@@ -88,28 +88,28 @@
   ],
   "fixes": [
     [
-      "Lua and SQL injection blocked",
+      "Lua and SQL input safety",
       "Player input in books, reports, opcodes, talkactions and NPCs is treated strictly as text, never Lua code. Engine SQL writes use parameterized queries and safe escaping, including SQLite and `LIKE` wildcards."
     ],
     [
-      "Economy dupes and lost house items",
-      "Closes known dupes in trades, house sales, bank transfers, offline mail and guild wars with atomic SQL commits, blocks transfers on `save = 0` characters and rescues movable house items on startup."
+      "Atomic economy and house item safety",
+      "Commits trades, house sales, bank transfers, offline mail and guild wars atomically in SQL, blocks transfers on `save = 0` characters and rescues movable house items on startup."
     ],
     [
-      "Malformed packets, maps and recursion",
-      "Validates packet lengths, container depth and item math before processing, dropping malformed sessions and preventing divide-by-zero crashes, unbounded nesting and NPC charge-without-delivery bugs."
+      "Packet, map and container bounds",
+      "Validates packet lengths, container depth and item calculations before processing, dropping malformed sessions cleanly and keeping NPC purchases consistent with item delivery."
     ],
     [
-      "Persisted bans and GM privacy",
-      "Revalidates persisted bans against the database instead of stale in-memory IDs, closes Ghost Mode and invisible-monster visibility leaks and restricts Admin and Manager protocols to `127.0.0.1` by default."
+      "Database bans and visibility checks",
+      "Revalidates persisted bans directly against the database, enforces visibility rules for Ghost Mode and invisible monsters and restricts Admin and Manager protocols to `127.0.0.1` by default."
     ],
     [
-      "Fixed `/attr`, `/reload` and server logs",
-      "Fixes `/attr` argument order, `/reload mods` and `/reload all`, creates `logs/talkactions/` automatically and keeps NPC focus intact while a logout save is pending."
+      "Reliable `/attr`, `/reload` and logs",
+      "Handles `/attr`, `/reload mods` and `/reload all` cleanly, creates `logs/talkactions/` automatically and keeps NPC focus intact while a logout save is pending."
     ],
     [
-      "8.60 gameplay rules and clients",
-      "Restores full 24 h (`86,400 s`) frag windows, accurate Red Skull checks and multi-floor sight, converts Latin-1 accents on the official client and renders Cast and war notices in red on OTClientv8."
+      "Consistent 8.60 rules and clients",
+      "Uses full 24 h (`86,400 s`) frag windows, consistent Red Skull checks and multi-floor sight, converts Latin-1 accents on the official client and renders Cast and war notices in red on OTClientv8."
     ]
   ],
   "changes": [
@@ -123,7 +123,7 @@
     [
       "v0.1.0",
       "released",
-      "Single Go executable for TFS 0.4 (8.60), SQLite, MySQL and MariaDB, read-only `--check` diagnostics and stability and security fixes."
+      "Single Go executable for TFS 0.4 (8.60), SQLite, MySQL and MariaDB, read-only `--check` diagnostics and built-in stability and security safeguards."
     ],
     [
       "v0.2.0",
@@ -160,10 +160,10 @@
       ]
     },
     "pillars": {
-      "eyebrow": "Fixes",
-      "heading": "Fixes that come built in",
-      "lead": "Long-standing 8.60 bugs documented by the community, fixed in the engine and covered by tests.",
-      "cta": "See the full fix list and compatibility guide",
+      "eyebrow": "Stability",
+      "heading": "Built-in protections and stability",
+      "lead": "Safeguards built into the engine for daily operation and covered by automated tests.",
+      "cta": "See all built-in safeguards and compatibility",
       "tags": [
         "Lua & SQL",
         "Economy",
