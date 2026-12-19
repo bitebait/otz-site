@@ -160,6 +160,30 @@ export function inlineHandlerAttribute(html) {
 const pendingPlaceholder = /\{\{\s*PENDING_/;
 const jsonLdType = /\btype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json)(?=[\s/]|$)/i;
 
+function decodeNumericEntities(value) {
+  return value
+    .replace(/&#x([0-9a-f]+);/gi, (full, hex) => {
+      const code = Number.parseInt(hex, 16);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
+    })
+    .replace(/&#(\d+);/g, (full, num) => {
+      const code = Number(num);
+      return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
+    });
+}
+
+export function pipeTitleDelimiter(html) {
+  for (const match of String(html).matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)) {
+    const text = decodeNumericEntities(match[1]).replace(/\s+/g, ' ').trim();
+    if (/ \| OTZ$/.test(text)) return true;
+  }
+  return false;
+}
+
+export function bareExternalArrow(html) {
+  return /\u2197(?!\uFE0E)/.test(decodeNumericEntities(String(html)));
+}
+
 export function publishedPlaceholder(value) {
   const raw = String(value);
   if (pendingPlaceholder.test(raw)) return true;
@@ -215,6 +239,8 @@ export async function guardDist(root, options = {}) {
     }
     if (ext !== '.html' && ext !== '.htm') continue;
     htmlFiles += 1;
+    if (pipeTitleDelimiter(text)) throw new Error(`published page uses a pipe title delimiter: ${rel}`);
+    if (bareExternalArrow(text)) throw new Error(`published page includes a bare external arrow: ${rel}`);
     if (unwrappedMarkdownTable(text)) throw new Error(`markdown table is outside its scroll container: ${rel}`);
     if (docsPage.test(rel)) {
       docs += 1;

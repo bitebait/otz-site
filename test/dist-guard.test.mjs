@@ -27,6 +27,8 @@ function docsPage({
   jsonLd = false,
   embeddedHandlers = false,
   unclosed = false,
+  title = '',
+  mark = '',
 } = {}) {
   const sidebar = popover === 'spaced'
     ? '<sl-sidebar-pane popover id = "starlight__sidebar"></sl-sidebar-pane>'
@@ -69,7 +71,7 @@ function docsPage({
     ? `<script>var sample = '<button onclick="go()">';</script><style>.x{content:"<i onclick=go()>"}</style>`
     : '';
   const region = `<div class="sl-markdown-content">${tableHtml}${sample}${json}${unclosed ? '' : '</div>'}`;
-  return `<!doctype html><html><body>${sidebar}${click}${embedded}<a href="${href}">site</a>${region}<script>${scriptBody}</script><table><tr><td>outside</td></tr></table></body></html>`;
+  return `<!doctype html><html><head><title>${title}</title></head><body>${mark}${sidebar}${click}${embedded}<a href="${href}">site</a>${region}<script>${scriptBody}</script><table><tr><td>outside</td></tr></table></body></html>`;
 }
 
 async function tree(options = {}) {
@@ -302,6 +304,31 @@ describe('built site guard', () => {
   it('rejects a run over options.maxMs', async () => {
     const dir = await tree();
     await assert.rejects(() => guardDist(dir, { maxMs: -1 }), /dist guard exceeded -1ms/);
+  });
+
+  it('rejects a pipe between the page title and OTZ', async () => {
+    const dir = await tree({ html: docsPage({ title: 'config.lua Reference | OTZ' }) });
+    await assert.rejects(() => guardDist(dir), /published page uses a pipe title delimiter/);
+  });
+
+  it('accepts a middle-dot title delimiter', async () => {
+    const result = await guardDist(await tree({ html: docsPage({ title: 'config.lua Reference · OTZ' }) }));
+    assert.equal(result.docs, 1);
+  });
+
+  it('rejects an external arrow without the text variation selector', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<span>\u2197</span>' }) });
+    await assert.rejects(() => guardDist(dir), /published page includes a bare external arrow/);
+  });
+
+  it('rejects a numeric-entity external arrow without the text variation selector', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<span>&#x2197;</span>' }) });
+    await assert.rejects(() => guardDist(dir), /published page includes a bare external arrow/);
+  });
+
+  it('accepts an external arrow with the text variation selector', async () => {
+    const result = await guardDist(await tree({ html: docsPage({ mark: '<span>\u2197\uFE0E</span>&#x2197;&#xFE0E;' }) }));
+    assert.equal(result.docs, 1);
   });
 
   it('accepts a static svg and json file', async () => {

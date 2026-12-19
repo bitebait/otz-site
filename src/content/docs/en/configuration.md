@@ -10,7 +10,7 @@ sidebar:
 
 `config.lua` defines OTZ network, database, rates, combat and optional features. Below are all **318 canonical keys** and **20 legacy aliases**, with the default value and effect.
 
-Use `Ctrl+F` (or the search box at the top of the page) to jump to any key.
+Search this page to jump to any key.
 
 ## Set it up without mistakes
 

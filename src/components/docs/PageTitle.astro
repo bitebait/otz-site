@@ -22,7 +22,7 @@ const source = entry.body?.match(/<!-- source: ([\w./-]+) -->/)?.[1];
 </nav>
 <div class="title-row">
   <DefaultPageTitle />
-  {source && <a class="edit" href={`${engine}/edit/main/${source}`} rel={relFor(engine)}>{t.editOnGitHub} <span aria-hidden="true">&#x2197;&#xFE0E;</span></a>}
+  {source && <a class="edit" href={`${engine}/edit/main/${source}`} rel={relFor(engine)}>{t.editOnGitHub} <span aria-hidden="true">{'\u2197\uFE0E'}</span></a>}
 </div>
 <style>
   ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 0; margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--text-2); overflow-wrap: break-word; word-break: normal; hyphens: none; }

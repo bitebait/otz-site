@@ -10,7 +10,7 @@ sidebar:
 
 O `config.lua` define rede, banco, rates, combate e recursos opcionais do OTZ. Abaixo estão todas as **318 chaves canônicas** e **20 aliases legados**, com valor padrão e efeito.
 
-Use `Ctrl+F` (ou a busca no topo da página) para achar qualquer chave na hora.
+Busque nesta página para achar qualquer chave.
 
 ## Como configurar sem errar
 

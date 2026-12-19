@@ -17,6 +17,8 @@ import ChangelogList from '../../../components/ChangelogList.astro';
 import InlineCopy from '../../../components/InlineCopy.astro';
 import SubmitForm from '../../../components/SubmitForm.astro';
 
+const externalMark = '\u2197\uFE0E';
+
 type Subpage = Exclude<(typeof pageSlugs)[number], ''>;
 export function getStaticPaths() {
   return languages.flatMap((locale) => pageSlugs.filter((slug): slug is Subpage => slug !== '')
@@ -133,27 +135,27 @@ const structured = { '@context': 'https://schema.org', '@graph': graph };
     )}
     {slug === 'links' && (
       <ul class="official-links prose">
-        {officialLinks.map(({ name, href }) => <li><a href={href} rel={relFor(href)}>{name}</a>{href.startsWith('https:') && <span aria-hidden="true">↗</span>}</li>)}
+        {officialLinks.map(({ name, href }) => <li><a href={href} rel={relFor(href)}>{name}</a>{href.startsWith('https:') && <span aria-hidden="true">{externalMark}</span>}</li>)}
       </ul>
     )}
     {slug === 'roadmap' && (
       <>
         <Roadmap {locale} />
         <p>{p.changelog.roadmapHint} <a class="section-link" href={path('changelog')}>{p.title.changelog}</a></p>
-        <a class="button primary" href={links.discussions} rel={relFor(links.discussions)}>Discussions ↗</a>
+        <a class="button primary" href={links.discussions} rel={relFor(links.discussions)}>Discussions {externalMark}</a>
       </>
     )}
     {slug === 'about' && (
       <div class="prose">
         <h2>{t.transparency}</h2>
         <p><InlineCopy value={copy.transparency} /></p>
-        <div class="actions"><a href={links.issues} rel={relFor(links.issues)}>Issues ↗</a><a href={links.discussions} rel={relFor(links.discussions)}>Discussions ↗</a><a href={path('legal')}>{t.nav.legal} →</a></div>
+        <div class="actions"><a href={links.issues} rel={relFor(links.issues)}>Issues {externalMark}</a><a href={links.discussions} rel={relFor(links.discussions)}>Discussions {externalMark}</a><a href={path('legal')}>{t.nav.legal} →</a></div>
       </div>
     )}
     {slug === 'legal' && (
       <div class="prose">
         <section>
-          <h2>{p.license}</h2><p>{p.licenseCopy}</p><a href={`${engine}/blob/main/LICENSE`} rel={relFor(engine)}>GPL-3.0-or-later ↗</a>
+          <h2>{p.license}</h2><p>{p.licenseCopy}</p><a href={`${engine}/blob/main/LICENSE`} rel={relFor(engine)}>GPL-3.0-or-later {externalMark}</a>
           <p>{t.credits} {t.independent}</p>
         </section>
         <section><h2>{p.privacy}</h2><p>{p.privacyCopy}</p></section>

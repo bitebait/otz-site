@@ -106,10 +106,16 @@ const headings = toc?.items ?? [{ slug: '_top', text: entry.data.title, children
       inset-inline-end: var(--sl-nav-pad-x);
       display: grid;
       place-content: center;
+      box-sizing: border-box;
       inline-size: 44px;
       block-size: 44px;
       padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text);
     }
+    .header-menu:hover { background: var(--surface-2); border-color: var(--text-2); }
     .toc-panel {
       position: absolute;
       inset: 100% 0 auto;
