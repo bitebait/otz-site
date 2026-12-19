@@ -16,7 +16,7 @@ This guide covers running OTZ in production with Docker Compose or `systemd`. De
 
 | Area | Key options | Purpose |
 |---|---|---|
-| Network limits | `maxPacketsPerSecond`, `maxConnectionsPerIP`, `maxConnections`, `firstPacketTimeoutMs`, `readTimeoutMs`, `writeTimeoutMs`, `loginBlockSameProtocol` | Caps per-session packet rate, IP concurrency and handshake deadlines, and rejects overlapping logins on the same connection. |
+| Network limits | `maxPacketsPerSecond`, `maxConnectionsPerIP`, `maxConnections`, `firstPacketTimeoutMs`, `readTimeoutMs`, `writeTimeoutMs`, `loginBlockSameProtocol` | Caps per-session packet rate, IP concurrency and handshake deadlines, blocks an IP across all protocols, and limits concurrent logins per IP. |
 | Account Manager | `accountManager`, `accountManagerMaxAccountsPerIP`, `accountManagerWindowSeconds` | The profile keeps Account Manager on (`accountManager = true`, 5 new accounts per IP per hour). Set `accountManager = false` when an AAC handles registration. |
 | Names and outfits | `reservedNamePatterns`, `forbiddenNames`, `deletePlayersWithMonsterName`, `enforceOutfitColorMax`, `inviteExhaustMs` | Blocks reserved and monster names, rejects invalid outfit colors and throttles party invites. |
 | Tile limits | `tileLimit`, `protectionTileLimit`, `houseTileLimit` | Caps item stacks on regular, protection, and house tiles. |

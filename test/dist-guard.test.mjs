@@ -331,6 +331,81 @@ describe('built site guard', () => {
     assert.equal(result.docs, 1);
   });
 
+  it('rejects a stale overlapping login claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>overlapping login</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale login lockout claim/);
+  });
+
+  it('rejects a stale Spanish overlapping login claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>inicios de sesi&#243;n solapados</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale login lockout claim/);
+  });
+
+  it('rejects a stale stacked login claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>intentos de login superpuestos</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale login lockout claim/);
+  });
+
+  it('rejects a stale Portuguese overlapping login claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>logins sobrepostos</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale login lockout claim/);
+  });
+
+  it('rejects a stale Portuguese repeated login claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>tentativas de login sobrepostas</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale login lockout claim/);
+  });
+
+  it('rejects a stale English bind address claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>binds only to the address set in ip</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale bind address claim/);
+  });
+
+  it('rejects a stale Portuguese bind address claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>aceita conexões apenas no endereço configurado em ip</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale bind address claim/);
+  });
+
+  it('rejects a stale Spanish bind address claim', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>escucha solo en la dirección ip</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale bind address claim/);
+  });
+
+  it('rejects a stale extras line', async () => {
+    const dir = await tree({ html: docsPage({ mark: '<p>Extras: Cast, Anti-exploit</p>' }) });
+    await assert.rejects(() => guardDist(dir), /stale extras line/);
+  });
+
+  it('rejects a stale extras line split across terminal spans', async () => {
+    const mark = '<div role="tabpanel"><span class="row" data-kind="line"><span class="k">Extras:</span><span class="line"> Cast, Anti-exploit</span></span></div>';
+    const dir = await tree({ html: docsPage({ mark }) });
+    await assert.rejects(() => guardDist(dir), /stale extras line/);
+  });
+
+  it('rejects loopback listen text in a tab that lacks the force command', async () => {
+    const mark = '<div role="tabpanel">TFS_FORCE_LOOPBACK=1 ./otz</div><div role="tabpanel">Listening: 127.0.0.1:7171</div>';
+    const dir = await tree({ html: docsPage({ mark }) });
+    await assert.rejects(() => guardDist(dir), /loopback listen without TFS_FORCE_LOOPBACK=1 \.\/otz in the same tab/);
+  });
+
+  it('rejects loopback listen spans when the typed command is only ./otz', async () => {
+    const mark = '<div id="term-panel-native" role="tabpanel" data-panel="native"><pre><code><span class="row" data-phase="boot" data-kind="type" data-cps="65" data-text="./otz"><span class="prompt">$ </span><span class="typed">./otz</span></span><span class="row" data-phase="online" data-kind="line"><span class="k">Listening:</span><span class="line"> 127.0.0.1:7171, 127.0.0.1:7172</span></span></code></pre></div><div id="term-panel-docker" role="tabpanel" data-panel="docker"><span class="k">Extras:</span><span class="line"> Cast</span></div>';
+    const dir = await tree({ html: docsPage({ mark }) });
+    await assert.rejects(() => guardDist(dir), /loopback listen without TFS_FORCE_LOOPBACK=1 \.\/otz in the same tab/);
+  });
+
+  it('accepts loopback listen text beside the force command in the same tab', async () => {
+    const mark = '<div role="tabpanel">TFS_FORCE_LOOPBACK=1 ./otz Listening: 127.0.0.1:7171, 127.0.0.1:7172</div><div role="tabpanel">Extras: Cast</div>';
+    const result = await guardDist(await tree({ html: docsPage({ mark }) }));
+    assert.equal(result.docs, 1);
+  });
+
+  it('accepts terminal spans that keep the force command beside the listen line', async () => {
+    const mark = '<div id="term-panel-native" role="tabpanel" data-panel="native"><pre><code><span class="row" data-phase="boot" data-kind="type" data-cps="65" data-text="TFS_FORCE_LOOPBACK=1 ./otz"><span class="prompt">$ </span><span class="typed">TFS_FORCE_LOOPBACK=1 ./otz</span></span><span class="row" data-phase="online" data-kind="line"><span class="k">Listening:</span><span class="line"> 127.0.0.1:7171, 127.0.0.1:7172</span></span><span class="row" data-kind="line"><span class="k">Extras:</span><span class="line"> Cast</span></span></code></pre></div><div id="term-panel-docker" role="tabpanel" data-panel="docker"><span class="pfx">otz-1 |</span><span class="k">Extras:</span><span class="line"> Cast</span></div>';
+    const result = await guardDist(await tree({ html: docsPage({ mark }) }));
+    assert.equal(result.docs, 1);
+  });
+
   it('accepts a static svg and json file', async () => {
     const result = await guardDist(await tree({
       svg: '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#mark"/></svg>',

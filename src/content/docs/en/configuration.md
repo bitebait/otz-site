@@ -128,7 +128,7 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 |---|---|---|
 | `worldId`* | `0` | Numeric world identifier (used in multi-world setups). |
 | `ip`* | `"127.0.0.1"` | IP address or hostname advertised to clients on login. |
-| `bindOnlyGlobalAddress`* | `true` | When `true`, binds only to the address set in `ip`; `false` listens on all interfaces. |
+| `bindOnlyGlobalAddress`* | `true` | When `true`, listens on all interfaces (`0.0.0.0`) and advertises only the address in `ip` (use `TFS_FORCE_LOOPBACK=1` to listen only on `127.0.0.1`); `false` binds separately to `ip`, loopback, and local host addresses. |
 | `loginPort`* | `7171` | TCP port for the login server (character list). |
 | `gamePort`* | `7172` | TCP port for the game server. |
 | `statusPort`* | `7171` | TCP port used for server status queries. |
@@ -146,7 +146,7 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `loginTimeout` | `5000` | Duration (ms) of the temporary IP lock after exceeding `loginTries`. |
 | `statusTimeout` | `5000` | Minimum interval (ms) between status replies to the same IP. |
 | `replaceKickOnLogin` | `true` | Kicks the previous session when the same character logs in again. |
-| `forceSlowConnectionsToDisconnect` | `false` | Disconnects clients whose connection cannot keep up with outbound packets. |
+| `forceSlowConnectionsToDisconnect` | `false` | Slow clients are always disconnected in OTZ. The key is kept only for TFS 0.4 config.lua and Lua getConfigValue compatibility. |
 | `loginOnlyWithLoginServer`* | `false` | Requires authentication through a dedicated login server before entering the game. |
 | `premiumPlayerSkipWaitList` | `false` | Allows premium accounts to bypass the login queue when the server is full. |
 | `autoBanishUnknownBytes` | `false` | Automatically IP-bans clients that send unknown protocol headers. |
@@ -212,9 +212,9 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `shutdownAtGlobalSave` | `false` | Shuts down the server process after the global Server Save completes. |
 | `cleanMapAtGlobalSave` | `true` | Cleans loose items from the map during the global Server Save. |
 | `saveGlobalStorage` | `true` | Persists global storage values to the database when saving the server. |
-| `savePlayerData` | `true` | Saves player state to the database on logout and saves (`false` is only for test setups). |
+| `savePlayerData` | `true` | Saves player state to the database on logout and saves (`false` is only for test setups). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `storePlayerDirection` | `false` | Saves and restores the direction the character was facing on logout. |
-| `confirmOutdatedVersion` | `true` | Requires confirmation when loading outdated map or item file versions. |
+| `confirmOutdatedVersion` | `true` | Requires confirmation when loading outdated map or item file versions. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `skipItemsVersionCheck` | `true` | Skips strict `items.otb` version checks during startup. |
 | `maximumDoorLevel` | `500` | Maximum level accepted by level doors on the map. |
 
@@ -229,8 +229,8 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `rateMagic` | `1` | Multiplier for Magic Level progression when spending mana. |
 | `rateLoot` | `1` | Multiplier for creature loot drop chance. |
 | `rateSpawn` | `1` | Multiplier for monster respawn speed across the map. |
-| `rateSpawnMin` | `= rateSpawn` | Minimum respawn rate bound (`r3749`–`r3973`; also serves as fallback if `rateSpawn` is omitted). |
-| `rateSpawnMax` | `= rateSpawn` | Maximum respawn rate bound (`r3749`–`r3973`; also serves as fallback if `rateSpawn` is omitted). |
+| `rateSpawnMin` | `= rateSpawn` | Alias and fallback for `rateSpawn` when `rateSpawn` is omitted. It does not apply a separate minimum in OTZ (kept for `r3749`–`r3973` and Lua getConfigValue compatibility). |
+| `rateSpawnMax` | `= rateSpawn` | Alias and fallback for `rateSpawn` when `rateSpawn` is omitted. It does not apply a separate maximum in OTZ (kept for `r3749`–`r3973` and Lua getConfigValue compatibility). |
 | `minLevelThresholdForKilledPlayer` | `0.9` | Minimum victim-to-killer level ratio required to grant PvP experience (`0` removes the floor). |
 | `maxLevelThresholdForKilledPlayer` | `1.1` | Maximum victim-to-killer level ratio allowed to grant PvP experience (`0` removes the cap). |
 | `rateStaminaLoss` | `1` | Multiplier for stamina consumption during combat. |
@@ -279,8 +279,8 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `showHealingDamageForMonsters` | `false` | Displays animated health healing numbers on monsters. |
 | `healthHealingColor` | `18` | Color code for animated health healing numbers. |
 | `manaHealingColor` | `112` | Color code for animated mana recovery numbers. |
-| `showManaChange` | `false` | Displays animated mana gain or loss numbers on players. |
-| `showManaChangeForMonsters` | `false` | Displays animated mana change numbers on monsters. |
+| `showManaChange` | `false` | Displays animated mana gain or loss numbers on players. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `showManaChangeForMonsters` | `false` | Displays animated mana change numbers on monsters. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `addManaSpentInPvPZone` | `true` | Counts mana spent inside PvP zones toward Magic Level progression. |
 | `squareColor` | `0` | Color code of the combat square drawn around an attacker. |
 | `whiteSkullTime` | `900000` | Duration (ms) of the White Skull after an unjustified attack. |
@@ -297,9 +297,9 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `dailyFragsToBanishment` | `= dailyFragsToRedSkull` | Additional daily frags added on top of `dailyFragsToRedSkull` for auto-ban when `useBlackSkull = false`. |
 | `weeklyFragsToBanishment` | `= weeklyFragsToRedSkull` | Additional weekly frags added on top of `weeklyFragsToRedSkull` for auto-ban when `useBlackSkull = false`. |
 | `monthlyFragsToBanishment` | `= monthlyFragsToRedSkull` | Additional monthly frags added on top of `monthlyFragsToRedSkull` for auto-ban when `useBlackSkull = false`. |
-| `fragsFirstLimit` | `86400` | Duration (s) of the first frag counting window (default `86400` = 1 day). |
-| `fragsSecondLimit` | `604800` | Duration (s) of the second frag counting window (default `604800` = 7 days). |
-| `fragsThirdLimit` | `2592000` | Duration (s) of the third frag counting window (default `2592000` = 30 days). |
+| `fragsFirstLimit` | `86400` | Duration (s) of the first frag counting window (default `86400` = 1 day). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `fragsSecondLimit` | `604800` | Duration (s) of the second frag counting window (default `604800` = 7 days). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `fragsThirdLimit` | `2592000` | Duration (s) of the third frag counting window (default `2592000` = 30 days). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `blackSkulledDeathHealth` | `40` | Health points a Black Skull player respawns with after dying. |
 | `blackSkulledDeathMana` | `0` | Mana points a Black Skull player respawns with after dying. |
 | `deathContainerId` | `1987` | Container item ID (default `1987`, bag) given to a player who respawns without a backpack. |
@@ -330,9 +330,9 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `namelockManager` | `false` | Allows namelocked players to pick a new name through the Account Manager. |
 | `generateAccountNumber` | `true` | Automatically generates a random account number in the Account Manager. |
 | `newPlayerDefaultTownId` | `1` | Default town ID assigned to characters created via the Account Manager. |
-| `newPlayerSpawnPosX` | `0` | Initial `X` spawn coordinate for new characters (`0` uses the temple of `newPlayerDefaultTownId`). |
-| `newPlayerSpawnPosY` | `0` | Initial `Y` spawn coordinate for new characters (`0` uses the temple of `newPlayerDefaultTownId`). |
-| `newPlayerSpawnPosZ` | `0` | Initial `Z` floor for new characters (`0` uses the temple of `newPlayerDefaultTownId`). |
+| `newPlayerSpawnPosX` | `0` | Initial `X` spawn coordinate for new characters (`0` uses the temple of `newPlayerDefaultTownId`). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `newPlayerSpawnPosY` | `0` | Initial `Y` spawn coordinate for new characters (`0` uses the temple of `newPlayerDefaultTownId`). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `newPlayerSpawnPosZ` | `0` | Initial `Z` floor for new characters (`0` uses the temple of `newPlayerDefaultTownId`). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `newPlayerLevel` | `1` | Starting level for characters created via the Account Manager. |
 | `newPlayerMagicLevel` | `0` | Starting Magic Level for characters created via the Account Manager. |
 | `newPlayerChooseVoc` | `false` | Allows choosing a vocation during character creation in the Account Manager. |
@@ -351,10 +351,10 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `separateVipListPerCharacter` | `false` | Keeps a separate VIP list per character instead of sharing one across the account. |
 | `vipListDefaultLimit` | `20` | Maximum number of VIP contacts for free accounts. |
 | `vipListDefaultPremiumLimit` | `100` | Maximum number of VIP contacts for premium accounts. |
-| `useRookSystem` | `false` | Enables the Rookgaard reset system when a player drops below the minimum level. |
-| `rookLevelToGetRooked` | `0` | Level at which a character is reset to Rookgaard on death (`0` disables). |
-| `rookLevelToLeaveRook` | `0` | Minimum level configured to leave Rookgaard. |
-| `rookTownId` | `0` | Town ID used as the Rookgaard destination. |
+| `useRookSystem` | `false` | Enables the Rookgaard reset system when a player drops below the minimum level. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `rookLevelToGetRooked` | `0` | Level at which a character is reset to Rookgaard on death (`0` disables). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `rookLevelToLeaveRook` | `0` | Minimum level configured to leave Rookgaard. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `rookTownId` | `0` | Town ID used as the Rookgaard destination. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 
 ### 7. Houses, rent, and guilds
 
@@ -373,8 +373,8 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `guildHalls`* | `false` | Enables guildhalls (houses tied to guilds). |
 | `useHouseDataStorage` | `true` | Saves house items as a binary blob (`house_data`) instead of individual item rows. |
 | `houseDataStorage` | `"binary"` (if `useHouseDataStorage = true`) | House storage format (`binary`, `binary-tilebased`, or `relational`) used when `useHouseDataStorage` is omitted. |
-| `houseProtection` | `false` | Prevents regular guests from moving items inside a house without explicit permission. |
-| `houseSkipInitialRent` | `false` | Skips charging the first rent period when a house is purchased. |
+| `houseProtection` | `false` | Prevents regular guests from moving items inside a house without explicit permission. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `houseSkipInitialRent` | `false` | Skips charging the first rent period when a house is purchased. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `ingameGuildManagement` | `true` | Enables in-game guild creation and management commands (`!createguild`, `!joinguild`). |
 | `levelToFormGuild` | `8` | Minimum character level required to found a guild in-game. |
 | `premiumDaysToFormGuild` | `0` | Minimum premium days required to create a guild (`0` disables). |
@@ -397,13 +397,13 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `tradeLimit` | `100` | Maximum number of items allowed in a player-to-player safe trade window. |
 | `onBuy` | `500` | Minimum delay (ms) between NPC shop buy requests. |
 | `onSell` | `500` | Minimum delay (ms) between NPC shop sell requests. |
-| `defaultDepotSize` | `500` | Default depot item limit for free accounts. |
-| `defaultDepotSizePremium` | `1000` | Default depot item limit for premium accounts. |
+| `defaultDepotSize` | `500` | Default depot item limit for free accounts. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `defaultDepotSizePremium` | `1000` | Default depot item limit for premium accounts. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `useCapacity` | `true` | Enables character capacity (cap) checks when picking up, buying, or receiving items. |
-| `playerQueryDeepness` | `0` | Container nesting check depth for player item queries (`0` keeps default behavior). |
+| `playerQueryDeepness` | `0` | Container nesting check depth for player item queries (`0` keeps default behavior). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `timeBetweenActions` | `200` | Minimum delay (ms) between standard item actions. |
 | `timeBetweenExActions` | `1000` | Minimum delay (ms) between extended item actions (such as use-with). |
-| `timeBetweenCustomActions` | `0` | Minimum delay (ms) for custom scripted actions (`0` disables). |
+| `timeBetweenCustomActions` | `0` | Minimum delay (ms) for custom scripted actions (`0` disables). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `hotkeyAimbotEnabled` | `true` | Allows targeting creatures with items and runes through client hotkeys. |
 | `checkCorpseOwner` | `true` | Prevents other players from opening a monster corpse before the loot owner for a short window. |
 | `monsterLootMessage` | `3` | Loot message audience: `0` off, `1` party only, `2` player only, `3` party or player. |
@@ -415,8 +415,8 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 |---|---|---|
 | `deSpawnRange` | `2` | Vertical floor distance beyond which a lured monster despawns. |
 | `deSpawnRadius` | `50` | Radius in tiles from its spawn point beyond which a lured monster despawns. |
-| `allowBlockSpawn` | `false` | Allows player presence on screen to block nearby monster respawns. |
-| `monsterSpawnWalkback` | `false` | Makes monsters walk back toward their spawn point when losing target instead of immediately despawning. |
+| `allowBlockSpawn` | `false` | Allows player presence on screen to block nearby monster respawns. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `monsterSpawnWalkback` | `false` | Makes monsters walk back toward their spawn point when losing target instead of immediately despawning. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 | `rateMonsterHealth` | `1` | Global multiplier for monster maximum health. |
 | `rateMonsterMana` | `1` | Global multiplier for monster mana. |
 | `rateMonsterAttack` | `1` | Global multiplier for monster attack damage. |
@@ -429,8 +429,8 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `bufferMutedOnSpellFailure` | `false` | Adds chat mute buffer pressure when a player fails to cast a spell. |
 | `spellNameInsteadOfWords` | `false` | Displays the spell name instead of its spoken words when cast. |
 | `emoteSpells` | `false` | Displays cast spells in orange emote text instead of standard chat. |
-| `unifiedSpells` | `false` | Enables unified spell matching rules (`r3749`–`r3973` compatibility). |
-| `disableLuaErrors` | `false` | Suppresses Lua script runtime error output in the console. |
+| `unifiedSpells` | `false` | Enables unified spell matching rules (`r3749`–`r3973` compatibility). (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
+| `disableLuaErrors` | `false` | Suppresses Lua script runtime error output in the console. (accepted for TFS 0.4 config.lua / Lua getConfigValue compatibility; no runtime effect in OTZ). |
 
 ### 10. Network protection, PROXY protocol, and anti-abuse (OTZ opt-in)
 
@@ -444,7 +444,7 @@ These flags choose how OTZ starts. They do not replace a `config.lua` key.
 | `writeTimeoutMs`* | `0` | Write deadline (ms) for sending packets to a client (`0` disables; Lua integer). |
 | `proxyProtocol`* | `false` | Accepts PROXY protocol headers behind a trusted proxy (`proxyTrustedCIDRs` required; Lua boolean `true`/`false`). |
 | `proxyTrustedCIDRs`* | `""` | CSV list of trusted CIDR ranges allowed to send PROXY protocol headers (e.g. `"192.0.2.10/32"`). |
-| `loginBlockSameProtocol` | `false` | Rejects overlapping login attempts sent over the same connection. |
+| `loginBlockSameProtocol` | `false` | When `true`, blocks an IP across all protocols (including the same one) for `loginTimeout` after exceeding `loginTries` failed logins within `retryTimeout`, and caps concurrent login attempts per IP. When `false` (TFS 0.4 default), the lockout only applies when switching protocols. |
 | `enforceOutfitColorMax` | `false` | Rejects outfit change packets with color indices outside the 8.60 palette. |
 | `accountManagerMaxAccountsPerIP` | `0` | Maximum accounts created via Account Manager per IP within the window (`0` disables; Lua integer). |
 | `accountManagerWindowSeconds` | `3600` | Rolling window duration (s, `>= 1`) for `accountManagerMaxAccountsPerIP` (Lua integer). |
