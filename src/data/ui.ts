@@ -2,18 +2,34 @@ import enCopy from './i18n/en.json';
 import esCopy from './i18n/es.json';
 import ptCopy from './i18n/pt-br.json';
 import type { Locale } from '../config';
+import { releaseTag } from '../lib/release';
 
-export const editorial = { en: enCopy, es: esCopy, 'pt-br': ptCopy };
+function withRelease<T>(value: T): T {
+  if (typeof value === 'string') return value.replaceAll('{releaseTag}', releaseTag) as T;
+  if (Array.isArray(value)) return value.map((item) => withRelease(item)) as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) out[key] = withRelease(item);
+    return out as T;
+  }
+  return value;
+}
+
+export const editorial = {
+  en: withRelease(enCopy),
+  es: withRelease(esCopy),
+  'pt-br': withRelease(ptCopy),
+};
 
 export const ui = {
   en: {
     nav: { home: 'Home', docs: 'Docs', download: 'Download', changelog: 'Changelog', servers: 'Servers', media: 'Media', links: 'Links', compare: 'Benchmarks', roadmap: 'Roadmap', about: 'About', legal: 'Legal' },
     skip: 'Skip to content', language: 'Language', menu: 'Menu', theme: 'Change color theme',
     project: 'Project', community: 'Community', credits: 'Built on OpenTibia, TFS 0.4 r3777 (Fir3element), and the OTX/TFS communities.',
-    independent: 'OTZ is independent of CipSoft GmbH.', copy: 'Copy command', copied: 'Copied', copyError: 'Select and copy the command manually.',
-    quick: 'Quick start', features: 'In practice', limit: 'OTX2 coverage', changes: 'New in v0.2.0',
-    compare: 'OTZ v0.2.0 benchmarks', details: 'View all benchmarks and method', methodology: 'Environment and scenario', metric: 'Metric', measuredValue: 'Measured value', environment: 'Environment and scenario', pending: 'Pending',
-    servers: 'Or try the live test server', serversTitle: 'OTZ Server Directory', serversLead: 'OpenTibia 8.60 servers running OTZ, submitted by their administrators.', serversHomeLead: 'Try the official test server (hosted in Brazil) with any 8.60 client, or list your own server.', list: 'List your server', allServers: 'Browse full directory', moderation: 'Every entry is reviewed before going live.',
+    independent: 'OTZ is independent of CipSoft GmbH.', trademark: 'Tibia is a registered trademark of CipSoft GmbH. OTZ does not distribute official clients, sprites, graphics, or maps.', rightsBefore: 'Rights holders: report concerns via ', rightsOr: ' or ', faq: 'FAQ', copy: 'Copy command', copied: 'Copied', copyError: 'Select and copy the command manually.',
+    quick: 'Quick start', features: 'In practice', limit: 'OTX2 coverage', changes: `New in ${releaseTag}`,
+    compare: 'OTZ Benchmarks', details: 'View all benchmarks and method', methodology: 'Environment and scenario', metric: 'Metric', measuredValue: 'Measured value', environment: 'Environment and scenario', pending: 'Pending',
+    servers: 'Or try the live test server', serversTitle: 'OTZ Server Directory', serversLead: 'Live OpenTibia 8.60 servers running OTZ, including the official public test server hosted in Brazil and community worlds submitted by their admins.', serversHomeLead: 'Join the official test server (hosted in Brazil) with any 8.60 client to try gameplay live, or list your own server for free.', list: 'List your server', allServers: 'Browse full directory', moderation: 'Every entry is reviewed before going live.',
     serverCountSingular: '{count} server listed', serverCountPlural: '{count} servers listed', officialSectionTitle: 'Official test server', communitySectionTitle: 'Community servers', officialServerName: 'OTZ Public Test Server',
     colServer: 'Server', colConnection: 'Connection', colRegion: 'Region', colStyle: 'Style', colRates: 'Rates', colVersion: 'Version', colAction: 'Visit', portsLabel: 'Ports',
     copyAddress: 'Copy address', addressCopied: 'Copied', copyAddressError: 'Select and copy the address manually.', openSite: 'Open server site', homeServerInvite: 'Running an 8.60 server on OTZ?',
@@ -26,10 +42,10 @@ export const ui = {
       pause: 'Pause', resume: 'Resume', toggleLabel: 'Pause or resume terminal animation',
       restart: 'Restart', restartLabel: 'Restart terminal animation',
       phaseCompose: 'compose', phaseCheck: 'check', phaseBoot: 'boot', phaseOnline: 'online',
-      noteNative: 'Shortened output from ./otz --check and ./otz (v0.2.0).',
-      noteDocker: 'Shortened example output from docker compose -f docker-compose.local.yml with MariaDB on 127.0.0.1 (v0.2.0).',
-      panelAriaNative: 'OTZ v0.2.0 native terminal output',
-      panelAriaDocker: 'OTZ v0.2.0 local Docker terminal output',
+      noteNative: `Shortened output from ./otz --check and ./otz (${releaseTag}).`,
+      noteDocker: `Shortened example output from docker compose -f docker-compose.local.yml with MariaDB on 127.0.0.1 (${releaseTag}).`,
+      panelAriaNative: `OTZ ${releaseTag} native terminal output`,
+      panelAriaDocker: `OTZ ${releaseTag} local Docker terminal output`,
     },
     filters: 'Filters', any: 'All', region: 'Region', style: 'Style', status: 'Status', other: 'Other', empty: 'No servers match these filters.', emptyCatalog: 'No community servers listed yet. Running an 8.60 server on OTZ? Add yours.',
     rates: 'Rates', confirmed: 'Last confirmed', protocol: 'Protocol', versionPending: 'Version pending confirmation', serverSite: 'Server website',
@@ -41,7 +57,7 @@ export const ui = {
     cli: 'OTZ command line', mediaIntro: 'OTZ in use: terminal captures, demos and diagrams.',
     checkFeedbackBefore: 'Tried ', checkFeedbackAfter: ' on your datapack?', checkFeedbackLink: 'Share results in Discussion #1',
     stageNow: 'current',
-    benchmarksScopeLabel: 'Absolute v0.2.0 measurements',
+    benchmarksScopeLabel: `Measured results (${releaseTag})`,
     officialBadge: 'Official public test server',
     statusLabels: { verified: 'Verified', community: 'Community' },
     compatAndLimits: 'Compatibility and limits',
@@ -51,10 +67,10 @@ export const ui = {
     nav: { home: 'Inicio', docs: 'Docs', download: 'Descargar', changelog: 'Changelog', servers: 'Servidores', media: 'Multimedia', links: 'Enlaces', compare: 'Benchmarks', roadmap: 'Hoja de ruta', about: 'Acerca de', legal: 'Información legal' },
     skip: 'Saltar al contenido', language: 'Idioma', menu: 'Menú', theme: 'Cambiar tema de color',
     project: 'Proyecto', community: 'Comunidad', credits: 'Basado en OpenTibia, TFS 0.4 r3777 (Fir3element) y las comunidades OTX/TFS.',
-    independent: 'OTZ es independiente de CipSoft GmbH.', copy: 'Copiar comando', copied: 'Copiado', copyError: 'Selecciona y copia el comando manualmente.',
-    quick: 'Inicio rápido', features: 'En la práctica', limit: 'Cobertura de OTX2', changes: 'Novedades de v0.2.0',
-    compare: 'Benchmarks de OTZ v0.2.0', details: 'Ver todos los benchmarks y el método', methodology: 'Entorno y escenario', metric: 'Métrica', measuredValue: 'Valor medido', environment: 'Entorno y escenario', pending: 'Pendiente',
-    servers: 'O entra ahora al servidor de pruebas', serversTitle: 'Directorio de servidores OTZ', serversLead: 'Servidores OpenTibia 8.60 corriendo OTZ, registrados por sus administradores.', serversHomeLead: 'Prueba el servidor oficial (alojado en Brasil) con cualquier cliente 8.60, o registra el tuyo.', list: 'Registrar servidor', allServers: 'Ver directorio completo', moderation: 'Cada registro se revisa antes de publicarlo.',
+    independent: 'OTZ es independiente de CipSoft GmbH.', trademark: 'Tibia es una marca registrada de CipSoft GmbH. OTZ no distribuye cliente, sprites, gráficos ni mapas oficiales.', rightsBefore: 'Titulares de derechos: usa ', rightsOr: ' o ', faq: 'Preguntas frecuentes', copy: 'Copiar comando', copied: 'Copiado', copyError: 'Selecciona y copia el comando manualmente.',
+    quick: 'Inicio rápido', features: 'En la práctica', limit: 'Cobertura de OTX2', changes: `Novedades de ${releaseTag}`,
+    compare: 'Benchmarks de OTZ', details: 'Ver todos los benchmarks y el método', methodology: 'Entorno y escenario', metric: 'Métrica', measuredValue: 'Valor medido', environment: 'Entorno y escenario', pending: 'Pendiente',
+    servers: 'O entra ahora al servidor de pruebas', serversTitle: 'Directorio de servidores OTZ', serversLead: 'Servidores OpenTibia 8.60 activos corriendo OTZ, incluido el servidor oficial de pruebas alojado en Brasil y mundos comunitarios registrados por sus administradores.', serversHomeLead: 'Entra al servidor oficial de pruebas (alojado en Brasil) con cualquier cliente 8.60 para probar en vivo, o registra tu servidor gratis.', list: 'Registrar servidor', allServers: 'Ver directorio completo', moderation: 'Cada registro se revisa antes de publicarlo.',
     serverCountSingular: '{count} servidor listado', serverCountPlural: '{count} servidores listados', officialSectionTitle: 'Servidor oficial de pruebas', communitySectionTitle: 'Servidores de la comunidad', officialServerName: 'Servidor Público de Pruebas OTZ',
     colServer: 'Servidor', colConnection: 'Conexión', colRegion: 'Región', colStyle: 'Estilo', colRates: 'Rates', colVersion: 'Versión', colAction: 'Acceder', portsLabel: 'Puertos',
     copyAddress: 'Copiar dirección', addressCopied: 'Copiado', copyAddressError: 'Selecciona y copia la dirección manualmente.', openSite: 'Abrir web del servidor', homeServerInvite: '¿Tienes un servidor 8.60 con OTZ?',
@@ -67,10 +83,10 @@ export const ui = {
       pause: 'Pausar', resume: 'Continuar', toggleLabel: 'Pausar o continuar la animación del terminal',
       restart: 'Reiniciar', restartLabel: 'Reiniciar la animación del terminal',
       phaseCompose: 'compose', phaseCheck: 'check', phaseBoot: 'boot', phaseOnline: 'online',
-      noteNative: 'Salida resumida de ./otz --check y ./otz (v0.2.0).',
-      noteDocker: 'Salida de ejemplo resumida de docker compose -f docker-compose.local.yml con MariaDB en 127.0.0.1 (v0.2.0).',
-      panelAriaNative: 'Salida del terminal nativo de OTZ v0.2.0',
-      panelAriaDocker: 'Salida del terminal Docker local de OTZ v0.2.0',
+      noteNative: `Salida resumida de ./otz --check y ./otz (${releaseTag}).`,
+      noteDocker: `Salida de ejemplo resumida de docker compose -f docker-compose.local.yml con MariaDB en 127.0.0.1 (${releaseTag}).`,
+      panelAriaNative: `Salida del terminal nativo de OTZ ${releaseTag}`,
+      panelAriaDocker: `Salida del terminal Docker local de OTZ ${releaseTag}`,
     },
     filters: 'Filtros', any: 'Todos', region: 'Región', style: 'Estilo', status: 'Estado', other: 'Otro', empty: 'Ningún servidor coincide con estos filtros.', emptyCatalog: 'Aún no hay servidores de la comunidad en la lista. ¿Tienes un 8.60 con OTZ? Registra el tuyo.',
     rates: 'Rates', confirmed: 'Última confirmación', protocol: 'Protocolo', versionPending: 'Versión pendiente de confirmación', serverSite: 'Web del servidor',
@@ -82,7 +98,7 @@ export const ui = {
     cli: 'Línea de comandos de OTZ', mediaIntro: 'OTZ en uso: capturas de terminal, demostraciones y diagramas.',
     checkFeedbackBefore: '¿Probaste ', checkFeedbackAfter: ' en tu datapack?', checkFeedbackLink: 'Comparte resultados en Discussions (#1)',
     stageNow: 'actual',
-    benchmarksScopeLabel: 'Mediciones absolutas de v0.2.0',
+    benchmarksScopeLabel: `Mediciones reales (${releaseTag})`,
     officialBadge: 'Servidor oficial de pruebas',
     statusLabels: { verified: 'Verificado', community: 'Comunidad' },
     compatAndLimits: 'Compatibilidad y límites',
@@ -92,10 +108,10 @@ export const ui = {
     nav: { home: 'Início', docs: 'Docs', download: 'Baixar', changelog: 'Changelog', servers: 'Servidores', media: 'Mídia', links: 'Links', compare: 'Benchmarks', roadmap: 'Roadmap', about: 'Sobre', legal: 'Informações legais' },
     skip: 'Ir para o conteúdo', language: 'Idioma', menu: 'Menu', theme: 'Trocar tema de cores',
     project: 'Projeto', community: 'Comunidade', credits: 'Baseado em OpenTibia, TFS 0.4 r3777 (Fir3element) e nas comunidades OTX/TFS.',
-    independent: 'O OTZ é independente da CipSoft GmbH.', copy: 'Copiar comando', copied: 'Copiado', copyError: 'Selecione e copie o comando manualmente.',
-    quick: 'Início rápido', features: 'Na prática', limit: 'Cobertura do OTX2', changes: 'Novidades da v0.2.0',
-    compare: 'Benchmarks do OTZ v0.2.0', details: 'Ver todos os benchmarks e o método', methodology: 'Ambiente e cenário', metric: 'Métrica', measuredValue: 'Valor medido', environment: 'Ambiente e cenário', pending: 'Pendente',
-    servers: 'Ou entre agora no servidor de testes', serversTitle: 'Diretório de servidores OTZ', serversLead: 'Servidores OpenTibia 8.60 rodando OTZ, cadastrados pelos próprios administradores.', serversHomeLead: 'Teste no servidor oficial (hospedado no Brasil) com qualquer cliente 8.60, ou cadastre o seu.', list: 'Cadastrar servidor', allServers: 'Ver diretório completo', moderation: 'Cada cadastro é revisado antes de publicar.',
+    independent: 'O OTZ é independente da CipSoft GmbH.', trademark: 'Tibia é marca registrada da CipSoft GmbH. O OTZ não distribui cliente, sprites, gráficos nem mapas oficiais.', rightsBefore: 'Titulares de direitos: entre em contato via ', rightsOr: ' ou ', faq: 'Perguntas frequentes', copy: 'Copiar comando', copied: 'Copiado', copyError: 'Selecione e copie o comando manualmente.',
+    quick: 'Início rápido', features: 'Na prática', limit: 'Cobertura do OTX2', changes: `Novidades da ${releaseTag}`,
+    compare: 'Benchmarks do OTZ', details: 'Ver todos os benchmarks e o método', methodology: 'Ambiente e cenário', metric: 'Métrica', measuredValue: 'Valor medido', environment: 'Ambiente e cenário', pending: 'Pendente',
+    servers: 'Ou entre agora no servidor de testes', serversTitle: 'Diretório de servidores OTZ', serversLead: 'Servidores OpenTibia 8.60 no ar rodando OTZ, incluindo o servidor oficial de testes hospedado no Brasil e mundos da comunidade cadastrados pelos administradores.', serversHomeLead: 'Entre no servidor oficial de testes (hospedado no Brasil) com qualquer cliente 8.60 para testar ao vivo, ou cadastre seu servidor gratuitamente.', list: 'Cadastrar servidor', allServers: 'Ver diretório completo', moderation: 'Cada cadastro é revisado antes de publicar.',
     serverCountSingular: '{count} servidor listado', serverCountPlural: '{count} servidores listados', officialSectionTitle: 'Servidor oficial de testes', communitySectionTitle: 'Servidores da comunidade', officialServerName: 'Servidor Público de Testes OTZ',
     colServer: 'Servidor', colConnection: 'Conexão', colRegion: 'Região', colStyle: 'Estilo', colRates: 'Rates', colVersion: 'Versão', colAction: 'Acessar', portsLabel: 'Portas',
     copyAddress: 'Copiar endereço', addressCopied: 'Copiado', copyAddressError: 'Selecione e copie o endereço manualmente.', openSite: 'Abrir site do servidor', homeServerInvite: 'Roda um servidor 8.60 com OTZ?',
@@ -108,10 +124,10 @@ export const ui = {
       pause: 'Pausar', resume: 'Continuar', toggleLabel: 'Pausar ou continuar a animação do terminal',
       restart: 'Reiniciar', restartLabel: 'Reiniciar a animação do terminal',
       phaseCompose: 'compose', phaseCheck: 'check', phaseBoot: 'boot', phaseOnline: 'online',
-      noteNative: 'Saída resumida de ./otz --check e ./otz (v0.2.0).',
-      noteDocker: 'Saída resumida de exemplo de docker compose -f docker-compose.local.yml com MariaDB em 127.0.0.1 (v0.2.0).',
-      panelAriaNative: 'Saída do terminal nativo do OTZ v0.2.0',
-      panelAriaDocker: 'Saída do terminal Docker local do OTZ v0.2.0',
+      noteNative: `Saída resumida de ./otz --check e ./otz (${releaseTag}).`,
+      noteDocker: `Saída resumida de exemplo de docker compose -f docker-compose.local.yml com MariaDB em 127.0.0.1 (${releaseTag}).`,
+      panelAriaNative: `Saída do terminal nativo do OTZ ${releaseTag}`,
+      panelAriaDocker: `Saída do terminal Docker local do OTZ ${releaseTag}`,
     },
     filters: 'Filtros', any: 'Todos', region: 'Região', style: 'Estilo', status: 'Status', other: 'Outro', empty: 'Nenhum servidor corresponde a esses filtros.', emptyCatalog: 'Nenhum servidor da comunidade listado ainda. Roda um 8.60 no OTZ? Cadastre o seu.',
     rates: 'Rates', confirmed: 'Última confirmação', protocol: 'Protocolo', versionPending: 'Versão aguardando confirmação', serverSite: 'Site do servidor',
@@ -123,7 +139,7 @@ export const ui = {
     cli: 'Linha de comando do OTZ', mediaIntro: 'O OTZ em uso: capturas de terminal, demonstrações e diagramas.',
     checkFeedbackBefore: 'Testou ', checkFeedbackAfter: ' no seu datapack?', checkFeedbackLink: 'Compartilhe na Discussion #1',
     stageNow: 'atual',
-    benchmarksScopeLabel: 'Medições absolutas da v0.2.0',
+    benchmarksScopeLabel: `Medições reais (${releaseTag})`,
     officialBadge: 'Servidor oficial de testes',
     statusLabels: { verified: 'Verificado', community: 'Comunidade' },
     compatAndLimits: 'Compatibilidade e limites',

@@ -12,6 +12,7 @@ const pages: Record<string, string> = {
   links: 'Official links',
   roadmap: 'Roadmap',
   about: 'About',
+  faq: 'FAQ',
   legal: 'License and privacy',
 };
 
@@ -33,9 +34,10 @@ export function GET({ site }: { site?: URL }) {
   const lines = [
     '# OTZ',
     '',
-    `> OpenTibia 8.60 server engine written in Go. Current release: ${releaseTag}. License: GPL-3.0-or-later.`,
+    `> OTZ is the definitive modern solution for 8.60 servers, compatible with legacy datapacks (TFS 0.4, revs r3749 to r3973, and opt-ins). Current release: ${releaseTag}. License: GPL-3.0-or-later.`,
     '',
-    'OTZ runs TFS 0.4 datapacks from r3749 to r3973 on SQLite, MySQL or MariaDB, including MyAAC, Znote and Gesior2012. Ship one binary, or rebuild with `go build`. Inspect a datapack with `--check` and preview Linux filename fixes with `--fix-case`.',
+    'Your existing datapack, SQL database (SQLite, MySQL or MariaDB) and AAC website (MyAAC, Znote AAC or Gesior2012) run as is, so you can test on a copy and roll back whenever you want. Ship a single Go binary or Docker image, or rebuild directly with `go build ./cmd/otz`.',
+    'Inspect your server folder in read-only mode with `--check` before launch, preview Linux filename case adjustments interactively with `--fix-case`, and verify every published benchmark with open methodology.',
     '',
     `## Benchmarks (${releaseTag})`,
     '',
@@ -47,6 +49,11 @@ export function GET({ site }: { site?: URL }) {
     '## Official test server',
     '',
     '- https://test.otzengine.dev (ports 7171 and 7172), hosted in Brazil.',
+    '',
+    '## For agents',
+    '',
+    `- Full English documentation: ${new URL('/llms-full.txt', origin).href}`,
+    `- Release feed: ${new URL('/releases.xml', origin).href}`,
     '',
     '## Pages',
     '',

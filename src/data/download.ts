@@ -29,7 +29,7 @@ export const downloadPage: Record<Locale, {
   dockerLocalSteps: Step[];
 }> = {
   en: {
-    lead: 'Download the package for your system from GitHub Releases, verify its checksum and run a local check.',
+    lead: 'Try OTZ on a copy without changing your datapack: grab the standalone package from GitHub Releases, verify its SHA-256 hash and boot locally, or build from source with go build ./cmd/otz.',
     primaryCta: 'Download on GitHub Releases',
     changelogLink: 'Read the changelog',
     dockerShortcut: 'Or run with Docker Compose',
@@ -74,7 +74,7 @@ export const downloadPage: Record<Locale, {
     ],
   },
   es: {
-    lead: 'Descarga el paquete para tu sistema desde GitHub Releases, verifica el hash y haz una prueba local.',
+    lead: 'Prueba OTZ en una copia sin alterar tu datapack: descarga el paquete desde GitHub Releases, verifica su hash SHA-256 y arranca en local, o compila desde fuente con go build ./cmd/otz.',
     primaryCta: 'Descargar en GitHub Releases',
     changelogLink: 'Ver historial de cambios',
     dockerShortcut: 'O usa Docker Compose',
@@ -119,7 +119,7 @@ export const downloadPage: Record<Locale, {
     ],
   },
   'pt-br': {
-    lead: 'Baixe o pacote do seu sistema no GitHub Releases, confira o hash e teste localmente.',
+    lead: 'Teste o OTZ numa cópia sem alterar seu datapack: baixe o pacote pronto no GitHub Releases, confira o hash SHA-256 e inicie localmente, ou compile do código-fonte com go build ./cmd/otz.',
     primaryCta: 'Baixar no GitHub Releases',
     changelogLink: 'Ver changelog',
     dockerShortcut: 'Ou use Docker Compose',

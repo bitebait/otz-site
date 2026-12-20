@@ -30,6 +30,6 @@ export const links = {
   template: '/server-template.json',
 };
 
-export const pageSlugs = ['', 'download', 'changelog', 'compare', 'servers', 'servers/submit', 'media', 'links', 'roadmap', 'about', 'legal'] as const;
+export const pageSlugs = ['', 'download', 'changelog', 'compare', 'servers', 'servers/submit', 'media', 'links', 'roadmap', 'about', 'faq', 'legal'] as const;
 export const guides = ['install', 'migration', 'upgrading', 'operations', 'compatibility', 'configuration', 'security', 'contributing'];
 export const pathFor = (locale: Locale, slug = '') => `/${locale}/${slug ? `${slug}/` : ''}`;

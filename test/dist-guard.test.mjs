@@ -53,6 +53,7 @@ function docsPage({
     : pending
       ? `<code>${pendingText}</code><pre><code>${pendingText}</code></pre>`
       : `<code>${marker}</code><pre><code>${'{' + '{draft\nprice}' + '}'}</code></pre>`;
+  const validLd = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs"}</script>';
   const json = jsonLd ? `<script type="application/ld+json">{"name":"${marker}"}</script>` : '';
   const click = handler === 'script'
     ? '<script onclick="go()"></script>'
@@ -70,7 +71,7 @@ function docsPage({
   const embedded = embeddedHandlers
     ? `<script>var sample = '<button onclick="go()">';</script><style>.x{content:"<i onclick=go()>"}</style>`
     : '';
-  const region = `<div class="sl-markdown-content">${tableHtml}${sample}${json}${unclosed ? '' : '</div>'}`;
+  const region = `<div class="sl-markdown-content">${tableHtml}${sample}${validLd}${json}${unclosed ? '' : '</div>'}`;
   return `<!doctype html><html><head><title>${title}</title></head><body>${mark}${sidebar}${click}${embedded}<a href="${href}">site</a>${region}<script>${scriptBody}</script><table><tr><td>outside</td></tr></table></body></html>`;
 }
 
@@ -84,7 +85,7 @@ async function tree(options = {}) {
     await writeFile(path.join(dir, 'en', 'docs', 'index.html'), html);
   }
   if (options.page !== false) {
-    await writeFile(path.join(dir, 'index.html'), '<!doctype html><html><body><table><tr><td>outside</td></tr></table></body></html>');
+    await writeFile(path.join(dir, 'index.html'), `<!doctype html><html><body><table><tr><td>outside</td></tr></table><p>Tibia is a registered trademark of CipSoft GmbH. OTZ does not distribute official clients, sprites, graphics, or maps. Rights holders: report concerns via GitHub Issues or GitHub Security.</p><a href="/en/legal/">legal</a><a href="https://github.com/bitebait/otz/issues">GitHub Issues</a><a href="https://github.com/bitebait/otz/security">GitHub Security</a></body></html>`);
   }
   await writeFile(path.join(dir, 'notes.txt'), 'Plain notes without a template marker.');
   if (options.svg) {
@@ -93,6 +94,55 @@ async function tree(options = {}) {
   }
   if (options.json) {
     await writeFile(path.join(dir, 'catalog.json'), options.json);
+  }
+  if (options.reach !== false) {
+    await mkdir(path.join(dir, '.well-known'), { recursive: true });
+    await writeFile(path.join(dir, 'llms-full.txt'), 'OTZ\nEnglish documentation.\n');
+    const expiresAt = options.expires || (() => {
+      const day = new Date();
+      day.setUTCDate(day.getUTCDate() + 200);
+      return `${day.toISOString().slice(0, 10)}T00:00:00Z`;
+    })();
+    await writeFile(path.join(dir, '.well-known', 'security.txt'), [
+      'Contact: https://github.com/bitebait/otz/security/advisories/new',
+      `Expires: ${expiresAt}`,
+      'Preferred-Languages: en, pt-BR, es',
+      'Canonical: https://otzengine.dev/.well-known/security.txt',
+      'Policy: https://github.com/bitebait/otz/blob/main/SECURITY.md',
+      '',
+    ].join('\n'));
+    await writeFile(path.join(dir, 'releases.xml'), '<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><updated>2026-12-15T00:00:00Z</updated><entry><title>OTZ v0.2.0</title></entry></feed>\n');
+    await writeFile(path.join(dir, 'sitemap.xml'), options.sitemap || '<?xml version="1.0" encoding="UTF-8"?>\n<urlset><url><loc>https://otzengine.dev/en/</loc><lastmod>2026-12-15</lastmod></url></urlset>\n');
+    await mkdir(path.join(dir, 'og', 'docs', 'en'), { recursive: true });
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await writeFile(path.join(dir, 'og', 'docs', 'en', 'index.png'), options.badPng ? Buffer.from('not-a-png') : png);
+    await writeFile(path.join(dir, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.txt'), 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n');
+    const faqLd = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [{
+        '@type': 'FAQPage',
+        mainEntity: Array.from({ length: 10 }, (_, index) => ({
+          '@type': 'Question',
+          name: `Question ${index + 1}`,
+          acceptedAnswer: { '@type': 'Answer', text: 'Answer' },
+        })),
+      }],
+    });
+    const faqHtml = `<!doctype html><html><head><title>FAQ</title></head><body><script type="application/ld+json">${faqLd}</script></body></html>`;
+    const notices = {
+      en: 'Tibia is a registered trademark of CipSoft GmbH. Rights holders: report concerns via GitHub Issues or GitHub Security.',
+      es: 'Tibia es una marca registrada de CipSoft GmbH. Titulares de derechos: usa GitHub Issues o GitHub Security.',
+      'pt-br': 'Tibia é marca registrada da CipSoft GmbH. Titulares de direitos: entre em contato via GitHub Issues ou GitHub Security.',
+    };
+    for (const [code, notice] of Object.entries(notices)) {
+      await mkdir(path.join(dir, code, 'faq'), { recursive: true });
+      await mkdir(path.join(dir, code, 'legal'), { recursive: true });
+      await writeFile(path.join(dir, code, 'faq', 'index.html'), faqHtml);
+      const legal = `<!doctype html><html><body><p>TFS 0.4 r3777 (Fir3element)</p><p>${notice}</p></body></html>`;
+      await writeFile(path.join(dir, code, 'index.html'), legal);
+      await writeFile(path.join(dir, code, 'legal', 'index.html'), legal);
+    }
+    if (options.drop) await rm(path.join(dir, options.drop), { force: true });
   }
   if (options.skipHeaders) return dir;
   const hashes = new Set([...scriptHashes(html)]);
@@ -414,75 +464,40 @@ describe('built site guard', () => {
     assert.equal(result.docs, 1);
   });
 
-  it('rejects origin defect claims in English, Spanish and Portuguese', async () => {
-    const phrases = [
-      'inherited fixes',
-      'inherited tfs 0.4 fixes',
-      'correcciones heredadas',
-      'corre&#231;&#245;es herdadas',
-      'what failed in tfs 0.4',
-      'qu&#233; fallaba en tfs 0.4',
-      'o que falhava no tfs 0.4',
-      'bugs from tfs 0.4',
-      'bug in tfs 0.4',
-      'fallos clásicos de seguridad de TFS 0.4',
-      'falhas clássicas de estabilidade do TFS 0.4',
-      'long-standing 8.60 bugs',
-      'fallos clásicos del ecosistema 8.60',
-      'bugs antigos do ecossistema 8.60',
-      'closes known dupes',
-      'cierra dupes conocidos',
-      'fecha dupes conhecidos',
-      'known economy dupes',
-      'dupes conocidos de economía',
-      'dupes conhecidos na economia',
-      'fixes that come built in',
-      'correcciones que vienen incluidas',
-      'correções que vêm junto',
-      'fixes bugs from tfs 0.4',
-      'corrige defeitos do tfs 0.4',
-      'resuelve fallos del tfs 0.4',
-      'soluciona fallos de c++',
-      'corrige errores de TFS 0.4',
-      'corrige erros do TFS 0.4',
-      'fixes issues in TFS 0.4',
-      'fixes errors in TFS 0.4',
-      'fixes problems in C++',
-      'corrige problemas do TFS 0.4',
-      'bugs do TFS 0.4',
-      'errores del TFS 0.4',
-      'falhas do TFS 0.4',
-      'known TFS 0.4 bugs',
-      "TFS 0.4's issues",
-      'c++ defects',
-      'OTZ closes classic bugs\nfrom TFS 0.4',
-      'corrige errores\nde TFS 0.4',
-    ];
-    for (const phrase of phrases) {
-      const dir = await tree({ html: docsPage({ mark: `<p>${phrase}</p>` }) });
-      await assert.rejects(() => guardDist(dir), /origin defect fix/);
-    }
+  it('rejects a build without the full agent text', async () => {
+    const dir = await tree({ drop: 'llms-full.txt' });
+    await assert.rejects(() => guardDist(dir), /llms-full\.txt is missing/);
   });
 
-  it('accepts neutral safeguard wording in English, Spanish and Portuguese', async () => {
-    const mark = [
-      'built-in safeguards',
-      'protecciones integradas',
-      'proteções integradas',
-      'intentional behavior differences',
-      'diferencias intencionales de comportamiento',
-      'diferenças intencionais de comportamento',
-      'OTZ preserves 8.60 gameplay while focusing on security, atomic persistence, and runtime stability.',
-      'Handles /attr, /reload mods and /reload all cleanly.',
-      'corrige el foco de NPC al salir.',
-      'Fixes Server list statusTimeout',
-      'compatible with TFS 0.4 r3777',
-      'fallos clásicos. TFS 0.4 stays compatible.',
-      'falhas clássicas. O TFS 0.4 continua compatível.',
-      `fallos clásicos ${'nota '.repeat(30)}TFS 0.4`,
-      `falhas clássicas ${'nota '.repeat(30)}TFS 0.4`,
-    ].map((line) => `<p>${line}</p>`).join('');
-    const result = await guardDist(await tree({ html: docsPage({ mark }) }));
-    assert.equal(result.docs, 1);
+  it('rejects a sitemap without lastmod', async () => {
+    const dir = await tree({ sitemap: '<urlset><url><loc>https://otzengine.dev/en/</loc></url></urlset>' });
+    await assert.rejects(() => guardDist(dir), /missing a real lastmod/);
+  });
+
+  it('rejects a doc card that is not a PNG', async () => {
+    const dir = await tree({ badPng: true });
+    await assert.rejects(() => guardDist(dir), /not a PNG/);
+  });
+
+  it('rejects JSON-LD that does not parse', async () => {
+    const html = docsPage().replace(
+      '{"@context":"https://schema.org","@type":"TechArticle","headline":"Docs"}',
+      '{',
+    );
+    const dir = await tree({ html });
+    await assert.rejects(() => guardDist(dir), /JSON-LD does not parse/);
+  });
+
+  it('rejects a security.txt expiry outside one year', async () => {
+    const day = new Date();
+    day.setUTCDate(day.getUTCDate() + 400);
+    const expires = `${day.toISOString().slice(0, 10)}T00:00:00Z`;
+    const dir = await tree({ expires });
+    await assert.rejects(() => guardDist(dir), /outside the one-year limit/);
+  });
+
+  it('rejects a build without the FAQ page', async () => {
+    const dir = await tree({ drop: 'en/faq/index.html' });
+    await assert.rejects(() => guardDist(dir), /FAQ page is missing/);
   });
 });

@@ -1,6 +1,6 @@
 ---
 title: "Documentação do OTZ"
-description: "Instale o OTZ, migre seu servidor TFS 0.4, confira a compatibilidade e rode em produção."
+description: "Instale, migre, configure e opere um servidor OpenTibia 8.60 no OTZ com datapacks antigos TFS 0.4 (r3749 a r3973 + opt-ins)."
 lang: "pt-BR"
 sidebar:
   label: "Visão geral"
@@ -8,7 +8,7 @@ sidebar:
 
 <!-- source: docs/README.md -->
 
-Siga este caminho para sair do teste local até um servidor 8.60 em produção:
+OTZ é a solução moderna definitiva para servidores 8.60, compatível com datapacks antigos (TFS 0.4, revs r3749 a r3973 e opt-ins). Seu datapack fica intacto para testar numa cópia e voltar quando quiser. Siga esta ordem para ir de um teste local a um servidor no ar:
 
 1. [Instalação](/pt-br/docs/install/): baixe o OTZ, confira o arquivo e faça o primeiro teste local.
 2. [Migração do TFS 0.4](/pt-br/docs/migration/): valide uma cópia do datapack, do banco de dados e do AAC com `--check`.

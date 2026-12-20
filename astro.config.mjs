@@ -76,6 +76,15 @@ export default defineConfig({
       },
       defaultLocale: 'en',
       locales,
+      head: [{
+        tag: 'link',
+        attrs: {
+          rel: 'alternate',
+          type: 'application/atom+xml',
+          title: 'OTZ Releases',
+          href: '/releases.xml',
+        },
+      }],
       social: [{ icon: 'github', label: 'GitHub', href: engine }],
       sidebar,
     }),

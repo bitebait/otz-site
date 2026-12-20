@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import InlineCopy from '../components/InlineCopy.astro';
+import LegalNotice from '../components/LegalNotice.astro';
 import { engine, languages, links, locales, pathFor, relFor, siteURL, type Locale } from '../config';
 import { editorial, ui } from '../data/ui';
 import { officialServer } from '../data/servers';
+import { softwareSourceCode } from '../lib/jsonld';
+import { modifiedFor } from '../lib/lastmod';
 import { releaseTag } from '../lib/release';
 
 const locale: Locale = 'en';
@@ -12,6 +15,7 @@ const t = ui[locale];
 const home = copy.home;
 const [title, description] = copy.meta.Landing;
 const homeUrl = new URL(pathFor(locale), siteURL).href;
+const modified = modifiedFor(locale, '');
 const license = 'https://spdx.org/licenses/GPL-3.0-or-later.html';
 const structured = {
   '@context': 'https://schema.org',
@@ -22,6 +26,7 @@ const structured = {
       url: homeUrl,
       inLanguage: locales[locale].lang,
       description,
+      dateModified: modified,
     },
     {
       '@type': 'SoftwareApplication',
@@ -29,6 +34,7 @@ const structured = {
       softwareVersion: releaseTag,
       description,
       url: homeUrl,
+      dateModified: modified,
       downloadUrl: links.latest,
       codeRepository: engine,
       license,
@@ -38,6 +44,7 @@ const structured = {
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
+    softwareSourceCode({ url: homeUrl, dateModified: modified, version: releaseTag }),
   ],
 };
 const hosted = officialServer.region === 'BR' ? 'Hosted in Brazil' : officialServer.region;
@@ -46,10 +53,13 @@ const readMore = [
   [pathFor('es'), locales.es.label],
   [pathFor('pt-br'), locales['pt-br'].label],
   [pathFor('en', 'docs'), t.nav.docs],
+  [pathFor('en', 'faq'), t.faq],
   [pathFor('en', 'compare'), t.nav.compare],
   [pathFor('en', 'download'), t.nav.download],
   [pathFor('en', 'servers'), t.nav.servers],
   ['/llms.txt', 'llms.txt'],
+  ['/llms-full.txt', 'llms-full.txt'],
+  ['/releases.xml', 'releases.xml'],
   [engine, 'GitHub'],
 ] as const;
 ---
@@ -91,13 +101,16 @@ const readMore = [
     <nav aria-label={t.overview} class="actions">
       {readMore.map(([href, label]) => <a class="button" href={href} rel={relFor(href)}>{label}</a>)}
     </nav>
+    <LegalNotice locale={locale} showLegalLink />
   </div>
 </Base>
 <style>
-  .root-brief { display: grid; gap: 2rem; }
+  .root-brief { display: grid; gap: 2rem; min-inline-size: 0; }
+  .root-brief > * { min-inline-size: 0; }
   .root-brief header { display: grid; gap: .35rem; }
   .root-brief h1 { max-inline-size: 22ch; }
-  .root-brief h2 { margin: 0 0 .6rem; }
-  .root-brief ul { max-inline-size: 72ch; }
+  .root-brief h2 { margin: 0 0 .6rem; text-wrap: wrap; }
+  .root-brief ul { max-inline-size: min(72ch, 100%); }
+  .root-brief p, .root-brief li, .root-brief a { overflow-wrap: anywhere; }
   .meta-line { margin: 0; color: var(--text-2); }
 </style>

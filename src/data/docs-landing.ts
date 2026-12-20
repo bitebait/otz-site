@@ -16,7 +16,7 @@ export const docsLanding: Record<Locale, {
   guides: Guide[];
 }> = {
   en: {
-    intro: 'Install OTZ, validate your TFS 0.4 datapack, migrate your database and run on Windows, Linux, macOS or Docker.',
+    intro: 'Step-by-step guides to try OTZ on a copy of your 8.60 server: install the single binary, run read-only --check, migrate SQL and AACs with rollback safety, and operate on Windows, Linux, macOS or Docker.',
     startTitle: 'First time with OTZ?',
     startBefore: 'Start with',
     installLabel: 'Installation',
@@ -38,7 +38,7 @@ export const docsLanding: Record<Locale, {
     ],
   },
   es: {
-    intro: 'Instala OTZ, valida tu datapack TFS 0.4, migra tu base de datos y opera en Windows, Linux, macOS o Docker.',
+    intro: 'Guías paso a paso para probar OTZ en una copia de tu servidor 8.60: instalar el binario único, ejecutar --check en solo lectura, migrar SQL y AACs con vuelta atrás segura, y operar en Windows, Linux, macOS o Docker.',
     startTitle: '¿Primera vez con OTZ?',
     startBefore: 'Empieza por',
     installLabel: 'Instalación',
@@ -60,7 +60,7 @@ export const docsLanding: Record<Locale, {
     ],
   },
   'pt-br': {
-    intro: 'Instale o OTZ, valide seu datapack TFS 0.4, migre o banco e opere no Windows, Linux, macOS ou Docker.',
+    intro: 'Guias passo a passo para testar o OTZ numa cópia do seu servidor 8.60: instalar o executável único, rodar --check somente leitura, migrar SQL e AACs com reversão segura e operar em Windows, Linux, macOS ou Docker.',
     startTitle: 'Primeira vez com o OTZ?',
     startBefore: 'Comece por',
     installLabel: 'Instalação',

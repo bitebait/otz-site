@@ -1,27 +1,27 @@
 {
   "hero": {
-    "eyebrow": "Código aberto · OpenTibia 8.60 · Go",
-    "heading": "Seu servidor 8.60, agora numa engine em Go.",
-    "intro": "Carregue o mapa, os scripts Lua, o banco SQL e o site AAC que você já usa no TFS 0.4. Um executável pronto para Windows, Linux e macOS (ou imagem Docker), com `--check` para conferir sua pasta antes de abrir.",
-    "download": "Baixar v0.2.0",
+    "eyebrow": "OTZ · OpenTibia 8.60 de código aberto · Go",
+    "heading": "A solução moderna definitiva para servidores 8.60.",
+    "intro": "Seu datapack antigo de TFS 0.4 (r3749 a r3973 + opt-ins) roda como está. Teste numa cópia com `--check` somente leitura, migre em minutos e volte quando quiser. Mediu 56,6 a 124,2 MiB de RAM e p99.9 <= 2 ms com 300 bots.",
+    "download": "Baixar o OTZ",
     "docs": "Testar no servidor ao vivo"
   },
   "meta": {
     "Landing": [
-      "OTZ: engine OpenTibia 8.60 em Go para servidores TFS 0.4",
-      "Rode seu mapa, scripts Lua, banco SQL e site AAC do TFS 0.4 em um executável pronto para Windows, Linux e macOS ou imagem Docker. Código aberto, GPL-3.0."
+      "OTZ · Engine OpenTibia 8.60 em Go (compatível com TFS 0.4)",
+      "Rode seu datapack antigo TFS 0.4 (r3749 a r3973 + opt-ins) como está num executável Go ou Docker. Confira uma cópia com --check e volte quando quiser."
     ],
     "Download": [
-      "Baixar o OTZ para Windows, Linux e macOS",
-      "Baixe o OTZ e inicie seu servidor 8.60 localmente em 127.0.0.1:7171. Rode --check quando o config.lua já existir."
+      "Baixar o OTZ para Windows, Linux, macOS e Docker",
+      "Baixe o OTZ, confira SHA256SUMS.txt e teste seu servidor 8.60 localmente em 127.0.0.1:7171, ou suba com Docker Compose."
     ],
     "Changelog": [
       "Changelog do OTZ: novidades por versão para servidores 8.60",
-      "Histórico de versões do OTZ: recursos práticos, estabilidade, segurança, correções e notas de atualização para servidores TFS 0.4 e OTServ 8.60."
+      "Notas de versão para admins 8.60: memória, saves, proteções integradas e passos de atualização."
     ],
     "Servers": [
       "Diretório de servidores OTZ: servidores 8.60 com OTZ",
-      "Servidores OpenTibia 8.60 rodando OTZ, cadastrados pelos próprios administradores. Cada cadastro é revisado antes de publicar."
+      "Servidores OpenTibia 8.60 rodando OTZ, cadastrados pelos próprios administradores, mais o servidor oficial de testes hospedado no Brasil."
     ]
   },
   "quickOs": {
@@ -141,14 +141,14 @@
       "Versão estável consolidada junto com a comunidade. Experimente a v0.2.0, compartilhe seu relato e ajude a amadurecer a engine."
     ]
   ],
-  "transparency": "O OTZ está em desenvolvimento ativo com apoio de IA, validado por testes automatizados (incluindo `-race`) e uso real com datapacks TFS 0.4 e sites AAC. Estou constantemente revisando o código e o comportamento do servidor, caçando bugs e preparando correções para as próximas versões; por ser um projeto de uma pessoa só, pode haver atrasos de vez em quando, mas estou dando o meu melhor para manter e evoluir a engine. Se encontrar algum problema, abra uma Issue no GitHub ou conte nas Discussions.",
+  "transparency": "O OTZ é desenvolvido em Go com apoio de IA, validado por suítes automatizadas, checagens de concorrência e uso real com datapacks TFS 0.4 e sites AAC. Teste numa cópia e relate qualquer achado em GitHub Issues ou Discussions.",
   "home": {
     "metaLine": "TFS 0.4 r3777 · 1.499/1.500 itens · Go · GPL-3.0",
     "pill": "Novidades",
     "why": {
       "eyebrow": "Na prática",
-      "heading": "Por que rodar seu 8.60 no OTZ",
-      "lead": "Mantenha seu datapack TFS 0.4 e ganhe uma engine em Go pensada para compilar fácil, rodar estável e simplificar a operação do servidor.",
+      "heading": "O que muda ao rodar seu servidor no OTZ",
+      "lead": "Um executável para Windows, Linux, macOS ou Docker. Teste numa cópia com `--check`, mantenha seus arquivos intactos e volte quando quiser.",
       "cta": "Explorar todas as 318 chaves do config.lua",
       "tags": [
         "Distribuição",
@@ -175,8 +175,8 @@
     },
     "compat": {
       "eyebrow": "Compatibilidade",
-      "heading": "Compatível com a base TFS 0.4",
-      "lead": "Aproveite seu datapack, banco SQL e site AAC do TFS 0.4 sem recomeçar do zero.",
+      "heading": "Seu datapack TFS 0.4 roda como está",
+      "lead": "Mantenha intactos seu datapack (r3749 a r3973), banco SQL e site AAC. Ative recursos opt-in no config.lua só quando precisar.",
       "expandTitle": "Escopo atual: OTX2 e TFS 0.3.7",
       "expandBody": "Várias opções populares de OTX2 e TFS 0.3.7 já funcionam pelo config.lua (AutoLoot, monstros andando em fields, dano abreviado e limite de absorção). Datapacks completos desses forks ainda não foram validados.",
       "matrix": "Ver matriz técnica completa de compatibilidade",
@@ -200,9 +200,9 @@
       ]
     },
     "bench": {
-      "eyebrow": "Benchmarks · v0.2.0",
-      "heading": "Desempenho medido no datapack TFS 0.4",
-      "lead": "Cada teste usa o catálogo completo do TFS 0.4 r3777 (375 monstros, 130 magias e 25 NPCs) contra o teto de 50 ms do tick 8.60, com mapa e ambiente declarados.",
+      "eyebrow": "Benchmarks",
+      "heading": "Números medidos que você pode conferir",
+      "lead": "Cada teste usa o catálogo TFS 0.4 r3777 (375 monstros, 130 magias e 25 NPCs) contra o tick de 50 ms do 8.60, com mapa, ambiente e passos publicados.",
       "cta": "Ver benchmarks completos e método"
     },
     "quick": {
@@ -214,15 +214,15 @@
       "eyebrow": "Diretório de servidores"
     },
     "news": {
-      "eyebrow": "Versão atual · v0.2.0",
-      "heading": "Novidades da v0.2.0",
+      "eyebrow": "Versão atual · {releaseTag}",
+      "heading": "Novidades da {releaseTag}",
       "lead": "Principais entregas e correções desta versão.",
-      "cta": "Ler o changelog completo da v0.2.0"
+      "cta": "Ler o changelog completo"
     },
     "roadmap": {
       "eyebrow": "Roadmap",
       "heading": "Próximos passos",
-      "lead": "O caminho da v0.2.0 até a v1.0.0 é guiado por servidores reais e pelos relatos da comunidade."
+      "lead": "O próximo ciclo e a v1.0.0 seguem relatos reais de admins com servidores no ar."
     }
   }
 }

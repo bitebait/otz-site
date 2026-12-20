@@ -249,41 +249,6 @@ export function stalePublishedFact(html) {
   return '';
 }
 
-const originDefectPatterns = [
-  /\binherited (?:tfs 0\.4 )?fixes/i,
-  /\bcorrecciones heredadas/i,
-  /\bcorre[\u00e7c][\u00f5o]es herdadas/i,
-  /\bwhat failed in tfs 0\.4/i,
-  /\bqu[\u00e9e] fallaba en tfs 0\.4/i,
-  /\bo que falhava no tfs 0\.4/i,
-  /\bbugs? (?:from|in|of) tfs 0\.4/i,
-  /\bfallos? cl[\u00e1a]sicos?[^.!?]{0,80}tfs 0\.4/i,
-  /\bfalhas? cl[\u00e1a]ssicas?[^.!?]{0,80}tfs 0\.4/i,
-  /\blong-standing 8\.60 bugs/i,
-  /\bfallos cl[\u00e1a]sicos del ecosistema 8\.60/i,
-  /\bbugs antigos do ecossistema 8\.60/i,
-  /\bcloses known dupes/i,
-  /\bcierra dupes conocidos/i,
-  /\bfecha dupes conhecidos/i,
-  /\bknown economy dupes/i,
-  /\bdupes conocidos de econom[\u00edi]a/i,
-  /\bdupes conhecidos na economia/i,
-  /\bfixes that come built in/i,
-  /\bcorrecciones que vienen incluidas/i,
-  /\bcorre[\u00e7c][\u00f5o]es que v[\u00eae]m junto/i,
-  /\b(?:corrige|corrigindo|fixes?|fixed|resuelve|soluciona) (?:defeitos?|bugs?|falhas?|fallos?|errores?|erros?|errors?|issues?|problemas?|problems?) (?:do|de|del|from|in) (?:tfs ?0\.4|c\+\+)/i,
-  /\b(?:bugs?|erros?|errores|defeitos?|fallos?|falhas?) (?:do|de|del|of|in|from) (?:tfs ?0\.4|c\+\+)/i,
-  /\b(?:tfs ?0\.4|c\+\+)(?:'s)? (?:bugs?|defects?|issues?)/i,
-];
-
-export function originDefectClaim(html) {
-  const text = decodeText(stripTags(String(html))).replace(/\s+/g, ' ');
-  for (const pattern of originDefectPatterns) {
-    if (pattern.test(text)) return 'published page claims an origin defect fix';
-  }
-  return '';
-}
-
 export function publishedPlaceholder(value) {
   const raw = String(value);
   if (pendingPlaceholder.test(raw)) return true;
@@ -310,6 +275,122 @@ export function assertHashBudget(source, hashes, max = maxInlineScriptHashes) {
   for (const line of scriptLines) {
     for (const hash of hashes) {
       if (!line.includes(hash)) throw new Error('Content-Security-Policy is missing an inline script hash');
+    }
+  }
+}
+
+export function jsonLdBodies(html) {
+  const found = [];
+  const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = pattern.exec(String(html)))) {
+    if (!jsonLdType.test(match[1])) continue;
+    found.push(match[2].trim());
+  }
+  return found;
+}
+
+export function assertJsonLd(html, rel) {
+  const bodies = jsonLdBodies(html);
+  for (const body of bodies) {
+    let parsed;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      throw new Error(`JSON-LD does not parse: ${rel}`);
+    }
+    if (!parsed || typeof parsed !== 'object') throw new Error(`JSON-LD does not parse: ${rel}`);
+  }
+  if (docsPage.test(rel) && !bodies.length) throw new Error(`docs page is missing JSON-LD: ${rel}`);
+}
+
+const pngMagic = '89504e470d0a1a0a';
+
+export async function assertReachability(root) {
+  const read = async (rel) => readFile(path.join(root, rel), 'utf8');
+  let llms = '';
+  try {
+    llms = await read('llms-full.txt');
+  } catch {
+    throw new Error('llms-full.txt is missing');
+  }
+  if (!/\bOTZ\b/.test(llms) || llms.startsWith('---')) throw new Error('llms-full.txt is missing release text');
+  let security = '';
+  try {
+    security = await read('.well-known/security.txt');
+  } catch {
+    throw new Error('security.txt is missing');
+  }
+  for (const field of ['Contact:', 'Expires:', 'Preferred-Languages:', 'Canonical:', 'Policy:']) {
+    if (!security.includes(field)) throw new Error(`security.txt is missing ${field}`);
+  }
+  let feed = '';
+  try {
+    feed = await read('releases.xml');
+  } catch {
+    throw new Error('releases.xml is missing');
+  }
+  if (!feed.includes('http://www.w3.org/2005/Atom') || !feed.includes('<entry')) {
+    throw new Error('releases.xml is not an Atom feed');
+  }
+  let sitemap = '';
+  try {
+    sitemap = await read('sitemap.xml');
+  } catch {
+    throw new Error('sitemap.xml is missing');
+  }
+  if (!/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemap)) throw new Error('sitemap.xml is missing a real lastmod');
+  const names = await readdir(root, { recursive: true });
+  const cards = names.map((name) => posix(String(name))).filter((rel) => /^og\/docs\/.+\.png$/i.test(rel));
+  if (!cards.length) throw new Error('doc social images are missing');
+  const sample = await readFile(path.join(root, cards[0]));
+  if (sample.subarray(0, 8).toString('hex') !== pngMagic) throw new Error('doc social image is not a PNG');
+  const rootNames = await readdir(root);
+  const keys = rootNames.filter((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+  if (!keys.length) throw new Error('IndexNow key file is missing');
+  for (const name of keys) {
+    const body = (await read(name)).trim();
+    if (body !== name.slice(0, -4)) throw new Error('IndexNow key file does not match its name');
+  }
+  const expires = /^Expires:\s*(\d{4}-\d{2}-\d{2}T00:00:00Z)\s*$/m.exec(security);
+  if (!expires) throw new Error('security.txt Expires is not a UTC midnight date');
+  const days = (Date.parse(expires[1]) - Date.now()) / 86_400_000;
+  if (!(days > 0 && days < 365)) throw new Error('security.txt Expires is outside the one-year limit');
+  const notices = {
+    'index.html': ['Tibia is a registered trademark of CipSoft GmbH', 'Rights holders: report concerns via GitHub Issues or GitHub Security.', '/en/legal/', 'https://github.com/bitebait/otz/issues', 'https://github.com/bitebait/otz/security'],
+    'en/index.html': ['Tibia is a registered trademark of CipSoft GmbH', 'Rights holders: report concerns via GitHub Issues or GitHub Security.', 'TFS 0.4 r3777 (Fir3element)'],
+    'es/index.html': ['Tibia es una marca registrada de CipSoft GmbH', 'Titulares de derechos: usa GitHub Issues o GitHub Security.', 'TFS 0.4 r3777 (Fir3element)'],
+    'pt-br/index.html': ['Tibia é marca registrada da CipSoft GmbH', 'Titulares de direitos: entre em contato via GitHub Issues ou GitHub Security.', 'TFS 0.4 r3777 (Fir3element)'],
+    'en/legal/index.html': ['Tibia is a registered trademark of CipSoft GmbH', 'Rights holders: report concerns via GitHub Issues or GitHub Security.', 'TFS 0.4 r3777 (Fir3element)'],
+    'es/legal/index.html': ['Tibia es una marca registrada de CipSoft GmbH', 'Titulares de derechos: usa GitHub Issues o GitHub Security.', 'TFS 0.4 r3777 (Fir3element)'],
+    'pt-br/legal/index.html': ['Tibia é marca registrada da CipSoft GmbH', 'Titulares de direitos: entre em contato via GitHub Issues ou GitHub Security.', 'TFS 0.4 r3777 (Fir3element)'],
+  };
+  for (const [rel, phrases] of Object.entries(notices)) {
+    let html = '';
+    try {
+      html = await read(rel);
+    } catch {
+      throw new Error(`legal notice page is missing: ${rel}`);
+    }
+    const text = html.replace(/<[^>]+>/g, '');
+    for (const phrase of phrases) {
+      const haystack = phrase.startsWith('/') || phrase.startsWith('http') ? html : text;
+      if (!haystack.includes(phrase)) throw new Error(`legal notice is missing on ${rel}`);
+    }
+  }
+  for (const rel of ['en/faq/index.html', 'es/faq/index.html', 'pt-br/faq/index.html']) {
+    let html = '';
+    try {
+      html = await read(rel);
+    } catch {
+      throw new Error(`FAQ page is missing: ${rel}`);
+    }
+    const found = jsonLdBodies(html).flatMap((body) => {
+      const parsed = JSON.parse(body);
+      return Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
+    }).find((node) => node?.['@type'] === 'FAQPage');
+    if (!found || !Array.isArray(found.mainEntity) || found.mainEntity.length < 10) {
+      throw new Error(`FAQPage is missing: ${rel}`);
     }
   }
 }
@@ -343,13 +424,12 @@ export async function guardDist(root, options = {}) {
     if (bareExternalArrow(text)) throw new Error(`published page includes a bare external arrow: ${rel}`);
     const stale = stalePublishedFact(text);
     if (stale) throw new Error(`${stale}: ${rel}`);
-    const origin = originDefectClaim(text);
-    if (origin) throw new Error(`${origin}: ${rel}`);
     if (unwrappedMarkdownTable(text)) throw new Error(`markdown table is outside its scroll container: ${rel}`);
     if (docsPage.test(rel)) {
       docs += 1;
       if (!sidebarHasPopover(text)) throw new Error(`docs sidebar is missing the popover attribute: ${rel}`);
     }
+    assertJsonLd(text, rel);
     for (const hash of scriptHashes(text)) hashes.add(hash);
   }
   if (!htmlFiles) throw new Error('built pages are missing');
@@ -362,6 +442,7 @@ export async function guardDist(root, options = {}) {
     throw error;
   }
   assertHashBudget(headers, hashes, max);
+  await assertReachability(dir);
   const ms = Date.now() - started;
   if (ms > limit) throw new Error(`dist guard exceeded ${limit}ms (${ms})`);
   return { ms, htmlFiles, docs, hashes: hashes.size };

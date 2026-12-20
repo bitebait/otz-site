@@ -1,27 +1,27 @@
 {
   "hero": {
-    "eyebrow": "Open source · OpenTibia 8.60 · Go",
-    "heading": "Your 8.60 server, on a Go engine.",
-    "intro": "Load the map, Lua scripts, SQL database and AAC site you already run on TFS 0.4. One ready-to-run build for Windows, Linux and macOS (or a Docker image), with `--check` to inspect your folder before opening.",
-    "download": "Download v0.2.0",
+    "eyebrow": "OTZ · Open-source OpenTibia 8.60 · Go",
+    "heading": "The definitive modern solution for 8.60 servers.",
+    "intro": "Your legacy TFS 0.4 datapack (r3749 to r3973 + opt-ins) runs as is. Test on a copy with read-only `--check`, migrate in minutes and roll back whenever you want. Measured at 56.6 to 124.2 MiB RAM and p99.9 <= 2 ms with 300 bots.",
+    "download": "Download OTZ",
     "docs": "Try the live test server"
   },
   "meta": {
     "Landing": [
-      "OTZ: OpenTibia 8.60 engine in Go for TFS 0.4 servers",
-      "Run your TFS 0.4 map, Lua scripts, SQL database and AAC site on one ready build for Windows, Linux and macOS or a Docker image. Open source, GPL-3.0."
+      "OTZ · OpenTibia 8.60 server engine in Go (TFS 0.4 compatible)",
+      "Run your legacy TFS 0.4 datapack (r3749 to r3973 + opt-ins) as is on a single Go binary or Docker. Check a copy with --check and roll back anytime."
     ],
     "Download": [
-      "Download OTZ for Windows, Linux and macOS",
-      "Download OTZ and start your 8.60 server locally on 127.0.0.1:7171. Run --check once config.lua is in place."
+      "Download OTZ for Windows, Linux, macOS and Docker",
+      "Download OTZ, verify SHA256SUMS.txt and test your 8.60 server locally on 127.0.0.1:7171, or start with Docker Compose."
     ],
     "Changelog": [
       "OTZ Changelog: releases for 8.60 server admins",
-      "Version history for OTZ: practical features, stability, security, fixes and upgrade notes for TFS 0.4 and OTServ 8.60 servers."
+      "Release notes for 8.60 server admins: memory, saves, built-in safeguards and upgrade steps."
     ],
     "Servers": [
       "OTZ Server Directory: 8.60 servers running OTZ",
-      "OpenTibia 8.60 servers running OTZ, submitted by their administrators. Every entry is reviewed before going live."
+      "OpenTibia 8.60 servers running OTZ, submitted by their administrators, plus the official public test server hosted in Brazil."
     ]
   },
   "quickOs": {
@@ -141,14 +141,14 @@
       "Stable release shaped together with the community. Try v0.2.0, share feedback from your server and help the engine mature."
     ]
   ],
-  "transparency": "OTZ is under active development with AI assistance, backed by automated tests (including `-race`) and real runs with TFS 0.4 datapacks and AAC sites. I am constantly reviewing the engine and server behavior, tracking down bugs, and preparing fixes for upcoming releases; since this is a one-person project, updates can sometimes take a bit longer, but I am doing my best to maintain and improve it. If you spot a problem, open a GitHub Issue or join Discussions.",
+  "transparency": "OTZ is built in Go with AI assistance, backed by automated test suites, concurrency checks and real runs on TFS 0.4 datapacks and AAC sites. Try it on a copy and report any finding in GitHub Issues or Discussions.",
   "home": {
     "metaLine": "TFS 0.4 r3777 · 1,499/1,500 items · Go · GPL-3.0",
     "pill": "What's new",
     "why": {
       "eyebrow": "In practice",
-      "heading": "Why run your 8.60 server on OTZ",
-      "lead": "Keep your TFS 0.4 datapack and gain a Go engine built for faster builds, steadier gameplay and simpler daily operation.",
+      "heading": "What changes when you run OTZ",
+      "lead": "One binary for Windows, Linux, macOS or Docker. Test on a copy with `--check`, keep your files untouched and roll back whenever you want.",
       "cta": "Explore all 318 config.lua keys",
       "tags": [
         "Build & deploy",
@@ -175,8 +175,8 @@
     },
     "compat": {
       "eyebrow": "Compatibility",
-      "heading": "Built for your TFS 0.4 setup",
-      "lead": "Reuse your TFS 0.4 datapack, SQL database and AAC site without starting over.",
+      "heading": "Your TFS 0.4 datapack runs as is",
+      "lead": "Keep your r3749 to r3973 datapack, SQL database and AAC site untouched. Turn on opt-in config.lua options only when you need them.",
       "expandTitle": "Current scope: OTX2 and TFS 0.3.7",
       "expandBody": "Popular config.lua options from OTX2 and TFS 0.3.7 already work today (AutoLoot, monsters walking on fields, abbreviated damage and absorption cap). Full datapacks from these forks have not been validated yet.",
       "matrix": "See the full technical compatibility matrix",
@@ -200,9 +200,9 @@
       ]
     },
     "bench": {
-      "eyebrow": "Benchmarks · v0.2.0",
-      "heading": "Measured on a real TFS 0.4 datapack",
-      "lead": "Every run uses the full TFS 0.4 r3777 catalog (375 monsters, 130 spells and 25 NPCs) against the 50 ms 8.60 tick budget, with map size and host labeled.",
+      "eyebrow": "Benchmarks",
+      "heading": "Measured numbers you can verify",
+      "lead": "Every run uses the TFS 0.4 r3777 catalog (375 monsters, 130 spells and 25 NPCs) against the 50 ms 8.60 tick, with map size, host and steps published openly.",
       "cta": "See full benchmarks and method"
     },
     "quick": {
@@ -214,15 +214,15 @@
       "eyebrow": "Server Directory"
     },
     "news": {
-      "eyebrow": "Current release · v0.2.0",
-      "heading": "New in v0.2.0",
+      "eyebrow": "Current release · {releaseTag}",
+      "heading": "What's new in {releaseTag}",
       "lead": "Key additions and fixes shipped in the current release.",
-      "cta": "Read the full v0.2.0 changelog"
+      "cta": "Read the full changelog"
     },
     "roadmap": {
       "eyebrow": "Roadmap",
       "heading": "What's next",
-      "lead": "The path from v0.2.0 to v1.0.0 is shaped by real servers and community reports."
+      "lead": "The next cycle and v1.0.0 follow real reports from admins running live servers."
     }
   }
 }

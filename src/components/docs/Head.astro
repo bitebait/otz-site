@@ -2,6 +2,9 @@
 import { languages, locales, pathFor, siteURL, type Locale } from '../../config';
 import { translatedDocs } from '../../data/docs';
 import { ui } from '../../data/ui';
+import { guideSteps, migrationSections } from '../../lib/howto';
+import { breadcrumbList, howTo } from '../../lib/jsonld';
+import { modifiedFor } from '../../lib/lastmod';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale as Locale | undefined;
@@ -14,8 +17,10 @@ const canonical = absolute(pathFor(canonicalLocale, slug));
 const tags = route.head.filter(({ attrs }) =>
   attrs?.hreflang == null && (translations.length === 0 ||
     (attrs?.rel !== 'canonical' && attrs?.property !== 'og:url')));
-const og = absolute('/og.png');
+const docPage = slug === 'docs' ? 'index' : slug.replace(/^docs\//, '');
+const og = absolute(`/og/docs/${localeCode}/${docPage}.png`);
 const ogLocale = { en: 'en_US', es: 'es_ES', 'pt-br': 'pt_BR' } as const;
+const modified = modifiedFor(localeCode, slug);
 const entry = route.entry as { data?: { title?: string; description?: string } } | undefined;
 const entryTitle = entry?.data?.title || 'OTZ';
 const entryDescription = (entry?.data?.description || '').replaceAll('`', '');
@@ -23,25 +28,48 @@ const imageAlt = entryDescription || 'OTZ';
 const t = ui[localeCode];
 const homeUrl = absolute(pathFor(localeCode));
 const docsUrl = absolute(pathFor(localeCode, 'docs'));
-const crumbs: Record<string, unknown>[] = [
-  { '@type': 'ListItem', position: 1, name: t.nav.home, item: homeUrl },
-  { '@type': 'ListItem', position: 2, name: t.nav.docs, item: docsUrl },
+const crumbs = [
+  { name: t.nav.home, item: homeUrl },
+  { name: t.nav.docs, item: docsUrl },
 ];
-if (slug !== 'docs') crumbs.push({ '@type': 'ListItem', position: 3, name: entryTitle, item: canonical });
-const structured = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'TechArticle',
-      headline: entryTitle,
+if (slug !== 'docs') crumbs.push({ name: entryTitle, item: canonical });
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'TechArticle',
+    headline: entryTitle,
+    description: entryDescription,
+    inLanguage: locales[localeCode].lang,
+    url: canonical,
+    dateModified: modified,
+    isPartOf: { '@type': 'WebSite', name: 'OTZ', url: new URL('/', siteURL).href },
+  },
+  breadcrumbList(crumbs),
+];
+const guide = slug === 'docs/install' ? 'install' : slug === 'docs/migration' ? 'migration' : '';
+if (guide === 'migration') {
+  const sections = migrationSections(localeCode);
+  if (sections.length) {
+    graph.push(howTo({
+      name: entryTitle,
       description: entryDescription,
       inLanguage: locales[localeCode].lang,
-      url: canonical,
-      isPartOf: { '@type': 'WebSite', name: 'OTZ', url: new URL('/', siteURL).href },
-    },
-    { '@type': 'BreadcrumbList', itemListElement: crumbs },
-  ],
-};
+      dateModified: modified,
+      sections,
+    }));
+  }
+} else if (guide) {
+  const steps = guideSteps(localeCode, guide);
+  if (steps.length) {
+    graph.push(howTo({
+      name: entryTitle,
+      description: entryDescription,
+      inLanguage: locales[localeCode].lang,
+      dateModified: modified,
+      steps,
+    }));
+  }
+}
+const structured = { '@context': 'https://schema.org', '@graph': graph };
 const jsonLd = JSON.stringify(structured).replace(/[<>&\u2028\u2029]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
 ---
 {tags.map(({ tag: Tag, attrs, content }) => content == null ? <Tag {...attrs} /> : <Tag {...attrs}>{content}</Tag>)}

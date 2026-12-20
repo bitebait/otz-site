@@ -33,7 +33,7 @@ dl { margin-block: .9rem; }
 figure { margin: 0; }
 figcaption, .muted { color: var(--text-2); }
 small, figcaption { font-size: var(--fs-small); line-height: 1.5; }
-.wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; min-inline-size: 0; }
 @media (min-width: 48rem) { .wrap { width: min(100% - 3rem, 72rem); } }
 .section-head { display: grid; gap: .4rem; margin-bottom: 1.75rem; }
 .section-head-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem 1.5rem; }

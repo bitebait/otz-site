@@ -1,7 +1,6 @@
 import { languages, locales, pageSlugs, pathFor, siteURL, type Locale } from '../config';
-import catalog from '../data/changelog.json';
 import { translatedDocs } from '../data/docs';
-import release from '../data/release.json';
+import { modifiedFor } from '../lib/lastmod';
 
 export async function GET({ site }: { site?: URL }) {
   const docs = await translatedDocs();
@@ -10,9 +9,9 @@ export async function GET({ site }: { site?: URL }) {
     ...docs,
   ];
   const absolute = (code: Locale, slug: string) => new URL(pathFor(code, slug), site ?? siteURL).href;
-  const lastmod = catalog.entries.find((entry) => entry.tag === release.tag)?.date;
-  const lastmodTag = lastmod && /^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? `<lastmod>${lastmod}</lastmod>` : '';
   const urls = entries.map(([slug, codes]) => codes.map((code) => {
+    const lastmod = modifiedFor(code, slug);
+    const lastmodTag = /^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? `<lastmod>${lastmod}</lastmod>` : '';
     const alternates = codes.map((language) => `<xhtml:link rel="alternate" hreflang="${locales[language].lang}" href="${absolute(language, slug)}" />`);
     if (codes.includes('en')) alternates.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${absolute('en', slug)}" />`);
     return `<url><loc>${absolute(code, slug)}</loc>${lastmodTag}${alternates.join('')}</url>`;
