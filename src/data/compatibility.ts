@@ -11,7 +11,7 @@ export const compatibilityRows: { revision: string; reference: boolean; cells: C
 
 export const compatibility = {
   en: {
-    sectionLead: 'Your legacy TFS 0.4 datapack (r3749 to r3973), SQLite, MySQL or MariaDB database and AAC website run as is, with opt-in config.lua features ready when you want them.',
+    sectionLead: 'What is tested today on TFS 0.4 (r3749 to r3973), databases and AAC websites, and what is still outside scope.',
     tableCaption: 'Tested TFS 0.4 revisions by database engine',
     columns: ['Revision', 'SQLite', 'MySQL', 'MariaDB'],
     referenceBadge: 'reference',
@@ -33,7 +33,7 @@ export const compatibility = {
     cta: 'See full compatibility matrix',
   },
   es: {
-    sectionLead: 'Tu datapack antiguo de TFS 0.4 (r3749 a r3973), base SQLite, MySQL o MariaDB y sitio AAC corren tal cual están, con opciones opt-in en config.lua listas cuando las necesites.',
+    sectionLead: 'Qué está probado hoy con TFS 0.4 (r3749 a r3973), bases de datos y sitios AAC, y qué sigue fuera de alcance.',
     tableCaption: 'Revisiones de TFS 0.4 probadas por motor de base de datos',
     columns: ['Revisión', 'SQLite', 'MySQL', 'MariaDB'],
     referenceBadge: 'referencia',
@@ -55,7 +55,7 @@ export const compatibility = {
     cta: 'Ver matriz completa de compatibilidad',
   },
   'pt-br': {
-    sectionLead: 'Seu datapack antigo de TFS 0.4 (r3749 a r3973), banco SQLite, MySQL ou MariaDB e site AAC rodam como estão, com recursos opt-in no config.lua prontos quando você precisar.',
+    sectionLead: 'O que já foi testado com TFS 0.4 (r3749 a r3973), bancos e sites AAC, e o que ainda está fora de escopo.',
     tableCaption: 'Revisões do TFS 0.4 testadas por banco de dados',
     columns: ['Revisão', 'SQLite', 'MySQL', 'MariaDB'],
     referenceBadge: 'referência',
