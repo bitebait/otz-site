@@ -1,6 +1,6 @@
 ---
 title: "Compatibilidade"
-description: "Revisões antigas TFS 0.4 validadas (r3749 a r3973), recursos opt-in no config.lua, suporte a SQLite, MySQL e MariaDB, sites AAC e proteções integradas."
+description: "Revisões TFS 0.4 testadas (r3749 a r3973), recursos opt-in no config.lua, suporte a SQLite, MySQL e MariaDB, sites AAC e proteções integradas."
 lang: "pt-BR"
 sidebar:
   label: "Compatibilidade"
@@ -8,7 +8,7 @@ sidebar:
 
 <!-- source: docs/pt-BR/COMPATIBILITY.md -->
 
-OTZ é a solução moderna definitiva para servidores 8.60, compatível com datapacks antigos (TFS 0.4, revs r3749 a r3973 e opt-ins). Seus arquivos ficam intactos para validar uma cópia com `--check` e voltar quando quiser; r3777 é a referência para datapacks, config.lua, schemas SQL e API Lua (1.499/1.500 itens na matriz e 399 APIs Lua).
+O OTZ implementa o protocolo 8.60 e o comportamento do TFS 0.4, testado nas revisões r3749 a r3973, com r3777 como referência para datapacks, config.lua, schemas SQL e API Lua (1.499/1.500 itens na matriz e 399 APIs Lua).
 
 ## Datapacks TFS 0.4
 

@@ -1,15 +1,15 @@
 {
   "hero": {
-    "eyebrow": "OTZ · Open-source OpenTibia 8.60 · Go",
-    "heading": "The definitive modern solution for 8.60 servers.",
-    "intro": "Your legacy TFS 0.4 datapack (r3749 to r3973 + opt-ins) runs as is. Test on a copy with read-only `--check`, migrate in minutes and roll back whenever you want. Measured at 56.6 to 124.2 MiB RAM and p99.9 <= 2 ms with 300 bots.",
+    "eyebrow": "Open source · OpenTibia 8.60 · Go",
+    "heading": "Your 8.60 server, on a modern Go engine.",
+    "intro": "Load the map, Lua scripts, SQL database and AAC site you already run on TFS 0.4 (tested on r3749 to r3973). One ready-to-run build for Windows, Linux and macOS, or a Docker image, with `--check` to inspect a copy of your server before opening.",
     "download": "Download OTZ",
     "docs": "Try the live test server"
   },
   "meta": {
     "Landing": [
       "OTZ · OpenTibia 8.60 server engine in Go (TFS 0.4 compatible)",
-      "Run your legacy TFS 0.4 datapack (r3749 to r3973 + opt-ins) as is on a single Go binary or Docker. Check a copy with --check and roll back anytime."
+      "Run the map, Lua scripts, SQL database and AAC site from your TFS 0.4 server (r3749 to r3973) on one build for Windows, Linux, macOS or Docker. Open source, GPL-3.0."
     ],
     "Download": [
       "Download OTZ for Windows, Linux, macOS and Docker",
@@ -148,7 +148,7 @@
     "why": {
       "eyebrow": "In practice",
       "heading": "What changes when you run OTZ",
-      "lead": "One binary for Windows, Linux, macOS or Docker. Test on a copy with `--check`, keep your files untouched and roll back whenever you want.",
+      "lead": "One build for Windows, Linux, macOS or Docker, with `--check` to inspect your server folder before you open it.",
       "cta": "Explore all 318 config.lua keys",
       "tags": [
         "Build & deploy",
@@ -175,8 +175,8 @@
     },
     "compat": {
       "eyebrow": "Compatibility",
-      "heading": "Your TFS 0.4 datapack runs as is",
-      "lead": "Keep your r3749 to r3973 datapack, SQL database and AAC site untouched. Turn on opt-in config.lua options only when you need them.",
+      "heading": "Built for your TFS 0.4 setup",
+      "lead": "Reuse your TFS 0.4 datapack (r3749 to r3973), SQL database and AAC site without starting over. Extra config.lua options stay off until you turn them on.",
       "expandTitle": "Current scope: OTX2 and TFS 0.3.7",
       "expandBody": "Popular config.lua options from OTX2 and TFS 0.3.7 already work today (AutoLoot, monsters walking on fields, abbreviated damage and absorption cap). Full datapacks from these forks have not been validated yet.",
       "matrix": "See the full technical compatibility matrix",

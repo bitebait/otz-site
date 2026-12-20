@@ -1,15 +1,15 @@
 {
   "hero": {
-    "eyebrow": "OTZ · OpenTibia 8.60 de código abierto · Go",
-    "heading": "La solución moderna definitiva para servidores 8.60.",
-    "intro": "Tu datapack antiguo de TFS 0.4 (r3749 a r3973 + opt-ins) corre tal cual está. Prueba en una copia con `--check` en solo lectura, migra en minutos y vuelve atrás cuando quieras. Midió 56,6 a 124,2 MiB de RAM y p99.9 <= 2 ms con 300 bots.",
+    "eyebrow": "Código abierto · OpenTibia 8.60 · Go",
+    "heading": "Tu servidor 8.60, en un motor moderno en Go.",
+    "intro": "Carga el mapa, los scripts Lua, la base SQL y la web AAC que ya usas con TFS 0.4 (probado de r3749 a r3973). Un ejecutable listo para Windows, Linux y macOS, o imagen Docker, con `--check` para revisar una copia de tu servidor antes de abrir.",
     "download": "Descargar OTZ",
     "docs": "Probar en el servidor en vivo"
   },
   "meta": {
     "Landing": [
       "OTZ · Motor de servidor OpenTibia 8.60 en Go (compatible TFS 0.4)",
-      "Corre tu datapack antiguo TFS 0.4 (r3749 a r3973 + opt-ins) tal cual está en un binario Go o Docker. Revisa una copia con --check y vuelve atrás cuando quieras."
+      "Corre el mapa, los scripts Lua, la base SQL y la web AAC de tu servidor TFS 0.4 (r3749 a r3973) en un ejecutable para Windows, Linux, macOS o Docker. Código abierto, GPL-3.0."
     ],
     "Download": [
       "Descargar OTZ para Windows, Linux, macOS y Docker",
@@ -148,7 +148,7 @@
     "why": {
       "eyebrow": "En la práctica",
       "heading": "Qué cambia al correr tu servidor en OTZ",
-      "lead": "Un binario para Windows, Linux, macOS o Docker. Prueba en una copia con `--check`, conserva tus archivos intactos y vuelve atrás cuando quieras.",
+      "lead": "Un ejecutable para Windows, Linux, macOS o Docker, con `--check` para revisar la carpeta de tu servidor antes de abrir.",
       "cta": "Explorar las 318 claves de config.lua",
       "tags": [
         "Distribución",
@@ -175,8 +175,8 @@
     },
     "compat": {
       "eyebrow": "Compatibilidad",
-      "heading": "Tu datapack TFS 0.4 corre tal cual está",
-      "lead": "Conserva intactos tu datapack (r3749 a r3973), base SQL y sitio AAC. Activa opciones opt-in en config.lua solo cuando las necesites.",
+      "heading": "Compatible con tu base TFS 0.4",
+      "lead": "Reutiliza tu datapack TFS 0.4 (r3749 a r3973), tu base SQL y tu web AAC sin empezar de cero. Las opciones extra de config.lua quedan apagadas hasta que las actives.",
       "expandTitle": "Alcance actual: OTX2 y TFS 0.3.7",
       "expandBody": "Varias opciones populares de OTX2 y TFS 0.3.7 ya funcionan desde config.lua (AutoLoot, monstruos sobre fields, daño abreviado y límite de absorción). Los datapacks completos de estos forks aún no están validados.",
       "matrix": "Ver matriz técnica completa de compatibilidad",

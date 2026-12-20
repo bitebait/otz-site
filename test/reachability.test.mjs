@@ -17,7 +17,8 @@ const siteRoot = new URL('..', import.meta.url);
 describe('machine-readable pages', () => {
   it('builds the English doc bundle from the release tag without frontmatter', () => {
     const text = buildLlmsFull('v0.2.0', 'https://otzengine.dev');
-    assert.match(text, /definitive modern solution for 8\.60 servers/);
+    assert.match(text, /OpenTibia 8\.60 server engine in Go for TFS 0\.4 datapacks/);
+    assert.doesNotMatch(text, /definitive|run as is/i);
     assert.match(text, /release v0\.2\.0/);
     assert.match(text, /https:\/\/otzengine\.dev\/llms\.txt/);
     assert.match(text, /https:\/\/otzengine\.dev\/releases\.xml/);
