@@ -68,6 +68,22 @@ const structured = {
     <Terminal {locale} />
   </section>
 
+  <section class="section" id="common-problems"><div class="wrap">
+    <div class="section-head">
+      <p class="section-eyebrow">{home.pains.eyebrow}</p>
+      <h2>{home.pains.heading}</h2>
+      <p class="lead">{home.pains.lead}</p>
+    </div>
+    <div class="card-grid cols-3">
+      {home.pains.items.map(([problem, answer]) => (
+        <article class="info-card">
+          <h3><InlineCopy value={problem} /></h3>
+          <p><InlineCopy value={answer} /></p>
+        </article>
+      ))}
+    </div>
+  </div></section>
+
   <section class="section band"><div class="wrap">
     <div class="section-head">
       <p class="section-eyebrow">{home.why.eyebrow}</p>

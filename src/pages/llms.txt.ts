@@ -1,5 +1,8 @@
 import { engine, languages, locales, pageSlugs, pathFor, siteURL, type Locale } from '../config';
 import { releaseTag } from '../lib/release';
+import { editorial } from '../data/ui';
+
+const pains = editorial.en.home.pains;
 
 const pages: Record<string, string> = {
   '': 'Home',
@@ -38,6 +41,12 @@ export function GET({ site }: { site?: URL }) {
     '',
     'OTZ loads your TFS 0.4 datapack with SQLite, MySQL or MariaDB and AAC websites such as MyAAC, Znote AAC or Gesior2012. Ship a single Go binary or Docker image, or rebuild directly with `go build ./cmd/otz`.',
     'Inspect your server folder in read-only mode with `--check` before launch, preview Linux filename case adjustments interactively with `--fix-case`, and verify every published benchmark with open methodology.',
+    '',
+    `## ${pains.heading}`,
+    '',
+    pains.lead,
+    '',
+    ...pains.items.map(([problem, answer]) => `- ${problem}: ${answer}`),
     '',
     `## Benchmarks (${releaseTag})`,
     '',

@@ -170,6 +170,8 @@ describe('root page for crawlers', () => {
     assert.match(page, /from '\.\.\/lib\/release'/);
     assert.match(page, /plain gate/);
     assert.match(page, /home\.compat\.items/);
+    assert.match(page, /home\.pains\.items/);
+    assert.equal(en.home.pains.items.length >= 6, true);
     assert.match(page, /copy\.features/);
     assert.match(page, /GPL-3\.0-or-later/);
     assert.match(page, /Hosted in Brazil/);
