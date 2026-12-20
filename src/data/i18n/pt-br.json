@@ -145,6 +145,37 @@
   "home": {
     "metaLine": "TFS 0.4 r3777 · 1.499/1.500 itens · Go · GPL-3.0",
     "pill": "Novidades",
+    "pains": {
+      "eyebrow": "Dores comuns",
+      "heading": "Problemas comuns de servidores 8.60, resolvidos na engine",
+      "lead": "O que costuma dar dor de cabeça em engines mais antigas já vem tratado no OTZ, sem remendar a source.",
+      "items": [
+        [
+          "`/reload` com erro derrubando o servidor",
+          "Um erro no `config.lua`, em scripts ou mods aparece no log e quem está online continua jogando."
+        ],
+        [
+          "Travadas no Global Save",
+          "Os saves e o preparo dos monstros rodam fora do loop do jogo. Casas salvam só o que mudou."
+        ],
+        [
+          "Itens sumindo em trade, casa ou banco",
+          "Trades, casas, banco, correio e guerras gravam de forma atômica no SQL: grava tudo ou nada."
+        ],
+        [
+          "Texto de jogador virando código",
+          "Livros, reportes, NPCs e talkactions tratam o que o jogador digita só como texto. O SQL usa consultas parametrizadas."
+        ],
+        [
+          "Erro do datapack só aparece com o servidor aberto",
+          "`--check` aponta arquivo e linha antes de abrir, sem alterar nada."
+        ],
+        [
+          "Compilar com CMake e caçar bibliotecas",
+          "Executável pronto para Windows, Linux, macOS ou Docker, ou um único `go build`."
+        ]
+      ]
+    },
     "why": {
       "eyebrow": "Na prática",
       "heading": "O que muda ao rodar seu servidor no OTZ",

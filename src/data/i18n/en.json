@@ -145,6 +145,37 @@
   "home": {
     "metaLine": "TFS 0.4 r3777 · 1,499/1,500 items · Go · GPL-3.0",
     "pill": "What's new",
+    "pains": {
+      "eyebrow": "Common pain points",
+      "heading": "Common 8.60 server problems, handled in the engine",
+      "lead": "What often causes headaches on older engines comes handled in OTZ, without patching the source.",
+      "items": [
+        [
+          "A bad `/reload` taking the server down",
+          "An error in `config.lua`, scripts or mods shows up in the log and players online keep playing."
+        ],
+        [
+          "Freezes during Global Save",
+          "Saves and monster preparation run outside the game loop. Houses save only what changed."
+        ],
+        [
+          "Items vanishing in trades, houses or the bank",
+          "Trades, houses, bank, mail and wars are written atomically to SQL: all or nothing."
+        ],
+        [
+          "Player text turning into code",
+          "Books, reports, NPCs and talkactions treat what players type as plain text only. SQL uses parameterized queries."
+        ],
+        [
+          "Datapack errors that only show up after launch",
+          "`--check` points to the file and line before you open, without changing anything."
+        ],
+        [
+          "Building with CMake and hunting for libraries",
+          "A ready binary for Windows, Linux, macOS or Docker, or a single `go build`."
+        ]
+      ]
+    },
     "why": {
       "eyebrow": "In practice",
       "heading": "What changes when you run OTZ",

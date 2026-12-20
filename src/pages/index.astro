@@ -75,6 +75,15 @@ const readMore = [
       <p class="meta-line mono">OTZ {releaseTag} · <a href={license} rel={relFor(license)}>GPL-3.0-or-later</a></p>
     </header>
     <section>
+      <h2>{home.pains.heading}</h2>
+      <p>{home.pains.lead}</p>
+      <ul>
+        {home.pains.items.map(([problem, answer]) => (
+          <li><strong><InlineCopy value={problem} /></strong>{' '}<InlineCopy value={answer} /></li>
+        ))}
+      </ul>
+    </section>
+    <section>
       <h2>{home.compat.heading}</h2>
       <p>{home.compat.lead}</p>
       <ul>
