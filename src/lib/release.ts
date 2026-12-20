@@ -1,4 +1,4 @@
-import release from '../data/release.json';
+import release from '../data/release.json' with { type: 'json' };
 
 export function isV020OrNewer(tag: string | undefined = release.tag): boolean {
   const match = /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag ?? '');

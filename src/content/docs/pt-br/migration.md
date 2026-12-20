@@ -28,6 +28,81 @@ No Linux, nomes de arquivo diferenciam maiúsculas e minúsculas. Ao migrar do W
 
 > **Importe `schemas/mysql.sql` ou `schemas/sqlite.sql` apenas em um banco novo e vazio.** Nunca reaplique em um banco que já possui jogadores.
 
+## Migrar um servidor TFS 0.4 em 5 passos
+
+Escolha o roteiro do seu sistema operacional. Execute sempre toda a sequência em uma cópia de teste antes de migrar um servidor em produção.
+
+### Linux
+
+1. **Fazer backup e preparar uma cópia de teste.** Pare o servidor atual e pause gravações do site AAC (conclua qualquer checkpoint WAL pendente no SQLite). Copie o banco de dados, `config.lua`, `data/` (mantendo o mapa `.otbm` junto aos arquivos de casas e spawns) e `mods/` (crie uma pasta `mods/` vazia se não usar mods) para uma pasta separada, e extraia ali o pacote Linux verificado (`linux-amd64` ou `linux-arm64`, conferido com `sha256sum -c SHA256SUMS.txt --ignore-missing`).
+2. **Apontar `config.lua` para o banco de teste.** Mantenha seu `encryptionType` atual e atualize `sqlType` (`"sqlite"` ou `"mysql"`) e as credenciais para a cópia. Use `sqlHost = "127.0.0.1"` para TCP (no Linux, `"localhost"` conecta via socket Unix).
+3. **Ajustar maiúsculas e minúsculas ao migrar do Windows.** Sistemas de arquivos Linux diferenciam maiúsculas de minúsculas. Execute `./otz --check --fix-case --config config.lua` em um terminal interativo para revisar e confirmar cada renomeação de arquivo uma a uma (confira primeiro os nomes das pastas e evite links simbólicos dentro de `dataDirectory`).
+4. **Validar em modo somente leitura (`--check`).** Execute:
+
+```bash
+./otz --check --config config.lua
+```
+
+Resolva os erros apontados e revise os avisos até obter código de saída `0`.
+
+5. **Iniciar em loopback e testar.** Suba a cópia vinculada a loopback:
+
+```bash
+TFS_FORCE_LOOPBACK=1 ./otz --config config.lua
+```
+
+Conecte seu cliente 8.60 em `127.0.0.1:7171` e teste login, criação de personagem, combate, save, desligamento limpo, reinício, inventário, Depot, casas, guildas e fluxos do AAC antes de ir para produção.
+
+### Windows
+
+1. **Fazer backup e preparar uma cópia de teste.** Pare o servidor atual e pause gravações do site AAC (conclua qualquer checkpoint WAL pendente no SQLite). Copie o banco de dados, `config.lua`, `data/` (mantendo o mapa `.otbm` junto aos arquivos de casas e spawns) e `mods/` (crie uma pasta `mods/` vazia se não usar mods) para uma pasta separada, e extraia ali o `windows-amd64.zip` (conferido com `Get-FileHash` frente ao `SHA256SUMS.txt`).
+2. **Apontar `config.lua` para o banco de teste.** Mantenha seu `encryptionType` atual e configure `sqlType` (`"sqlite"` com `sqlFile`, ou `"mysql"` com `sqlHost = "127.0.0.1"`, `sqlPort`, `sqlDatabase`, `sqlUser` e `sqlPass`). No Windows, `localhost` também usa TCP em `127.0.0.1`.
+3. **Validar em modo somente leitura (`--check`).** Abra o PowerShell na pasta de teste e execute:
+
+```powershell
+.\otz.exe --check --config config.lua
+```
+
+Resolva os erros apontados e revise os avisos até obter código de saída `0`.
+
+4. **Iniciar em loopback no PowerShell.** Mantenha o acesso externo fechado enquanto valida a cópia:
+
+```powershell
+$env:TFS_FORCE_LOOPBACK = '1'
+.\otz.exe --config config.lua
+```
+
+Abrir `otz.exe` com duplo clique exige as portas TCP `7171` e `7172` fechadas no firewall.
+
+5. **Testar jogo, save e AAC.** Conecte seu cliente 8.60 em `127.0.0.1:7171` e valide login, criação de personagem, combate, save, desligamento limpo, reinício, inventário, Depot, casas, guildas e fluxos do AAC antes de abrir aos jogadores.
+
+### macOS / Docker
+
+1. **Fazer backup e preparar a cópia do datapack.** Pare o servidor atual e pause gravações do site AAC. No macOS nativo, copie o banco de dados, `config.lua`, `data/` (com o mapa `.otbm`, casas e spawns) e `mods/` para uma pasta de teste junto ao binário `macos-amd64` ou `macos-arm64` extraído (conferido com `shasum -a 256` frente ao `SHA256SUMS.txt`). No Docker Compose (funciona igual no macOS, Linux e Windows), copie `data/` e `mods/` para um clone de teste do repositório do OTZ.
+2. **Configurar `.env` (Docker) ou `config.lua` (macOS nativo).** No Docker Compose, copie `.env.example` para `.env` e defina `OTZ_DB_PASSWORD` (no macOS e no Linux, execute `chmod 600 .env` antes de editar); revise `mapName` e `encryptionType` na configuração de teste, ou use `OTZ_CONFIG_FILE` com `docker-compose.loopback.yml` conforme [Operação e Docker](/pt-br/docs/operations/). No macOS nativo, aponte `config.lua` para o banco de teste usando `sqlHost = "127.0.0.1"` para TCP.
+3. **Subir o ambiente local em loopback.** No Docker Compose, rode um comando por linha na raiz do repositório (se `.env` fixar uma tag publicada em `OTZ_IMAGE`, comente essa linha antes de `--build`, ou baixe com `docker compose -f docker-compose.local.yml pull otz` e inicie com `--no-build`):
+
+```bash
+docker compose -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.local.yml logs --tail=100
+```
+
+Se estiver migrando um dump SQL existente para o Docker, importe o arquivo no serviço `mariadb` em vez de reaplicar `schemas/mysql.sql` sobre dados de jogadores. No macOS nativo, passe primeiro ao passo 4 para rodar `--check` antes do boot.
+
+4. **Executar a checagem somente leitura (`--check`).** Valide configuração, mapa, itens, scripts Lua e tabelas SQL:
+
+```bash
+docker compose -f docker-compose.local.yml run --rm otz --check --config=/etc/otz/config.lua
+```
+
+No macOS nativo, rode `./otz --check --config config.lua`. Resolva os erros apontados e revise os avisos até obter código `0`.
+
+5. **Validar jogo, AAC e parada limpa.** No macOS nativo, inicie em loopback com `TFS_FORCE_LOOPBACK=1 ./otz --config config.lua`. Conecte seu cliente 8.60 em `127.0.0.1:7171` para testar login, combate, save, inventário, Depot, casas, guildas e fluxos do AAC. No Docker Compose, pare de forma limpa preservando o banco com:
+
+```bash
+docker compose -f docker-compose.local.yml stop
+```
+
 ## Ajustes do banco
 
 - **SQLite:** defina `sqlType = "sqlite"` e aponte `sqlFile` para a cópia do banco (a pasta precisa de permissão de escrita). Use `./otz --init-sqlite` apenas ao começar do zero.

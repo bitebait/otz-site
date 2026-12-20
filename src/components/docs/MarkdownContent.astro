@@ -65,6 +65,7 @@ if (figure?.afterHeading) {
   {landing ? (
     <div class="docs-landing">
       <p>{landing.intro}</p>
+      <p><a href={docPath('faq')}>{currentLocale === 'es' ? 'Preguntas frecuentes' : currentLocale === 'pt-br' ? 'Perguntas frequentes' : 'Frequently asked questions'}</a></p>
       <aside class="docs-start">
         <p class="docs-start-title">{landing.startTitle}</p>
         <p>

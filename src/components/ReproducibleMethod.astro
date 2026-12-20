@@ -1,0 +1,32 @@
+---
+import type { Locale } from '../config';
+import { reproducibleMethod } from '../data/method';
+import Rich from './Rich.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const copy = reproducibleMethod[locale];
+---
+<section id="reproducible-method" class="method-section">
+  <h2>{copy.heading}</h2>
+  <p><Rich value={copy.lead} /></p>
+  {copy.sections.map((section) => (
+    <div>
+      <h3><Rich value={section.title} /></h3>
+      {section.blocks.map((block) => {
+        if (block.kind === 'ul') return <ul>{block.items.map((item) => <li><Rich value={item} /></li>)}</ul>;
+        if (block.kind === 'ol') return <ol>{block.items.map((item) => <li><Rich value={item} /></li>)}</ol>;
+        return <p><Rich value={block.text} /></p>;
+      })}
+    </div>
+  ))}
+  <p><Rich value={copy.guide} /></p>
+</section>
+<style>
+  .method-section { display: grid; gap: .75rem; margin-top: 1.5rem; max-inline-size: min(72ch, 100%); min-inline-size: 0; }
+  .method-section > * { min-inline-size: 0; max-inline-size: 100%; }
+  .method-section h2, .method-section h3 { margin: 0; overflow-wrap: anywhere; text-wrap: wrap; }
+  .method-section h3 { margin-top: .5rem; font-size: 1.05rem; }
+  .method-section p, .method-section li { margin: 0; overflow-wrap: anywhere; }
+  .method-section ul, .method-section ol { display: grid; gap: .45rem; margin: 0; padding-inline-start: 1.25rem; }
+  .method-section :global(code) { overflow-wrap: anywhere; }
+</style>

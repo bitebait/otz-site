@@ -1,0 +1,20 @@
+---
+import { links, pathFor, relFor, type Locale } from '../config';
+import { ui } from '../data/ui';
+
+const { locale, showLegalLink = false } = Astro.props as { locale: Locale; showLegalLink?: boolean };
+const t = ui[locale];
+---
+<p class="legal-notice">
+  <small>{t.credits} {t.independent}</small>
+  <small>{t.trademark}</small>
+  <small>
+    {t.rightsBefore}<a href={links.issues} rel={relFor(links.issues)}>GitHub Issues</a>{t.rightsOr}<a href={links.security} rel={relFor(links.security)}>GitHub Security</a>.
+    {showLegalLink && <> <a href={pathFor('en', 'legal')}>{ui.en.nav.legal}</a></>}
+  </small>
+</p>
+<style>
+  .legal-notice { margin: 0; max-inline-size: 68ch; color: var(--text-2); font-size: .8125rem; line-height: 1.5; }
+  .legal-notice small { display: block; margin: 0; color: inherit; font-size: inherit; overflow-wrap: break-word; }
+  .legal-notice a { color: var(--text); }
+</style>

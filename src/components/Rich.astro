@@ -1,0 +1,10 @@
+---
+import { richParts } from '../lib/rich-text';
+
+const { value } = Astro.props as { value: string };
+---
+{richParts(value).map((part) => {
+  const body = part.code ? <code>{part.text}</code> : part.text;
+  const marked = part.strong ? <strong>{body}</strong> : body;
+  return part.href ? <a href={part.href}>{marked}</a> : marked;
+})}

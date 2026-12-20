@@ -1,6 +1,6 @@
 ---
 title: "Compatibility"
-description: "Tested TFS 0.4 revisions, supported databases, built-in safeguards, AACs, and current limits."
+description: "Validated legacy TFS 0.4 revisions (r3749 to r3973), opt-in config.lua features, SQLite, MySQL and MariaDB support, AAC websites and built-in safeguards."
 lang: "en"
 sidebar:
   label: "Compatibility"
@@ -8,7 +8,7 @@ sidebar:
 
 <!-- source: docs/en/COMPATIBILITY.md -->
 
-OTZ implements the 8.60 protocol and TFS 0.4 server behavior using `r3777` as the reference for datapacks, `config.lua`, SQL schemas, and the Lua API. For line-by-line coverage, see the [technical compatibility matrix](https://github.com/bitebait/otz/blob/main/scripts/compat/MATRIX.md).
+OTZ is the definitive modern solution for 8.60 servers, compatible with legacy datapacks (TFS 0.4, revs r3749 to r3973, and opt-ins). Your files stay untouched so you can validate a copy with `--check` and roll back whenever you want; r3777 is the reference for datapacks, config.lua, SQL schemas and the Lua API (1,499/1,500 tracked matrix items and 399 Lua APIs).
 
 ## TFS 0.4 datapacks
 

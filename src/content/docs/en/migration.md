@@ -28,6 +28,81 @@ On Linux, filenames are case-sensitive. When migrating from Windows, run `./otz 
 
 > **Import `schemas/mysql.sql` or `schemas/sqlite.sql` only into a new, empty database.** Never reapply them to a database that already has player data.
 
+## Migrate a TFS 0.4 server in 5 steps
+
+Choose the checklist for your operating system. Always run the full sequence on a staging copy before switching a live server.
+
+### Linux
+
+1. **Back up and prepare a staging copy.** Stop the current server and pause AAC writes (finish any pending SQLite WAL checkpoint). Copy your database, `config.lua`, `data/` (keeping the `.otbm` map with its house and spawn files) and `mods/` (create an empty `mods/` if unused) into a separate folder, then extract the verified Linux package (`linux-amd64` or `linux-arm64`, checked with `sha256sum -c SHA256SUMS.txt --ignore-missing`) into that folder.
+2. **Point `config.lua` to the staging database.** Keep your current `encryptionType` and update `sqlType` (`"sqlite"` or `"mysql"`) and database credentials to target the copy. Use `sqlHost = "127.0.0.1"` for TCP (on Linux, `"localhost"` connects through a Unix socket).
+3. **Align filename case when moving from Windows.** Linux filesystems are case-sensitive. Run `./otz --check --fix-case --config config.lua` in an interactive terminal to preview and confirm each filename rename one by one (check folder names first and avoid symlinks inside `dataDirectory`).
+4. **Validate in read-only mode (`--check`).** Run:
+
+```bash
+./otz --check --config config.lua
+```
+
+Resolve any reported errors and review warnings until the command exits with code `0`.
+
+5. **Start on loopback and test.** Launch the staging copy bound to loopback:
+
+```bash
+TFS_FORCE_LOOPBACK=1 ./otz --config config.lua
+```
+
+Connect your 8.60 client to `127.0.0.1:7171` and test login, character creation, combat, save, clean shutdown, restart, inventory, Depot, houses, guilds and AAC flows before moving to production.
+
+### Windows
+
+1. **Back up and prepare a staging copy.** Stop the current server and pause AAC writes (finish any pending SQLite WAL checkpoint). Copy your database, `config.lua`, `data/` (keeping the `.otbm` map with its house and spawn files) and `mods/` (create an empty `mods/` if unused) into a separate folder, then extract `windows-amd64.zip` (verified with `Get-FileHash` against `SHA256SUMS.txt`) into that folder.
+2. **Point `config.lua` to the staging database.** Keep your current `encryptionType` and set `sqlType` (`"sqlite"` with `sqlFile`, or `"mysql"` with `sqlHost = "127.0.0.1"`, `sqlPort`, `sqlDatabase`, `sqlUser` and `sqlPass`). On Windows, `localhost` also uses TCP on `127.0.0.1`.
+3. **Validate in read-only mode (`--check`).** Open PowerShell in the staging folder and run:
+
+```powershell
+.\otz.exe --check --config config.lua
+```
+
+Resolve any reported errors and review warnings until the command exits with code `0`.
+
+4. **Start on loopback in PowerShell.** Keep external access closed while validating the staging copy:
+
+```powershell
+$env:TFS_FORCE_LOOPBACK = '1'
+.\otz.exe --config config.lua
+```
+
+Running `otz.exe` by double-click requires TCP ports `7171` and `7172` closed in the firewall.
+
+5. **Verify gameplay, save and AAC.** Connect your 8.60 client to `127.0.0.1:7171` and test login, character creation, combat, save, clean shutdown, restart, inventory, Depot, houses, guilds and AAC flows before opening to players.
+
+### macOS / Docker
+
+1. **Back up and place your datapack copy.** Stop the current server and pause AAC writes. For native macOS, copy your database, `config.lua`, `data/` (with the `.otbm` map, house and spawn files) and `mods/` into a staging folder alongside the extracted `macos-amd64` or `macos-arm64` binary (verified with `shasum -a 256` against `SHA256SUMS.txt`). For Docker Compose (works identically on macOS, Linux and Windows), copy your `data/` and `mods/` into a staging clone of the OTZ repository.
+2. **Configure `.env` (Docker) or `config.lua` (native macOS).** In Docker Compose, copy `.env.example` to `.env` and set `OTZ_DB_PASSWORD` (on macOS and Linux, run `chmod 600 .env` before editing); review `mapName` and `encryptionType` for your staging config, or set `OTZ_CONFIG_FILE` with `docker-compose.loopback.yml` as shown in [Operations and Docker](/en/docs/operations/#docker-compose-vps). On native macOS, point `config.lua` to your staging database using `sqlHost = "127.0.0.1"` for TCP.
+3. **Start the local loopback stack.** In Docker Compose, run one command per line from the repository root (if `.env` pins a published `OTZ_IMAGE` tag, comment it out before `--build`, or pull with `docker compose -f docker-compose.local.yml pull otz` and start with `--no-build`):
+
+```bash
+docker compose -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.local.yml logs --tail=100
+```
+
+If you are migrating an existing SQL dump into Docker, import it into the `mariadb` service instead of reapplying `schemas/mysql.sql` over player data. On native macOS, skip to Step 4 first so `--check` runs before boot.
+
+4. **Run the read-only check (`--check`).** Validate config, map, items, Lua scripts and SQL tables:
+
+```bash
+docker compose -f docker-compose.local.yml run --rm otz --check --config=/etc/otz/config.lua
+```
+
+On native macOS, run `./otz --check --config config.lua`. Resolve any reported errors and review warnings until exit code `0`.
+
+5. **Test gameplay, AAC and clean stop.** On native macOS, start on loopback with `TFS_FORCE_LOOPBACK=1 ./otz --config config.lua`. Connect your 8.60 client to `127.0.0.1:7171` to verify login, combat, save, inventory, Depot, houses, guilds and AAC flows. In Docker Compose, stop cleanly while keeping database data with:
+
+```bash
+docker compose -f docker-compose.local.yml stop
+```
+
 ## Database settings
 
 - **SQLite:** set `sqlType = "sqlite"` and point `sqlFile` to the copied database (folder must be writable). Use `./otz --init-sqlite` only for a new database.

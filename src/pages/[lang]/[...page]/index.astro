@@ -5,9 +5,16 @@ import { editorial, ui } from '../../../data/ui';
 import { pages } from '../../../data/pages';
 import { downloadPage } from '../../../data/download';
 import { officialServer, servers } from '../../../data/servers';
+import { faqPages } from '../../../data/faq';
+import { faqPage, softwareSourceCode } from '../../../lib/jsonld';
+import { modifiedFor } from '../../../lib/lastmod';
+import { plainText } from '../../../lib/rich-text';
 import { releaseTag } from '../../../lib/release';
 import { diagrams, gallery } from '../../../data/media';
 import Benchmarks from '../../../components/Benchmarks.astro';
+import LegalNotice from '../../../components/LegalNotice.astro';
+import ReproducibleMethod from '../../../components/ReproducibleMethod.astro';
+import Rich from '../../../components/Rich.astro';
 import DownloadGuide from '../../../components/DownloadGuide.astro';
 import FilterScript from '../../../components/FilterScript.astro';
 import ServerDirectory from '../../../components/ServerDirectory.astro';
@@ -30,10 +37,11 @@ const t = ui[locale];
 const p = pages[locale];
 const copy = editorial[locale];
 const path = (target: string) => pathFor(locale, target);
-const heading = slug === 'servers' ? t.serversTitle : p.title[slug];
-const description = slug === 'servers' ? t.serversLead : slug === 'media' ? t.mediaIntro : p.detail[slug];
-const lead = slug === 'download' ? downloadPage[locale].lead : slug === 'servers/submit' ? p.submission.form.intro : description;
-const metadata = slug === 'servers' ? copy.meta.Servers : slug === 'download' ? copy.meta.Download : [`${heading} · OTZ`, description];
+const faq = slug === 'faq' ? faqPages[locale] : undefined;
+const heading = slug === 'faq' ? faqPages[locale].heading : slug === 'servers' ? t.serversTitle : p.title[slug];
+const description = slug === 'faq' ? faqPages[locale].description : slug === 'servers' ? t.serversLead : slug === 'media' ? t.mediaIntro : p.detail[slug];
+const lead = slug === 'faq' ? faqPages[locale].intro : slug === 'download' ? downloadPage[locale].lead : slug === 'servers/submit' ? p.submission.form.intro : description;
+const metadata = slug === 'faq' ? [faqPages[locale].title, faqPages[locale].description] : slug === 'servers' ? copy.meta.Servers : slug === 'download' ? copy.meta.Download : [`${heading} · OTZ`, description];
 const featuredVideo = gallery.find((item) => item.kind === 'videos');
 const galleryItems = featuredVideo ? [featuredVideo, ...gallery.filter((item) => item !== featuredVideo)] : gallery;
 const officialLinks = [
@@ -51,6 +59,7 @@ const officialLinks = [
 ];
 const pageUrl = new URL(path(slug), siteURL).href;
 const homeUrl = new URL(path(''), siteURL).href;
+const modified = modifiedFor(locale, slug);
 const graph: Record<string, unknown>[] = [
   {
     '@type': 'WebPage',
@@ -58,6 +67,7 @@ const graph: Record<string, unknown>[] = [
     description: metadata[1],
     url: pageUrl,
     inLanguage: locales[locale].lang,
+    dateModified: modified,
     isPartOf: { '@type': 'WebSite', name: 'OTZ', url: new URL('/', siteURL).href },
   },
   {
@@ -78,12 +88,23 @@ if (slug === 'download') {
     downloadUrl: links.latest,
     codeRepository: engine,
     license: 'https://spdx.org/licenses/GPL-3.0-or-later.html',
+    dateModified: modified,
     programmingLanguage: 'Go',
     operatingSystem: ['Windows', 'Linux', 'macOS'],
     applicationCategory: 'DeveloperApplication',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   });
+  graph.push(softwareSourceCode({ url: pageUrl, dateModified: modified, version: releaseTag }));
+}
+if (faq) {
+  graph.push(faqPage(
+    faq.items.map((item) => ({
+      question: item.question,
+      answer: item.answer.map((paragraph) => plainText(paragraph)).join('\n\n'),
+    })),
+    { url: pageUrl, inLanguage: locales[locale].lang, dateModified: modified },
+  ));
 }
 if (slug === 'servers') {
   graph.push({
@@ -108,7 +129,18 @@ const structured = { '@context': 'https://schema.org', '@graph': graph };
         <Benchmarks {locale}>
           <MediaFigure slot="method-diagram" item={diagrams.benchmarkMethod} {locale} />
         </Benchmarks>
+        <ReproducibleMethod {locale} />
       </>
+    )}
+    {faq && (
+      <div class="faq-list">
+        {faq.items.map((item) => (
+          <section id={item.id}>
+            <h2><Rich value={item.question} /></h2>
+            {item.answer.map((paragraph) => <p><Rich value={paragraph} /></p>)}
+          </section>
+        ))}
+      </div>
     )}
     {slug === 'servers' && <ServerDirectory {locale} mode="full" />}
     {slug === 'servers/submit' && (
@@ -156,7 +188,7 @@ const structured = { '@context': 'https://schema.org', '@graph': graph };
       <div class="prose">
         <section>
           <h2>{p.license}</h2><p>{p.licenseCopy}</p><a href={`${engine}/blob/main/LICENSE`} rel={relFor(engine)}>GPL-3.0-or-later {externalMark}</a>
-          <p>{t.credits} {t.independent}</p>
+          <LegalNotice {locale} />
         </section>
         <section><h2>{p.privacy}</h2><p>{p.privacyCopy}</p></section>
       </div>
@@ -180,4 +212,8 @@ const structured = { '@context': 'https://schema.org', '@graph': graph };
   .official-links { display: grid; padding: 0; list-style: none; }
   .official-links li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-block-size: 44px; border-bottom: 1px solid var(--border); margin: 0; padding: .35rem 0; }
   .official-links li span { color: var(--text-2); }
+  .faq-list { display: grid; gap: 1.5rem; max-inline-size: 72ch; }
+  .faq-list h2 { margin: 0; font-size: 1.15rem; overflow-wrap: break-word; }
+  .faq-list p { margin: 0; overflow-wrap: break-word; }
+  .faq-list :global(code) { overflow-wrap: anywhere; }
 </style>

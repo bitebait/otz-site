@@ -2,6 +2,7 @@
 import { engine, links, pathFor, relFor, type Locale } from '../config';
 import { ui } from '../data/ui';
 import BrandMark from './BrandMark.astro';
+import LegalNotice from './LegalNotice.astro';
 
 const { locale, embedded = false } = Astro.props as { locale: Locale; embedded?: boolean };
 const t = ui[locale];
@@ -22,6 +23,7 @@ const externalMark = '\u2197\uFE0E';
       <div>
         <strong>{t.footerDocs}</strong>
         <a href={path('docs')}>{t.overview}</a>
+        <a href={path('faq')}>{t.faq}</a>
         <a href={path('docs/install')}>{t.installation}</a>
         <a href={path('docs/migration')}>{t.migration}</a>
         <a href={path('docs/upgrading')}>{t.upgrading}</a>
@@ -50,7 +52,7 @@ const externalMark = '\u2197\uFE0E';
         <a class="footer-logo" href={path('')} aria-label="OTZ"><BrandMark /></a>
         <span class="footer-license">GPL-3.0-or-later</span>
       </div>
-      <p class="footer-note"><small>{t.credits} {t.independent}</small></p>
+      <div class="footer-note"><LegalNotice {locale} /></div>
     </div>
   </div>
 </footer>
