@@ -23,6 +23,7 @@ export function buildLlmsFull(tag: string, origin: string) {
     `> OTZ is an open-source OpenTibia 8.60 server engine in Go for TFS 0.4 datapacks (tested on r3749 to r3973). English documentation for release ${tag}. License: GPL-3.0-or-later.`,
     `> Short summary: ${origin}/llms.txt`,
     `> Release feed: ${origin}/releases.xml`,
+    '> Newest release, always current: https://github.com/bitebait/otz/releases/latest',
     '',
   ];
   for (const name of included) {

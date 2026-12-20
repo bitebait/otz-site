@@ -1,4 +1,4 @@
-import { languages, locales, pageSlugs, pathFor, siteURL, type Locale } from '../config';
+import { engine, languages, locales, pageSlugs, pathFor, siteURL, type Locale } from '../config';
 import { releaseTag } from '../lib/release';
 
 const pages: Record<string, string> = {
@@ -54,6 +54,8 @@ export function GET({ site }: { site?: URL }) {
     '',
     `- Full English documentation: ${new URL('/llms-full.txt', origin).href}`,
     `- Release feed: ${new URL('/releases.xml', origin).href}`,
+    `- Newest release, always current: ${engine}/releases/latest (feed: ${engine}/releases.atom)`,
+    '- Go module: https://pkg.go.dev/github.com/bitebait/otz',
     '',
     '## Pages',
     '',
