@@ -63,7 +63,7 @@ See [Account websites](/en/docs/migration/#account-websites) for validated setup
 
 Official 8.60 clients use ISO-8859-1 (Latin-1), covering Portuguese, Spanish, French, and German accents. UTF-8 OTClient builds also render Polish, Russian, and CJK text.
 
-- `clientEncoding = "latin1"` (default for new configs): converts UTF-8 text and accented names to Latin-1 while preserving legacy Latin-1 bytes.
+- `clientEncoding = "latin1"` (default for new configs): converts UTF-8 text and accented names to Latin-1 while preserving existing Latin-1 bytes.
 - `clientEncoding = "raw"` (default when omitted in existing configs): preserves bytes verbatim for existing datapacks or UTF-8 OTClient servers.
 
 Always test encoding changes on a copy first using [Migrating from TFS 0.4](/en/docs/migration/#prepare-and-validate-a-copy).

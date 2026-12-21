@@ -1,13 +1,14 @@
 ---
 import { links, pathFor, relFor, type Locale } from '../config';
 import { editorial } from '../data/ui';
+import { releaseTag } from '../lib/release';
 import InlineCopy from './InlineCopy.astro';
 
 const { locale } = Astro.props as { locale: Locale };
 const preview = editorial[locale].upcomingPreview;
 const externalMark = '\u2197\uFE0E';
 const javi = 'https://github.com/Javiieer';
-const releaseUrl = 'https://github.com/bitebait/otz/releases/tag/v0.2.0';
+const releaseUrl = `${links.releases}/tag/${releaseTag}`;
 const download = pathFor(locale, 'download');
 ---
 <section class="upcoming-preview" id="v0-3-0-preview" aria-labelledby="v0-3-0-preview-heading">

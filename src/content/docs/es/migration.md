@@ -79,7 +79,7 @@ Ejecutar `otz.exe` con doble clic requiere tener los puertos TCP `7171` y `7172`
 ### macOS / Docker
 
 1. **Respaldar y colocar tu copia del datapack.** Detén el servidor actual y pausa las escrituras del AAC. En macOS nativo, copia la base de datos, `config.lua`, `data/` (con el mapa `.otbm`, casas y spawns) y `mods/` en una carpeta de pruebas junto al binario `macos-amd64` o `macos-arm64` extraído (verificado con `shasum -a 256` frente a `SHA256SUMS.txt`). En Docker Compose (funciona igual en macOS, Linux y Windows), copia `data/` y `mods/` en un clon de pruebas del repositorio de OTZ.
-2. **Configurar `.env` (Docker) o `config.lua` (macOS nativo).** En Docker Compose, copia `.env.example` a `.env` y define `OTZ_DB_PASSWORD` (en macOS y Linux, ejecuta `chmod 600 .env` antes de editarlo); revisa `mapName` y `encryptionType` en tu configuración de pruebas, o usa `OTZ_CONFIG_FILE` con `docker-compose.loopback.yml` como explica [Operación y Docker](/es/docs/operations/). En macOS nativo, apunta `config.lua` a la base de pruebas usando `sqlHost = "127.0.0.1"` para TCP.
+2. **Configurar `.env` (Docker) o `config.lua` (macOS nativo).** En Docker Compose, copia `.env.example` a `.env` y define `OTZ_DB_PASSWORD` (en macOS y Linux, ejecuta `chmod 600 .env` antes de editarlo); revisa `mapName` y `encryptionType` en tu configuración de pruebas, o usa `OTZ_CONFIG_FILE` con `docker-compose.loopback.yml` como explica [Operación y Docker](/es/docs/operations/#docker-compose-vps). En macOS nativo, apunta `config.lua` a la base de pruebas usando `sqlHost = "127.0.0.1"` para TCP.
 3. **Levantar la pila local en loopback.** En Docker Compose, ejecuta un comando por línea desde la raíz del repositorio (si `.env` fija una etiqueta `OTZ_IMAGE` publicada, coméntala antes de `--build`, o descarga con `docker compose -f docker-compose.local.yml pull otz` e inicia con `--no-build`):
 
 ```bash
@@ -116,7 +116,7 @@ El almacenamiento de criaturas y global acepta claves de texto (hasta 32 caracte
 
 ## Contraseñas
 
-Conserva tu `encryptionType` actual durante la prueba de migración. Confirma que tu AAC usa el mismo algoritmo y formato de salt antes de reabrir registros. Para pasar a `bcrypt` con actualización automática al iniciar sesión, consulta [Operación y Docker](/es/docs/operations/).
+Conserva tu `encryptionType` actual durante la prueba de migración. Confirma que tu AAC usa el mismo algoritmo y formato de salt antes de reabrir registros. Para pasar a `bcrypt` con actualización automática al iniciar sesión, consulta [Operación y Docker](/es/docs/operations/#contraseñas).
 
 ## Funciones nativas y opcionales
 

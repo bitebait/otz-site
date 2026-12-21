@@ -72,34 +72,6 @@ export const diagrams = {
       'pt-br': 'Arquitetura do OTZ. Os endpoints de métricas e saúde vêm desligados por padrão.',
     },
   },
-  compatibilityGrade: {
-    kind: 'diagrams', width: 960, height: 428,
-    srcDark: '/media/D2-compat-grade-dark-r3.svg', srcLight: '/media/D2-compat-grade-light-r3.svg',
-    alt: {
-      en: 'Grid of four tested TFS 0.4 revisions (r3749, r3777, r3884, r3973) against SQLite, MySQL and MariaDB. A dash means not listed as tested. Full OTX2 datapack compatibility is not validated yet.',
-      es: 'Cuadrícula de cuatro revisiones probadas de TFS 0.4 (r3749, r3777, r3884, r3973) frente a SQLite, MySQL y MariaDB. Un guion significa que no figura como probado. La compatibilidad completa con datapacks OTX2 aún no está validada.',
-      'pt-br': 'Grade de quatro revisões testadas do TFS 0.4 (r3749, r3777, r3884, r3973) contra SQLite, MySQL e MariaDB. Traço significa que não consta como testado. A compatibilidade completa com datapacks OTX2 ainda não foi validada.',
-    },
-    label: {
-      en: 'Four tested TFS 0.4 revisions. Combinations not tested are marked with a dash.',
-      es: 'Cuatro revisiones probadas de TFS 0.4. Las combinaciones sin probar llevan un guion.',
-      'pt-br': 'Quatro revisões testadas do TFS 0.4. Combinações não testadas aparecem com traço.',
-    },
-  },
-  compatibility: {
-    kind: 'diagrams', width: 960, height: 898,
-    srcDark: '/media/D2-compat-dark-r3.svg', srcLight: '/media/D2-compat-light-r3.svg',
-    alt: {
-      en: 'Table-style diagram: four tested TFS 0.4 revisions (r3749, r3777, r3884, r3973) against SQLite, MySQL and MariaDB, then MyAAC, Gesior2012 and Znote AAC test coverage. Full OTX2 datapack compatibility is not validated yet.',
-      es: 'Diagrama en forma de tabla: cuatro revisiones probadas de TFS 0.4 (r3749, r3777, r3884, r3973) frente a SQLite, MySQL y MariaDB, y la cobertura de pruebas con MyAAC, Gesior2012 y Znote AAC. La compatibilidad completa con datapacks OTX2 aún no está validada.',
-      'pt-br': 'Diagrama em formato de tabela: quatro revisões testadas do TFS 0.4 (r3749, r3777, r3884, r3973) contra SQLite, MySQL e MariaDB, e a cobertura de testes com MyAAC, Gesior2012 e Znote AAC. A compatibilidade completa com datapacks OTX2 ainda não foi validada.',
-    },
-    label: {
-      en: 'Tested combinations. A dash means not listed as tested.',
-      es: 'Combinaciones probadas. Un guion significa que no figura como probado.',
-      'pt-br': 'Combinações testadas. Traço significa que não consta como testado.',
-    },
-  },
   docker: {
     kind: 'diagrams', width: 960, height: 616,
     srcDark: '/media/D3-docker-dark-r3.svg', srcLight: '/media/D3-docker-light-r3.svg',

@@ -14,17 +14,17 @@ const jobs: Record<string, Job> = {
   'S1-cli-large-r1': { kind: 'cli', width: 1200 },
   'V1-check-poster-r2': {
     kind: 'poster',
-    source: 'public/media/V1-check-r1-poster.webp',
+    source: 'src/assets/media/V1-check-r1-poster.webp',
     extract: { left: 28, top: 88, width: 1224, height: 356 },
   },
   'V2-fixcase-poster-r2': {
     kind: 'poster',
-    source: 'public/media/V2-fixcase-r1-poster.webp',
+    source: 'src/assets/media/V2-fixcase-r1-poster.webp',
     extract: { left: 28, top: 88, width: 1224, height: 462 },
   },
   'V3-boot-poster-r2': {
     kind: 'poster',
-    source: 'public/media/V3-boot-r1-poster.webp',
+    source: 'src/assets/media/V3-boot-r1-poster.webp',
     extract: { left: 28, top: 88, width: 1080, height: 310 },
     resizeWidth: 1200,
   },

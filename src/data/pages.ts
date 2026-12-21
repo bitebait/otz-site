@@ -140,7 +140,7 @@ export const pages = {
         submitting: 'Submitting...',
         reset: 'Submit another server',
         backToServers: 'Back to server list',
-        previewNotice: 'Direct submission opens at the official launch.',
+        previewNotice: 'Direct submission is unavailable in this local preview.',
         noJsNotice: 'Enable JavaScript in your browser to submit your server with this form.',
         success: {
           title: 'Submission received',
@@ -305,7 +305,7 @@ export const pages = {
         submitting: 'Enviando...',
         reset: 'Enviar otro servidor',
         backToServers: 'Volver a la lista',
-        previewNotice: 'El envío directo desde el sitio se habilitará en el lanzamiento oficial.',
+        previewNotice: 'El envío directo no está disponible en esta vista previa local.',
         noJsNotice: 'Activa JavaScript en tu navegador para enviar tu servidor con este formulario.',
         success: {
           title: 'Solicitud enviada',
@@ -470,7 +470,7 @@ export const pages = {
         submitting: 'Enviando...',
         reset: 'Enviar outro servidor',
         backToServers: 'Voltar à lista',
-        previewNotice: 'O envio direto pelo site será liberado no lançamento oficial.',
+        previewNotice: 'O envio direto não está disponível nesta prévia local.',
         noJsNotice: 'Ative o JavaScript no navegador para enviar seu servidor por este formulário.',
         success: {
           title: 'Cadastro enviado',

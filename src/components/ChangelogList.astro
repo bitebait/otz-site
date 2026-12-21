@@ -28,11 +28,16 @@ const entries = catalog.entries
   .filter((entry) => !current || !newerThan(entry.tag, current))
   .sort((left, right) => (newerThan(left.tag, right.tag) ? -1 : newerThan(right.tag, left.tag) ? 1 : 0));
 const anchor = (tag: string) => tag.replaceAll('.', '-');
-const upgradeLabel = {
-  en: 'Upgrade guide: v0.1.0 → v0.2.0',
-  es: 'Guía de actualización v0.1.0 → v0.2.0',
-  'pt-br': 'Guia de atualização v0.1.0 → v0.2.0',
-}[locale];
+function olderTag(tag: string) {
+  const index = entries.findIndex((entry) => entry.tag === tag);
+  return index >= 0 ? entries[index + 1]?.tag ?? '' : '';
+}
+function upgradeLabel(from: string, to: string) {
+  const span = `${from} → ${to}`;
+  if (locale === 'es') return `Guía de actualización ${span}`;
+  if (locale === 'pt-br') return `Guia de atualização ${span}`;
+  return `Upgrade guide: ${span}`;
+}
 const codePattern = /docker compose -f docker-compose\.local\.yml|statusTimeout(?: = \d+)?/g;
 function codeParts(text: string) {
   const parts: { code: boolean; text: string }[] = [];
@@ -64,6 +69,7 @@ function codeParts(text: string) {
   {entries.length === 0 && <p>{copy.empty}</p>}
   <div class="releases">
     {entries.map((entry) => {
+      const older = olderTag(entry.tag);
       const body = (
         <>
           <div class="release-head">
@@ -77,7 +83,7 @@ function codeParts(text: string) {
             <time datetime={entry.date} class="mono muted">{entry.date}</time>
           </div>
           <p class="release-summary">{entry.summary[locale]}</p>
-          {entry.tag === 'v0.2.0' && <p class="upgrade-link"><a href={pathFor(locale, 'docs/upgrading')}>{upgradeLabel}</a></p>}
+          {older && <p class="upgrade-link"><a href={pathFor(locale, 'docs/upgrading')}>{upgradeLabel(older, entry.tag)}</a></p>}
           <div class="tldr">
             <h3>{copy.tldrHeading}</h3>
             <ul>{entry.tldr[locale].map((item) => <li>{codeParts(item).map((part) => part.code ? <code>{part.text}</code> : part.text)}</li>)}</ul>
