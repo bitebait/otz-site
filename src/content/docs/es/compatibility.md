@@ -63,7 +63,7 @@ Consulta [Sitios de cuentas (AAC)](/es/docs/migration/#sitios-de-cuentas-aac) pa
 
 Los clientes 8.60 oficiales usan ISO-8859-1 (Latin-1), que cubre acentos de español, portugués, francés y alemán. Las compilaciones UTF-8 de OTClient muestran además polaco, ruso e idiomas asiáticos.
 
-- `clientEncoding = "latin1"` (por defecto en configs nuevas): convierte texto UTF-8 y nombres con tilde a Latin-1 conservando bytes Latin-1 previos.
+- `clientEncoding = "latin1"` (por defecto en configs nuevas): convierte texto UTF-8 y nombres con tilde a Latin-1 conservando bytes Latin-1 existentes.
 - `clientEncoding = "raw"` (por defecto si se omite en configs existentes): conserva los bytes originales para datapacks existentes u OTClient UTF-8.
 
-Prueba siempre los cambios de codificación en una copia siguiendo [Migración desde TFS 0.4](/es/docs/migration/).
+Prueba siempre los cambios de codificación en una copia siguiendo [Migración desde TFS 0.4](/es/docs/migration/#preparar-y-validar-una-copia).
