@@ -19,6 +19,7 @@ import DownloadGuide from '../../../components/DownloadGuide.astro';
 import FilterScript from '../../../components/FilterScript.astro';
 import ServerDirectory from '../../../components/ServerDirectory.astro';
 import Roadmap from '../../../components/Roadmap.astro';
+import UpcomingPreview from '../../../components/UpcomingPreview.astro';
 import MediaFigure from '../../../components/MediaFigure.astro';
 import ChangelogList from '../../../components/ChangelogList.astro';
 import InlineCopy from '../../../components/InlineCopy.astro';
@@ -173,7 +174,8 @@ const structured = { '@context': 'https://schema.org', '@graph': graph };
     {slug === 'roadmap' && (
       <>
         <Roadmap {locale} />
-        <p>{p.changelog.roadmapHint} <a class="section-link" href={path('changelog')}>{p.title.changelog}</a></p>
+        <UpcomingPreview {locale} />
+        <p class="roadmap-follow">{p.changelog.roadmapHint} <a class="section-link" href={path('changelog')}>{p.title.changelog}</a></p>
         <a class="button primary" href={links.discussions} rel={relFor(links.discussions)}>Discussions {externalMark}</a>
       </>
     )}
@@ -212,6 +214,7 @@ const structured = { '@context': 'https://schema.org', '@graph': graph };
   .official-links { display: grid; padding: 0; list-style: none; }
   .official-links li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-block-size: 44px; border-bottom: 1px solid var(--border); margin: 0; padding: .35rem 0; }
   .official-links li span { color: var(--text-2); }
+  .roadmap-follow { margin: 2rem 0 1rem; }
   .faq-list { display: grid; gap: 1.5rem; max-inline-size: 72ch; }
   .faq-list h2 { margin: 0; font-size: 1.15rem; overflow-wrap: break-word; }
   .faq-list p { margin: 0; overflow-wrap: break-word; }

@@ -186,7 +186,12 @@ const structured = {
       <p class="lead">{home.roadmap.lead}</p>
     </div>
     <Roadmap {locale} />
-    <a class="section-link" href={path('roadmap')}>{t.nav.roadmap} →</a>
+    <aside class="preview-strip">
+      <p class="preview-badge">{copy.upcomingPreview.badge}</p>
+      <h3>{copy.upcomingPreview.homeTitle}</h3>
+      <p>{copy.upcomingPreview.homeLead}</p>
+      <a class="section-link" href={`${path('roadmap')}#v0-3-0-preview`}>{copy.upcomingPreview.homeCta} →</a>
+    </aside>
   </div></section>
 </Base>
 <style>
@@ -206,6 +211,14 @@ const structured = {
   .pillar-tag { margin: 0 0 .45rem; color: var(--text-3); font: 600 var(--fs-label)/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
   .expand-strip { margin-top: 1rem; padding: 1.1rem 1.2rem; background: var(--card); border: 1px dashed var(--border-strong); border-radius: var(--radius-panel); }
   .expand-strip h3, .expand-strip p { margin: 0 0 .45rem; }
+  .preview-strip { margin-top: 1rem; padding: 1.1rem 1.2rem; background: var(--card); border: 1px solid var(--border); border-inline-start: 3px solid var(--warn); border-radius: var(--radius-panel); }
+  .preview-badge { display: inline-flex; align-items: center; min-block-size: 1.5rem; margin: 0 0 .55rem; padding: .1rem .5rem; border-radius: var(--radius-pill); background: var(--warn-soft); color: var(--warn); font: 600 var(--fs-label)/1.4 var(--mono); }
+  :global(:root[data-theme="light"]) .preview-badge { color: #9a3412; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .preview-badge { color: #9a3412; }
+  }
+  .preview-strip h3, .preview-strip p { margin: 0 0 .45rem; }
+  .preview-strip p:last-of-type { max-inline-size: 62ch; }
   .section-link { margin-top: .85rem; }
   .changes-list { max-width: 72ch; }
   @media (min-width: 30rem) and (max-width: 41.99rem) {

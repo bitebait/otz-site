@@ -1,0 +1,77 @@
+---
+import { links, pathFor, relFor, type Locale } from '../config';
+import { editorial } from '../data/ui';
+import InlineCopy from './InlineCopy.astro';
+
+const { locale } = Astro.props as { locale: Locale };
+const preview = editorial[locale].upcomingPreview;
+const externalMark = '\u2197\uFE0E';
+const javi = 'https://github.com/Javiieer';
+const releaseUrl = 'https://github.com/bitebait/otz/releases/tag/v0.2.0';
+const download = pathFor(locale, 'download');
+---
+<section class="upcoming-preview" id="v0-3-0-preview" aria-labelledby="v0-3-0-preview-heading">
+  <header class="preview-head">
+    <p class="preview-badge">{preview.badge}</p>
+    <h2 id="v0-3-0-preview-heading">{preview.heading}</h2>
+    <p class="lead">{preview.lead}</p>
+  </header>
+  <div class="callout">
+    <p>
+      <strong>{preview.productionLead}</strong>{' '}
+      {preview.productionBefore}<a href={releaseUrl} rel={relFor(releaseUrl)}>{preview.productionLink}</a><span aria-hidden="true">{externalMark}</span><InlineCopy value={preview.productionAfter} />
+    </p>
+    <p><a class="section-link" href={download}>{preview.downloadLink} →</a></p>
+  </div>
+  <div class="preview-grid">
+    {preview.items.map(([title, body]) => (
+      <article class="panel preview-card">
+        <h3><InlineCopy value={title} /></h3>
+        <p><InlineCopy value={body} /></p>
+      </article>
+    ))}
+  </div>
+  <div class="compat-note panel">
+    <h3>{preview.compatHeading}</h3>
+    <p><InlineCopy value={preview.compatBody} /></p>
+  </div>
+  <div class="preview-meta">
+    <article class="panel">
+      <h3>{preview.thanksHeading}</h3>
+      <p>
+        {preview.thanksBefore}<a href={javi} rel={relFor(javi)}>{preview.thanksLinkText}</a><span aria-hidden="true">{externalMark}</span>{preview.thanksAfter}
+      </p>
+    </article>
+    <article class="panel">
+      <h3>{preview.helpHeading}</h3>
+      <p><InlineCopy value={preview.helpBody} /></p>
+      <p>
+        {preview.helpActionBefore}<a href={links.issues} rel={relFor(links.issues)}>{preview.helpIssueLink}</a><span aria-hidden="true">{externalMark}</span>{preview.helpActionMid}<a href={links.discussions} rel={relFor(links.discussions)}>{preview.helpDiscussionLink}</a><span aria-hidden="true">{externalMark}</span>{preview.helpActionAfter}
+      </p>
+    </article>
+  </div>
+</section>
+<style>
+  .upcoming-preview { display: grid; gap: 1.25rem; margin-top: 2rem; min-inline-size: 0; }
+  .preview-head { min-inline-size: 0; }
+  .preview-badge { display: inline-flex; align-items: center; min-block-size: 1.5rem; margin: 0 0 .7rem; padding: .1rem .5rem; border-radius: var(--radius-pill); background: var(--warn-soft); color: var(--warn); font: 600 var(--fs-label)/1.4 var(--mono); }
+  :global(:root[data-theme="light"]) .preview-badge { color: #9a3412; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .preview-badge { color: #9a3412; }
+  }
+  .preview-head h2, .preview-head .lead { margin: 0; }
+  .preview-head h2 { margin-bottom: .45rem; }
+  .callout p { margin: 0 0 .35rem; overflow-wrap: break-word; }
+  .callout p:last-child { margin: 0; }
+  .preview-grid, .preview-meta { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .preview-card, .compat-note, .preview-meta .panel { min-inline-size: 0; }
+  .preview-card h3, .compat-note h3, .preview-meta h3 { margin: 0 0 .45rem; overflow-wrap: break-word; }
+  .preview-card p, .compat-note p, .preview-meta p { margin: 0; overflow-wrap: break-word; }
+  .preview-meta p + p { margin-top: .55rem; }
+  @media (min-width: 48rem) {
+    .preview-grid, .preview-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .preview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

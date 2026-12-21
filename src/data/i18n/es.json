@@ -132,8 +132,8 @@
     ],
     [
       "v0.3.0",
-      "próximo ciclo",
-      "Cambios, correcciones y mejoras definidos a partir del uso real y los reportes de la comunidad con v0.2.0."
+      "en pruebas finales",
+      "En pruebas finales, con ticks más estables, `/reload` más seguro, menos memoria en mapas grandes, 50+ correcciones hasta ahora y refuerzo de seguridad. Producción sigue en v0.2.0."
     ],
     [
       "v1.0.0",
@@ -141,6 +141,70 @@
       "Versión estable consolidada junto a la comunidad. Prueba v0.2.0, comparte tu experiencia y ayuda a madurar el motor."
     ]
   ],
+  "upcomingPreview": {
+    "badge": "v0.3.0 · en pruebas finales",
+    "homeTitle": "Avance: qué traerá v0.3.0",
+    "homeLead": "v0.3.0 está en pruebas finales y aún no tiene fecha de salida. Los servidores en producción deben seguir en v0.2.0 mientras se cierra este ciclo.",
+    "homeCta": "Ver el avance de v0.3.0",
+    "heading": "Qué traerá v0.3.0",
+    "lead": "Un resumen breve de lo que cambió desde v0.2.0 hasta ahora. Las notas completas saldrán con la versión, sin fecha definida todavía.",
+    "productionLead": "Servidores en producción:",
+    "productionBefore": "sigan usando ",
+    "productionLink": "v0.2.0",
+    "productionAfter": " hasta que salga v0.3.0. Por ahora, la rama `main` sigue la última versión publicada.",
+    "downloadLink": "Descargar v0.2.0",
+    "items": [
+      [
+        "Ticks más estables",
+        "Los guardados del mundo pausarán el juego por menos tiempo, y los trades, muertes y frags se grabarán en la base en segundo plano. Los avisos de tick lento indicarán qué parte del servidor tardó más."
+      ],
+      [
+        "`/reload` más seguro",
+        "Scripts y mods se verificarán antes de reemplazar los que están activos. Si un mod no puede cargar, el log indicará el archivo y el bloque."
+      ],
+      [
+        "Arranque en paralelo",
+        "La carga de mapa, XML y Lua correrá en paralelo, manteniendo el mismo resultado en cada inicio."
+      ],
+      [
+        "Menos memoria en mapas grandes",
+        "Los ítems con decay y los tiles estáticos usarán menos memoria, y el servidor ajustará su límite a partir de la RAM disponible o del límite del contenedor."
+      ],
+      [
+        "Herramientas Lua para admins",
+        "Un profiler opcional mostrará qué script y qué línea consumen más tiempo. Un límite opcional avisará o detendrá scripts desbocados. Ambos vendrán desactivados por defecto."
+      ],
+      [
+        "Más avisos en `--check`",
+        "`--check` señalará claves faltantes en `config.lua`, diferencias de mayúsculas y minúsculas en archivos, summons de monstruos desconocidos y rangos fuera de la lista de ítems, sin modificar tus archivos."
+      ],
+      [
+        "Monitoreo",
+        "Un panel de Grafana listo para usar cubrirá guardados, tiempo de tick, memoria y conexiones."
+      ],
+      [
+        "50+ correcciones de gameplay y comportamiento hasta ahora",
+        "Ajustes en casas, tiendas de NPC, decay de ítems, condiciones, combate e ítems."
+      ],
+      [
+        "Refuerzo de seguridad",
+        "Refuerzo de seguridad en todo el servidor, además de una configuración más estricta de Docker y systemd. Los detalles saldrán en las notas de la versión."
+      ]
+    ],
+    "compatHeading": "La compatibilidad se mantiene igual",
+    "compatBody": "Los datapacks TFS 0.4 para 8.60 (probados de `r3749` a `r3973`) seguirán funcionando, respaldados por nuevas pruebas automatizadas que convierten una base a OTZ y de vuelta sin perder datos.",
+    "thanksHeading": "Agradecimientos",
+    "thanksBefore": "Gracias a GOD javii (",
+    "thanksLinkText": "github.com/Javiieer",
+    "thanksAfter": ") por probar OTZ en un mapa Global completo y por las ideas que ayudaron a dar forma a este ciclo.",
+    "helpHeading": "Cómo ayudar",
+    "helpBody": "OTZ está en desarrollo activo con apoyo de IA. Cada cambio pasa por pruebas automatizadas, el detector `-race` de Go y datapacks TFS 0.4 reales antes de publicarse.",
+    "helpActionBefore": "Probar v0.2.0 con tu datapack y ",
+    "helpIssueLink": "abrir un Issue",
+    "helpActionMid": " cuando algo se comporte distinto es lo que más ayuda. Resultados y dudas son bienvenidos en ",
+    "helpDiscussionLink": "Discussions",
+    "helpActionAfter": "."
+  },
   "transparency": "OTZ está construido en Go con apoyo de IA, validado con pruebas automatizadas, controles de concurrencia y ejecuciones reales con datapacks TFS 0.4 y sitios AAC. Pruébalo en una copia y comparte cualquier hallazgo en GitHub Issues o Discussions.",
   "home": {
     "metaLine": "TFS 0.4 r3777 · 1.499/1.500 piezas · Go · GPL-3.0",
