@@ -10,6 +10,7 @@ import { reproducibleMethod } from '../src/data/method.ts';
 import { breadcrumbList, faqPage, howTo, softwareSourceCode, sourceLicense } from '../src/lib/jsonld.ts';
 import { securityExpires } from '../src/lib/security-expires.ts';
 import { buildLlmsFull } from '../src/lib/llms-full.ts';
+import { sourcesFor } from '../src/lib/lastmod.ts';
 import { buildFeed } from '../src/pages/releases.xml.ts';
 
 const siteRoot = new URL('..', import.meta.url);
@@ -20,6 +21,7 @@ describe('machine-readable pages', () => {
     assert.match(text, /OpenTibia 8\.60 server engine in Go for TFS 0\.4 datapacks/);
     assert.doesNotMatch(text, /definitive|run as is/i);
     assert.match(text, /release v0\.2\.0/);
+    assert.match(text, /v0\.3\.0 is in final testing, with no release date yet\. Production stays on v0\.2\.0\. https:\/\/otzengine\.dev\/en\/roadmap\/#v0-3-0-preview/);
     assert.match(text, /https:\/\/otzengine\.dev\/llms\.txt/);
     assert.match(text, /https:\/\/otzengine\.dev\/releases\.xml/);
     assert.match(text, /Follow this path to go from a local test/);
@@ -97,10 +99,35 @@ describe('structured data helpers', () => {
       assert.equal(guide.step[0]['@type'], 'HowToStep');
       assert.equal(guide.step[0].position, 1);
     }
+    const joined = (locale) => migrationSections(locale).flatMap((section) => section.steps.map((step) => step.text)).join('\n');
+    assert.match(joined('en'), /Run: \.\/otz --check --config config\.lua/);
+    assert.match(joined('en'), /and run: \.\\otz\.exe --check --config config\.lua/);
+    assert.match(joined('en'), /data with: docker compose -f docker-compose\.local\.yml stop/);
+    assert.match(joined('es'), /ejecuta: \.\/otz --check --config config\.lua/i);
+    assert.match(joined('es'), /ejecuta: \.\\otz\.exe --check --config config\.lua/i);
+    assert.match(joined('es'), /con: docker compose -f docker-compose\.local\.yml stop/);
+    assert.match(joined('pt-br'), /execute: \.\/otz --check --config config\.lua/i);
+    assert.match(joined('pt-br'), /execute: \.\\otz\.exe --check --config config\.lua/i);
+    assert.match(joined('pt-br'), /com: docker compose -f docker-compose\.local\.yml stop/);
   });
 });
 
 describe('source dates', () => {
+  it('tracks shared copy only on the home page and roadmap, and server files on the directory', () => {
+    for (const locale of ['en', 'es', 'pt-br']) {
+      const i18n = `src/data/i18n/${locale}.json`;
+      assert.ok(sourcesFor(locale, '').includes(i18n));
+      assert.ok(sourcesFor(locale, 'roadmap').includes(i18n));
+      for (const slug of ['download', 'changelog', 'compare', 'faq', 'servers', 'servers/submit', 'media', 'links', 'about', 'legal']) {
+        assert.equal(sourcesFor(locale, slug).includes(i18n), false, `${locale} ${slug}`);
+      }
+      const servers = sourcesFor(locale, 'servers');
+      assert.ok(servers.includes('src/data/servers.ts'));
+      assert.ok(servers.includes('src/data/servers/otzgo.json'));
+      assert.equal(sourcesFor(locale, 'servers/submit').some((file) => file.startsWith('src/data/servers/')), false);
+    }
+  });
+
   it('uses the newest commit date among the requested files', () => {
     const date = latestOf(new URL('..', import.meta.url).pathname, ['src/pages/llms.txt.ts'], '2020-01-01');
     assert.match(date, /^\d{4}-\d{2}-\d{2}$/);

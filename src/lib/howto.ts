@@ -108,7 +108,7 @@ function migrationSteps(markdown: string): HowToStep[] {
     const name = plain(match[2]).replace(/[.:]$/, '');
     let rest = tidy(plain(match[3]));
     const command = followingCommand(lines, index + 1);
-    if (command && /\brun$/i.test(rest)) rest = `${rest}: ${command}`;
+    if (command && /\b(run|ejecuta|execute|rode|with|con|com)$/i.test(rest)) rest = `${rest}: ${command}`;
     steps.push({ name, text: rest || name });
   }
   return steps;
