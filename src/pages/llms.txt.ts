@@ -39,6 +39,8 @@ export function GET({ site }: { site?: URL }) {
     '',
     `> OTZ is an open-source OpenTibia 8.60 server engine in Go for TFS 0.4 datapacks (tested on r3749 to r3973). Current release: ${releaseTag}. License: GPL-3.0-or-later.`,
     '',
+    `v0.3.0 is in final testing, with no release date yet. Production stays on ${releaseTag}. ${new URL('/en/roadmap/#v0-3-0-preview', origin).href}`,
+    '',
     'OTZ loads your TFS 0.4 datapack with SQLite, MySQL or MariaDB and AAC websites such as MyAAC, Znote AAC or Gesior2012. Ship a single Go binary or Docker image, or rebuild directly with `go build ./cmd/otz`.',
     'Inspect your server folder in read-only mode with `--check` before launch, preview Linux filename case adjustments interactively with `--fix-case`, and verify every published benchmark with open methodology.',
     '',
