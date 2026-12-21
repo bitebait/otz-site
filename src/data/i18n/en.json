@@ -132,8 +132,8 @@
     ],
     [
       "v0.3.0",
-      "next cycle",
-      "Changes, fixes and improvements shaped by real-world use and community reports from servers running v0.2.0."
+      "in final testing",
+      "In final testing, with steadier ticks, safer `/reload`, lower memory on large maps, 50+ fixes so far and security hardening. Production servers stay on v0.2.0."
     ],
     [
       "v1.0.0",
@@ -141,6 +141,70 @@
       "Stable release shaped together with the community. Try v0.2.0, share feedback from your server and help the engine mature."
     ]
   ],
+  "upcomingPreview": {
+    "badge": "v0.3.0 · in final testing",
+    "homeTitle": "Preview: what will come in v0.3.0",
+    "homeLead": "v0.3.0 is in final testing with no release date yet. Production servers should stay on v0.2.0 while the next release wraps up.",
+    "homeCta": "Read the v0.3.0 preview",
+    "heading": "What v0.3.0 will bring",
+    "lead": "A short look at what has changed since v0.2.0 so far. Full release notes will come with the release, with no set date yet.",
+    "productionLead": "Production servers:",
+    "productionBefore": "keep using ",
+    "productionLink": "v0.2.0",
+    "productionAfter": " until v0.3.0 is out. The `main` branch tracks the latest release.",
+    "downloadLink": "Download v0.2.0",
+    "items": [
+      [
+        "Steadier ticks",
+        "World saves will pause the game for less time, and player trades, deaths and frags will be written to the database in the background. Slow-tick warnings will point to which part of the server was slow."
+      ],
+      [
+        "Safer `/reload`",
+        "Scripts and mods will be checked before replacing the running ones. When a mod cannot load, the log will name the file and the block."
+      ],
+      [
+        "Parallel startup",
+        "Map, XML and Lua loading will run in parallel, keeping the same result on every boot."
+      ],
+      [
+        "Less memory on large maps",
+        "Decaying items and static tiles will use less memory, and the server will set a memory limit from available RAM or the container limit."
+      ],
+      [
+        "Lua tools for admins",
+        "An optional profiler will show which script and line take the most time. An optional guard will warn about or stop runaway scripts. Both will stay off by default."
+      ],
+      [
+        "More `--check` warnings",
+        "`--check` will flag missing `config.lua` keys, filename case mismatches, unknown monster summons and item ranges outside the item list, without changing your files."
+      ],
+      [
+        "Monitoring",
+        "A ready-made Grafana dashboard will cover saves, game tick timing, memory and connections."
+      ],
+      [
+        "50+ gameplay and behavior fixes so far",
+        "Fixes in houses, NPC shops, item decay, conditions, combat and items."
+      ],
+      [
+        "Security hardening",
+        "Security hardening across the server, along with stricter Docker and systemd setups. Details will appear in the release notes."
+      ]
+    ],
+    "compatHeading": "Compatibility stays the same",
+    "compatBody": "TFS 0.4 datapacks for 8.60 (tested from `r3749` to `r3973`) will keep working, backed by new automated tests that convert a database to OTZ and back again without losing data.",
+    "thanksHeading": "Thanks",
+    "thanksBefore": "Thanks to GOD javii (",
+    "thanksLinkText": "github.com/Javiieer",
+    "thanksAfter": ") for testing OTZ on a full Global map and for ideas that shaped this cycle.",
+    "helpHeading": "How to help",
+    "helpBody": "OTZ is in active development with AI assistance. Every change runs through automated tests, the Go `-race` detector and real TFS 0.4 datapacks before release.",
+    "helpActionBefore": "Running v0.2.0 with your datapack and ",
+    "helpIssueLink": "opening an Issue",
+    "helpActionMid": " when something behaves differently helps the most. Results and questions are welcome in ",
+    "helpDiscussionLink": "Discussions",
+    "helpActionAfter": "."
+  },
   "transparency": "OTZ is built in Go with AI assistance, backed by automated test suites, concurrency checks and real runs on TFS 0.4 datapacks and AAC sites. Try it on a copy and report any finding in GitHub Issues or Discussions.",
   "home": {
     "metaLine": "TFS 0.4 r3777 · 1,499/1,500 items · Go · GPL-3.0",
