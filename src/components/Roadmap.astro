@@ -32,6 +32,10 @@ const toneOf = (version: string, stage: string) => (
   .label.is-current { background: var(--accent-soft); color: var(--accent-text); }
   .label.is-released { background: var(--ok-soft); color: var(--ok); }
   .label.is-testing { background: var(--warn-soft); color: var(--warn); }
+  :global(:root[data-theme="light"]) .label.is-testing { color: #9a3412; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .label.is-testing { color: #9a3412; }
+  }
   h3 { margin: 0 0 .55rem; }
   li p:last-child { margin: 0; }
   @media (min-width: 48rem) { .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
