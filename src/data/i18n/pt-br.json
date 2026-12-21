@@ -151,7 +151,7 @@
     "productionLead": "Servidores em produção:",
     "productionBefore": "continuem usando a ",
     "productionLink": "v0.2.0",
-    "productionAfter": " até a v0.3.0 sair. O branch `main` acompanha sempre a última versão lançada.",
+    "productionAfter": " até a v0.3.0 sair. Por enquanto, o branch `main` acompanha a última versão lançada.",
     "downloadLink": "Baixar a v0.2.0",
     "items": [
       [

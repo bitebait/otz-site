@@ -151,7 +151,7 @@
     "productionLead": "Production servers:",
     "productionBefore": "keep using ",
     "productionLink": "v0.2.0",
-    "productionAfter": " until v0.3.0 is out. The `main` branch tracks the latest release.",
+    "productionAfter": " until v0.3.0 is out. For now, the `main` branch tracks the latest release.",
     "downloadLink": "Download v0.2.0",
     "items": [
       [

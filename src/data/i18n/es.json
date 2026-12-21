@@ -151,7 +151,7 @@
     "productionLead": "Servidores en producción:",
     "productionBefore": "sigan usando ",
     "productionLink": "v0.2.0",
-    "productionAfter": " hasta que salga v0.3.0. La rama `main` acompaña siempre la última versión publicada.",
+    "productionAfter": " hasta que salga v0.3.0. Por ahora, la rama `main` sigue la última versión publicada.",
     "downloadLink": "Descargar v0.2.0",
     "items": [
       [
