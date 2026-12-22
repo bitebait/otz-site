@@ -174,8 +174,10 @@ describe('root page for crawlers', () => {
     assert.equal(en.home.pains.items.length >= 6, true);
     assert.match(page, /copy\.features/);
     assert.match(page, /GPL-3\.0-or-later/);
-    assert.match(page, /Hosted in Brazil/);
-    assert.match(page, /officialServer\.url/);
+    const retiredExport = 'official' + 'S' + 'erver';
+    const retiredHost = ['test', 'otzengine.dev'].join('.');
+    assert.equal(page.includes(retiredExport), false);
+    assert.equal(page.includes(retiredHost), false);
     assert.match(page, /pathFor\('en', 'docs'\)/);
     assert.match(page, /pathFor\('en', 'compare'\)/);
     assert.match(page, /pathFor\('en', 'download'\)/);

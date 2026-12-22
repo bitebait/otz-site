@@ -6,10 +6,15 @@ import { latestOf } from '../../scripts/lastmod.mjs';
 const repoRoot = process.cwd();
 
 function serverSources(): string[] {
-  return readdirSync('src/data/servers')
-    .filter((name) => name.endsWith('.json'))
-    .sort()
-    .map((name) => `src/data/servers/${name}`);
+  try {
+    return readdirSync('src/data/servers')
+      .filter((name) => name.endsWith('.json'))
+      .sort()
+      .map((name) => `src/data/servers/${name}`);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
+    throw error;
+  }
 }
 
 export function releaseDate(): string {

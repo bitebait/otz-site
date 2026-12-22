@@ -2,7 +2,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import sharp from 'sharp';
-import { assertPlainServerText, officialHost, publicContact, publicURL } from '../src/lib/server-validation.ts';
+import { assertPlainServerText, publicContact, publicURL } from '../src/lib/server-validation.ts';
 
 const data = new URL('../src/data/', import.meta.url);
 const catalog = new URL('servers/', data);
@@ -52,8 +52,8 @@ function safeMessage(error) {
 }
 
 function checkLimits() {
-  const accepted = publicURL('https://test.otzengine.dev');
-  if (accepted !== officialHost) throw new Error('official host check drifted');
+  const accepted = publicURL('https://example.com');
+  if (accepted !== 'example.com') throw new Error('public host check drifted');
   const rejected = [
     'http://example.com',
     'https://user:secret@example.com',
@@ -81,14 +81,8 @@ async function validateEntry(server, file) {
   if (!validate(server)) throw new Error(validate.errors.map(({ instancePath, message }) => `${instancePath || '/'} ${message}`).join('; '));
   if (file !== `${server.slug}.json`) throw new Error('slug must match the file name');
   const host = publicURL(server.url);
-  if (server.official || server.slug === 'otzgo' || host === officialHost) {
-    if (!server.official || server.slug !== 'otzgo' || host !== officialHost ||
-        server.status !== 'verified' || !server.login_port || !server.game_port) {
-      throw new Error('official listing must be the verified OTZ public test server with both ports');
-    }
-  } else if ((server.otz_version && !/^v/.test(server.otz_version)) || /Official Public Test Server/i.test(server.name)) {
-    throw new Error('community listings must use a valid version format and their own name');
-  }
+  if (host === 'otzengine.dev' || host.endsWith('.otzengine.dev')) throw new Error('project domains cannot be listed');
+  if (server.otz_version && !/^v/.test(server.otz_version)) throw new Error('listings must use a valid version format');
   if (server.contact) publicContact(server.contact);
   assertPlainServerText(server);
   if (server.logo) await validateLogo(server.logo);
@@ -118,7 +112,6 @@ async function validateChangelog() {
 
 checkLimits();
 const files = (await readdir(catalog)).filter((file) => !file.startsWith('_') && file.endsWith('.json')).sort();
-if (!files.includes('otzgo.json')) throw new Error('Official server is missing from the catalog');
 for (const file of files) {
   try {
     await validateEntry(await readEntry(new URL(file, catalog)), file);

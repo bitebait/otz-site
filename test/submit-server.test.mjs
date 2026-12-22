@@ -90,8 +90,8 @@ async function errorOf(response) {
 }
 
 describe('public URL rules', () => {
-  it('keeps the official host and rejects unsafe URLs without leaking the message', () => {
-    assert.equal(publicURL('https://test.otzengine.dev'), 'test.otzengine.dev');
+  it('keeps a public host and rejects unsafe URLs without leaking the message', () => {
+    assert.equal(publicURL('https://example.com'), 'example.com');
     for (const value of [
       'http://example.com',
       'https://user:secret@example.com',
@@ -321,14 +321,14 @@ describe('submit server', () => {
       { official: true },
       { status: 'verified' },
       { logo: '/media/servers/amber.webp' },
-      { slug: 'otzgo' },
+      { slug: 'official' },
       { slug: '../secret' },
       { url: 'http://amber.example.com' },
       { url: `https://${['10', '0', '0', '1'].join('.')}` },
       { url: 'https://127.0.0.1' },
       { url: 'https://bit.ly/abc' },
-      { url: 'https://test.otzengine.dev' },
-      { name: 'Official Public Test Server' },
+      { url: 'https://otzengine.dev' },
+      { url: 'https://sub.otzengine.dev' },
       { description: '<script>alert(1)</script>' },
       { description: 'Join at https://amber.example.com/now today.' },
       { name: 'SUPER SERVER' },

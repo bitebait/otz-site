@@ -8,12 +8,9 @@ const regions = new Set(['BR', 'LATAM', 'NA', 'EU', 'AS', 'OC', 'AF']);
 const styles = new Set(['Real Map', 'Baiak', 'Custom', 'PvP', 'Outro']);
 const languageCodes = new Set(['en', 'es', 'pt-br', 'other']);
 const formLocales = new Set(['en', 'es', 'pt-br']);
-const reservedSlugs = new Set(['otzgo', 'index', 'official', 'template', 'submit', 'api']);
+const reservedSlugs = new Set(['index', 'official', 'template', 'submit', 'api']);
 const slugPattern = /^[a-z0-9-]{3,40}$/;
 const versionPattern = /^v[0-9]+\.[0-9]+\.[0-9]+$/;
-const officialName = /Official Public Test Server/i;
-
-export const officialHost = 'test.otzengine.dev';
 
 export class InputError extends Error {
   constructor(message: string) {
@@ -160,7 +157,7 @@ export function buildCommunityServer(input: unknown, today: string): {
   if (Object.hasOwn(body, 'official') || Object.hasOwn(body, 'logo')) reject();
   if (body.status != null && body.status !== 'community') reject();
   if (body.consent !== true) reject();
-  if (typeof body.name !== 'string' || body.name.length < 2 || body.name.length > 40 || officialName.test(body.name)) reject();
+  if (typeof body.name !== 'string' || body.name.length < 2 || body.name.length > 40) reject();
   if (body.protocol != null && body.protocol !== '8.60') reject();
   const version = normalizeVersion(body.otz_version);
   if (typeof body.region !== 'string' || !regions.has(body.region)) reject();
@@ -170,7 +167,7 @@ export function buildCommunityServer(input: unknown, today: string): {
     if (typeof body.slug !== 'string' || !slugPattern.test(body.slug) || reservedSlugs.has(body.slug) || body.slug.includes('..')) reject();
   }
   const host = publicURL(body.url);
-  if (host === officialHost) reject();
+  if (host === 'otzengine.dev' || host.endsWith('.otzengine.dev')) reject();
   const slug = deriveSlug(body.name, host);
   if (typeof body.slug === 'string' && body.slug !== slug) reject();
   let styleOther: string | undefined;

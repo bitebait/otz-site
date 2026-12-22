@@ -389,7 +389,7 @@ export async function assertReachability(root) {
       const parsed = JSON.parse(body);
       return Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
     }).find((node) => node?.['@type'] === 'FAQPage');
-    if (!found || !Array.isArray(found.mainEntity) || found.mainEntity.length < 10) {
+    if (!found || !Array.isArray(found.mainEntity) || found.mainEntity.length < 9) {
       throw new Error(`FAQPage is missing: ${rel}`);
     }
   }

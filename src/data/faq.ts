@@ -75,14 +75,6 @@ export const faqPages: Record<Locale, FaqCopy> = {
         ]
       },
       {
-        "id": "official-test-server",
-        "question": "Is there a live OTZ server I can join to test gameplay?",
-        "answer": [
-          "Yes. The official public test server runs at `https://test.otzengine.dev` (ports `7171` and `7172`), hosted in Brazil. It is a non-commercial Baiak 8.60 server maintained by the OTZ project so anyone can test NPCs, quests, houses and Cast live and report issues.",
-          "You can also browse or submit community servers on the free [Server Directory](/en/servers/), which exists simply to help development by encouraging more people to test real servers and report bugs."
-        ]
-      },
-      {
         "id": "license-and-development",
         "question": "What license does OTZ use, and how can I report issues or contribute?",
         "answer": [
@@ -163,14 +155,6 @@ export const faqPages: Record<Locale, FaqCopy> = {
         ]
       },
       {
-        "id": "official-test-server",
-        "question": "¿Hay un servidor OTZ en vivo donde pueda entrar a probar?",
-        "answer": [
-          "Sí. El servidor público oficial de pruebas está disponible en `https://test.otzengine.dev` (puertos `7171` y `7172`), alojado en Brasil. Es un servidor Baiak 8.60 no comercial mantenido por el proyecto OTZ para probar NPCs, quests, casas y Cast en vivo y reportar fallos.",
-          "También puedes explorar o registrar servidores comunitarios en el [Directorio de servidores](/es/servers/) gratuito, cuyo único objetivo es ayudar al desarrollo animando a más personas a probar servidores reales y reportar problemas."
-        ]
-      },
-      {
         "id": "license-and-development",
         "question": "¿Qué licencia usa OTZ y cómo puedo reportar problemas o contribuir?",
         "answer": [
@@ -248,14 +232,6 @@ export const faqPages: Record<Locale, FaqCopy> = {
         "answer": [
           "Cast System (com limite de espectadores e bônus de EXP opcional), Guild War e chaves de texto UTF-8 no storage Lua (até `32` caracteres junto às chaves numéricas) funcionam direto. Opções extras como AutoLoot, Anti-Push (`antiPushDelay`), monstros andando sobre fields, dano abreviado (`k`), teto de absorção, `PROXY protocol` e log de scripts lentos (`slowScriptThresholdMs`) ficam desligadas até você ativá-las no `config.lua`.",
           "Todas as `318` chaves canônicas do `config.lua` (`245` recarregáveis por `/reload config` e `73` que exigem reinício) estão documentadas na [Referência do config.lua](/pt-br/docs/configuration/)."
-        ]
-      },
-      {
-        "id": "official-test-server",
-        "question": "Existe um servidor OTZ online para entrar e testar o jogo?",
-        "answer": [
-          "Sim. O servidor público oficial de testes fica em `https://test.otzengine.dev` (portas `7171` e `7172`), hospedado no Brasil. É um servidor Baiak 8.60 não comercial mantido pelo projeto OTZ para testar NPCs, quests, casas e Cast ao vivo e relatar problemas.",
-          "Você também pode conferir ou cadastrar servidores comunitários no [Diretório de servidores](/pt-br/servers/) gratuito, cujo único objetivo é ajudar no desenvolvimento incentivando mais pessoas a testarem servidores reais e reportarem bugs."
         ]
       },
       {
