@@ -21,10 +21,9 @@ const hostedLabels: Record<Locale, Record<string, string>> = {
 };
 const hostedOf = (server: Server) => hostedLabels[locale][server.region] || server.region;
 const text = (value: unknown) => String(value ?? '');
-const countLabel = text(servers.length === 1 ? t.serverCountSingular : t.serverCountPlural).replace('{count}', String(servers.length));
-const official = servers.filter((server) => server.official);
-const community = servers.filter((server) => !server.official);
-const featured = mode === 'compact' ? official.slice(0, 1) : official;
+const community = servers;
+const countLabel = text(community.length === 1 ? t.serverCountSingular : t.serverCountPlural).replace('{count}', String(community.length));
+const listed = mode === 'compact' ? community.slice(0, 2) : community;
 const hostOf = (url: string) => {
   try { return new URL(url).host; } catch { return url; }
 };
@@ -33,87 +32,47 @@ const blurbOf = (server: Server) => {
   if (typeof description === 'string') return description;
   return description[locale] || description.en || '';
 };
-const nameOf = (server: Server) => (server.official || server.slug === 'otzgo' ? text(t.officialServerName) : server.name);
 const styleOf = (server: Server) => (server.style === 'Outro' && server.style_other ? server.style_other : server.style);
 const ratePairs = (rates: string) => rates.split(',').map((part) => part.trim()).filter(Boolean);
-const portsLabel = (server: Server) => (server.login_port === 7171 && server.game_port === 7172
-  ? text(t.portsLine)
-  : [server.login_port, server.game_port].filter((port) => port != null).join(' / '));
-const badgeOf = (server: Server) => (server.official ? text(t.officialBadge) : text(t.statusLabels[server.status]));
 const regionCodes = ['BR', 'LATAM', 'NA', 'EU', 'AS', 'OC', 'AF'] as const;
 const styles = ['Real Map', 'Baiak', 'Custom', 'PvP', 'Outro'] as const;
-const showInvite = mode === 'compact' || community.length === 0;
+const showFilters = mode === 'full' && community.length >= 3;
+const CardHeading = mode === 'full' ? 'h2' : 'h3';
 ---
-{mode === 'full' && (
+{mode === 'full' && community.length > 0 && (
   <div class="dir-toolbar">
     <p class="dir-count mono">{countLabel}</p>
     <a class="button primary" href={path('servers/submit')}>{t.list}</a>
   </div>
 )}
 
-<div class:list={['dir-layout', mode]}>
-  {featured.map((server) => (
-    <article class="server-featured">
-      <div class="sf-head">
-        <div class="identity">
-          {server.logo && <img class="logo" src={server.logo} alt="" width="44" height="44" />}
-          <div>
-            <h3>{nameOf(server)}</h3>
-            <div class="badge-row">
-              <span class="pill is-official"><span class="dot" aria-hidden="true"></span>{badgeOf(server)}</span>
-              <span class="pill is-host">{hostedOf(server)}</span>
-            </div>
-          </div>
-        </div>
-        <a class="button visit-btn" href={server.url} rel="noopener noreferrer nofollow ugc">{t.openSite} <span aria-hidden="true">{'\u2197\uFE0E'}</span></a>
-      </div>
-      <p class="blurb">{blurbOf(server)}</p>
-      <div class="connect-bar">
-        <span class="connect-text"><span class="host mono">{hostOf(server.url)}</span><span class="ports">{portsLabel(server)}</span></span>
-        <CopyButton command={hostOf(server.url)} {locale} label={text(t.copyAddress)} copied={text(t.addressCopied)} errorLabel={text(t.copyAddressError)} />
-      </div>
-      <div class="sf-meta">
-        <span class="chip">{server.protocol}</span>
-        <span class="chip">{styleOf(server)}</span>
-        {server.otz_version && <span class="chip">OTZ {server.otz_version}</span>}
-        <p class="rates"><span>{t.rates}</span>{ratePairs(server.rates).map((pair) => <span class="rate-pair">{pair}</span>)}</p>
-      </div>
-    </article>
-  ))}
-  {showInvite && (
+{mode === 'full' && community.length === 0 && (
+  <article class="server-invite">
+    <p class="invite-kicker">{t.communityEyebrow}</p>
+    <h2 class="card-heading">{t.emptyCatalog}</h2>
+    <p>{t.homeServerInvite} {t.communityInviteBody}</p>
+    <p class="invite-note">{t.moderation}</p>
+    <a class="button primary" href={path('servers/submit')}>{t.list}</a>
+  </article>
+)}
+
+{mode === 'compact' && community.length === 0 && (
+  <div class="dir-layout compact is-empty">
     <article class="server-invite">
       <p class="invite-kicker">{t.communityEyebrow}</p>
-      <h3>{t.homeServerInvite}</h3>
+      <h3 class="card-heading">{t.homeServerInvite}</h3>
       <p>{t.communityInviteBody}</p>
-      {mode === 'compact' && (
-        <div class="invite-actions">
-          <a class="button primary" href={path('servers/submit')}>{t.list}</a>
-          <a class="section-link" href={path('servers')}>{t.allServers} →</a>
-        </div>
-      )}
+      <div class="invite-actions">
+        <a class="button primary" href={path('servers/submit')}>{t.list}</a>
+        <a class="section-link" href={path('servers')}>{t.allServers} →</a>
+      </div>
     </article>
-  )}
-</div>
-
-{mode === 'compact' && community.length > 0 && (
-  <div class="community-grid extra">
-    {community.slice(0, 2).map((server) => (
-      <article class="server-card" data-region={server.region} data-style={server.style} data-status={server.status}>
-        <h3>{nameOf(server)}</h3>
-        <div class="badge-row">
-          <span class:list={['pill', server.status === 'verified' ? 'is-verified' : 'is-community']}>{badgeOf(server)}</span>
-          <span class="pill is-host">{hostedOf(server)}</span>
-        </div>
-        <p class="blurb">{blurbOf(server)}</p>
-        <a class="section-link" href={server.url} rel="noopener noreferrer nofollow ugc">{t.openSite} <span aria-hidden="true">{'\u2197\uFE0E'}</span></a>
-      </article>
-    ))}
   </div>
 )}
 
-{mode === 'full' && community.length > 0 && (
-  <div data-filter-group>
-    {community.length >= 3 && (
+{community.length > 0 && (
+  <div data-filter-group={mode === 'full' ? true : undefined}>
+    {showFilters && (
       <form class="filters" data-filters aria-label={text(t.filters)} hidden>
         <label>{t.region}
           <select name="region"><option value="">{t.any}</option>{regionCodes.map((code) => <option value={code}>{names[code]}</option>)}</select>
@@ -130,14 +89,14 @@ const showInvite = mode === 'compact' || community.length === 0;
         </label>
       </form>
     )}
-    <div class="community-grid">
-      {community.map((server) => (
+    <div class:list={['community-grid', mode === 'compact' && 'extra']}>
+      {listed.map((server) => (
         <article class="server-card" data-filter-item data-region={server.region} data-style={server.style} data-status={server.status}>
           <div class="sf-head">
             <div>
-              <h3>{nameOf(server)}</h3>
+              <CardHeading class="card-heading">{server.name}</CardHeading>
               <div class="badge-row">
-                <span class:list={['pill', server.status === 'verified' ? 'is-verified' : 'is-community']}>{badgeOf(server)}</span>
+                <span class:list={['pill', server.status === 'verified' ? 'is-verified' : 'is-community']}>{text(t.statusLabels[server.status])}</span>
                 <span class="pill is-host">{hostedOf(server)}</span>
               </div>
             </div>
@@ -156,8 +115,19 @@ const showInvite = mode === 'compact' || community.length === 0;
         </article>
       ))}
     </div>
-    <p role="status" data-filter-status hidden>{t.empty}</p>
-    {community.length >= 3 && <FilterScript />}
+    {mode === 'compact' && (
+      <article class="server-invite">
+        <p class="invite-kicker">{t.communityEyebrow}</p>
+        <h3 class="card-heading">{t.homeServerInvite}</h3>
+        <p>{t.communityInviteBody}</p>
+        <div class="invite-actions">
+          <a class="button primary" href={path('servers/submit')}>{t.list}</a>
+          <a class="section-link" href={path('servers')}>{t.allServers} →</a>
+        </div>
+      </article>
+    )}
+    {mode === 'full' && <p role="status" data-filter-status hidden>{t.empty}</p>}
+    {showFilters && <FilterScript />}
   </div>
 )}
 
@@ -166,40 +136,35 @@ const showInvite = mode === 'compact' || community.length === 0;
   .dir-count { margin: 0; color: var(--text-2); }
   .dir-layout { display: grid; gap: 1rem; }
   .dir-layout.compact { grid-template-columns: minmax(0, 1fr); }
-  .server-featured, .server-card { display: grid; gap: 1rem; min-width: 0; padding: clamp(1.1rem, 2.5vw, 1.5rem); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-panel); }
-  .server-featured { border-color: var(--accent); border-inline-start: 4px solid var(--accent); }
-  .server-invite { display: grid; gap: .85rem; align-content: space-between; min-width: 0; padding: clamp(1.1rem, 2.5vw, 1.5rem); background: var(--surface-1); border: 1px dashed var(--border-strong); border-radius: var(--radius-panel); }
+  .server-card { display: grid; gap: 1rem; min-width: 0; padding: clamp(1.1rem, 2.5vw, 1.5rem); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-panel); }
+  .server-invite { display: grid; gap: .85rem; align-content: start; min-width: 0; padding: clamp(1.1rem, 2.5vw, 1.5rem); background: var(--surface-1); border: 1px dashed var(--border-strong); border-radius: var(--radius-panel); }
   .section.band .server-invite { background: var(--card); }
   .sf-head, .connect-bar, .sf-meta, .invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; min-width: 0; max-width: 100%; }
   .sf-head { align-items: flex-start; justify-content: space-between; }
-  .identity { display: flex; gap: .75rem; min-width: 0; }
   .connect-bar > span { min-width: 0; }
-  .logo { inline-size: 44px; block-size: 44px; border-radius: 8px; }
-  h3 { margin: 0 0 .35rem; font-size: 1.2rem; }
-  .blurb, .rates, .invite-kicker { margin: 0; }
+  .card-heading { margin: 0 0 .35rem; font-size: 1.2rem; }
+  .blurb, .rates, .invite-kicker, .invite-note { margin: 0; }
   .blurb { color: var(--text-2); }
   .invite-kicker { color: var(--text-3); font: 600 var(--fs-label)/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .invite-note { color: var(--text-3); font-size: var(--fs-small); }
   .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
   .pill { display: inline-flex; align-items: center; gap: .4rem; min-block-size: 1.5rem; padding: .1rem .55rem; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-label); }
-  .pill.is-official { background: var(--accent-soft); color: var(--accent-text); }
   .pill.is-host { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 600; cursor: default; }
-  .dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }
   .connect-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-content: stretch; padding: .35rem .45rem .35rem .9rem; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); }
-  .connect-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .65rem; min-width: 0; }
-  .host, .ports { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .host { font-weight: 600; color: var(--text); }
-  .ports { color: var(--text-2); }
+  .host { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
   .chip { padding: .2rem .6rem; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--border); font-size: var(--fs-label); color: var(--text-2); }
   .rates { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem; min-width: 0; max-width: 100%; color: var(--text-2); font-size: var(--fs-small); }
   .rates span:first-child { margin-inline-end: .1rem; font-weight: 600; color: var(--text); }
   .rate-pair { white-space: nowrap; }
   .rate-pair:not(:last-child)::after { content: ','; color: var(--text-3); }
-  .visit-btn, .invite-actions .button, .server-card > .section-link, .community-grid .section-link { gap: .35rem; }
-  .visit-btn, .invite-actions .button { min-block-size: 44px; }
-  .community-grid { display: grid; gap: 1rem; margin-top: 1rem; }
-  .community-grid.extra { margin-top: 1rem; }
-  @media (max-width: 29.99rem) { .visit-btn { flex-basis: 100%; justify-content: center; } }
+  .invite-actions .button, .server-invite > .button, .server-card > .section-link, .community-grid .section-link { gap: .35rem; }
+  .invite-actions .button, .server-invite > .button { min-block-size: 44px; justify-self: start; }
+  .community-grid { display: grid; gap: 1rem; }
+  .community-grid.extra { margin-bottom: 1rem; }
   @media (min-width: 48rem) { .community-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .dir-layout.compact { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; } }
-  @media (min-width: 72rem) { .community-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .dir-layout.compact { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 72rem) {
+    .community-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .community-grid.extra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>

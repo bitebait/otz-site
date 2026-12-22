@@ -3,11 +3,21 @@ import { releaseTag } from '../lib/release';
 
 export const pages = {
   en: {
-    title: { download: 'Download OTZ', changelog: 'Changelog', media: 'OTZ media', links: 'Official links', compare: 'OTZ Benchmarks', roadmap: 'Roadmap', about: 'About OTZ', legal: 'License and privacy', 'servers/submit': 'List your OTZ server' },
+    title: {
+      download: 'Download OTZ',
+      changelog: 'Changelog',
+      media: 'OTZ media',
+      links: 'Official links',
+      compare: 'OTZ Benchmarks',
+      roadmap: 'Roadmap',
+      about: 'About OTZ',
+      legal: 'License and privacy',
+      'servers/submit': 'List your OTZ server',
+    },
     detail: {
       download: 'Download the standalone Go binary for Windows, Linux or macOS, verify SHA256SUMS.txt, test locally on a copy or start with Docker Compose.',
       changelog: 'What changed in each OTZ release, written in plain words for 8.60 server admins.',
-      links: 'Official OTZ source, docs, community and test server.',
+      links: 'Official OTZ source, docs and community.',
       compare: 'Measured numbers on a real TFS 0.4 r3777 datapack against the 50 ms 8.60 tick budget, grouped by environment with default AUTO-GC and open steps to reproduce.',
       roadmap: 'Released versions and how real community feedback shapes the path to v1.0.0.',
       about: 'OTZ is an open-source OpenTibia 8.60 server engine in Go for TFS 0.4 datapacks (tested on r3749 to r3973), built with community feedback.',
@@ -172,7 +182,7 @@ export const pages = {
     detail: {
       download: 'Descarga el binario único en Go para Windows, Linux o macOS, verifica SHA256SUMS.txt, prueba en local en una copia o inicia con Docker Compose.',
       changelog: 'Qué cambió en cada versión de OTZ, explicado en lenguaje claro para administradores 8.60.',
-      links: 'Código oficial de OTZ, documentación, comunidad y servidor de pruebas.',
+      links: 'Código oficial de OTZ, documentación y comunidad.',
       compare: 'Cifras medidas en un datapack TFS 0.4 r3777 real frente al límite de 50 ms del tick 8.60, agrupadas por entorno con AUTO-GC por defecto y pasos abiertos para reproducir.',
       roadmap: 'Versiones publicadas y cómo el uso real de la comunidad guía el camino hacia v1.0.0.',
       about: 'OTZ es un motor OpenTibia 8.60 de código abierto en Go para datapacks TFS 0.4 (probado de r3749 a r3973), construido con comentarios de la comunidad.',
@@ -337,7 +347,7 @@ export const pages = {
     detail: {
       download: 'Baixe o executável único em Go para Windows, Linux ou macOS, confira SHA256SUMS.txt, teste localmente numa cópia ou suba com Docker Compose.',
       changelog: 'O que mudou em cada versão do OTZ, escrito direto ao ponto para quem administra servidores 8.60.',
-      links: 'Código oficial do OTZ, documentação, comunidade e servidor de testes.',
+      links: 'Código oficial do OTZ, documentação e comunidade.',
       compare: 'Números medidos em um datapack TFS 0.4 r3777 real contra o teto de 50 ms do tick 8.60, agrupados por ambiente com AUTO-GC padrão e passos abertos para reproduzir.',
       roadmap: 'Versões lançadas e como o uso real da comunidade guia os próximos passos até a v1.0.0.',
       about: 'O OTZ é uma engine OpenTibia 8.60 de código aberto em Go para datapacks TFS 0.4 (testado de r3749 a r3973), construída com retorno da comunidade.',

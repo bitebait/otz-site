@@ -4,7 +4,7 @@
     "heading": "Your 8.60 server, on a modern Go engine.",
     "intro": "Load the map, Lua scripts, SQL database and AAC site you already run on TFS 0.4 (tested on r3749 to r3973). One ready-to-run build for Windows, Linux and macOS, or a Docker image, with `--check` to inspect a copy of your server before opening.",
     "download": "Download OTZ",
-    "docs": "Try the live test server"
+    "docs": "Read the docs"
   },
   "meta": {
     "Landing": [
@@ -21,7 +21,7 @@
     ],
     "Servers": [
       "OTZ Server Directory: 8.60 servers running OTZ",
-      "OpenTibia 8.60 servers running OTZ, submitted by their administrators, plus the official public test server hosted in Brazil."
+      "OpenTibia 8.60 community servers running OTZ, submitted by their administrators."
     ]
   },
   "quickOs": {

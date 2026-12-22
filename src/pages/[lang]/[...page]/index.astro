@@ -4,7 +4,7 @@ import { engine, languages, links, locales, pageSlugs, pathFor, relFor, siteURL,
 import { editorial, ui } from '../../../data/ui';
 import { pages } from '../../../data/pages';
 import { downloadPage } from '../../../data/download';
-import { officialServer, servers } from '../../../data/servers';
+import { servers } from '../../../data/servers';
 import { faqPages } from '../../../data/faq';
 import { faqPage, softwareSourceCode } from '../../../lib/jsonld';
 import { modifiedFor } from '../../../lib/lastmod';
@@ -56,7 +56,7 @@ const officialLinks = [
   { name: t.operation, href: path('docs/operations') },
   { name: t.security, href: path('docs/security') },
   { name: 'Discussions', href: links.discussions },
-  { name: t.testServer, href: officialServer.url },
+  { name: t.serversTitle, href: path('servers') },
 ];
 const pageUrl = new URL(path(slug), siteURL).href;
 const homeUrl = new URL(path(''), siteURL).href;
@@ -107,7 +107,7 @@ if (faq) {
     { url: pageUrl, inLanguage: locales[locale].lang, dateModified: modified },
   ));
 }
-if (slug === 'servers') {
+if (slug === 'servers' && servers.length > 0) {
   graph.push({
     '@type': 'ItemList',
     name: heading,

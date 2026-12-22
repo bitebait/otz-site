@@ -4,7 +4,6 @@ import InlineCopy from '../components/InlineCopy.astro';
 import LegalNotice from '../components/LegalNotice.astro';
 import { engine, languages, links, locales, pathFor, relFor, siteURL, type Locale } from '../config';
 import { editorial, ui } from '../data/ui';
-import { officialServer } from '../data/servers';
 import { softwareSourceCode } from '../lib/jsonld';
 import { modifiedFor } from '../lib/lastmod';
 import { releaseTag } from '../lib/release';
@@ -47,7 +46,6 @@ const structured = {
     softwareSourceCode({ url: homeUrl, dateModified: modified, version: releaseTag }),
   ],
 };
-const hosted = officialServer.region === 'BR' ? 'Hosted in Brazil' : officialServer.region;
 const readMore = [
   [pathFor('en'), locales.en.label],
   [pathFor('es'), locales.es.label],
@@ -100,13 +98,6 @@ const readMore = [
           <li><strong><InlineCopy value={heading} /></strong>{' '}<InlineCopy value={body} /></li>
         ))}
       </ul>
-    </section>
-    <section>
-      <h2>{t.officialServerName}</h2>
-      <p>
-        <a href={officialServer.url} rel={relFor(officialServer.url)}>{officialServer.url}</a>
-        {' · '}{t.portsLine}{' · '}{hosted}
-      </p>
     </section>
     <nav aria-label={t.overview} class="actions">
       {readMore.map(([href, label]) => <a class="button" href={href} rel={relFor(href)}>{label}</a>)}

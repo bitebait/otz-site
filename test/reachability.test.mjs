@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { cardSvg, renderDocCard, wrapTitle } from '../scripts/doc-og.mjs';
 import { latestOf } from '../scripts/lastmod.mjs';
@@ -69,11 +69,11 @@ describe('structured data helpers', () => {
     assert.equal(code.license, sourceLicense);
     assert.equal(code.version, 'v0.2.0');
     const faq = faqPage(
-      [{ question: 'Where is the test server?', answer: 'https://test.otzengine.dev' }],
+      [{ question: 'Where is the source?', answer: 'https://github.com/bitebait/otz' }],
       { url: 'https://otzengine.dev/en/faq/', inLanguage: 'en', dateModified: '2026-12-15' },
     );
     assert.equal(faq['@type'], 'FAQPage');
-    assert.equal(faq.mainEntity[0].acceptedAnswer.text, 'https://test.otzengine.dev');
+    assert.equal(faq.mainEntity[0].acceptedAnswer.text, 'https://github.com/bitebait/otz');
     const crumbs = breadcrumbList([{ name: 'Home', item: 'https://otzengine.dev/en/' }]);
     assert.equal(crumbs.itemListElement[0].position, 1);
   });
@@ -86,7 +86,7 @@ describe('structured data helpers', () => {
       assert.equal(migration.length, 3, `${locale} migration sections`);
       for (const section of migration) assert.equal(section.steps.length, 5, `${locale} ${section.name}`);
       assert.equal(guideSteps(locale, 'migration').length, 5, `${locale} primary migration steps`);
-      assert.equal(faqPages[locale].items.length, 10, `${locale} faq`);
+      assert.equal(faqPages[locale].items.length, 9, `${locale} faq`);
       assert.equal(reproducibleMethod[locale].sections.length >= 3, true, `${locale} method`);
       assert.equal(reproducibleMethod[locale].lead.includes('v0.2.0'), true);
       assert.equal(readFileSync(new URL('./src/data/method.ts', siteRoot), 'utf8').includes('v0.2.0'), false);
@@ -122,8 +122,11 @@ describe('source dates', () => {
         assert.equal(sourcesFor(locale, slug).includes(i18n), false, `${locale} ${slug}`);
       }
       const servers = sourcesFor(locale, 'servers');
-      assert.ok(servers.includes('src/data/servers.ts'));
-      assert.ok(servers.includes('src/data/servers/otzgo.json'));
+      const catalogFiles = readdirSync(new URL('./src/data/servers', siteRoot))
+        .filter((name) => name.endsWith('.json'))
+        .sort()
+        .map((name) => `src/data/servers/${name}`);
+      assert.deepEqual(servers, ['src/data/servers.ts', ...catalogFiles]);
       assert.equal(sourcesFor(locale, 'servers/submit').some((file) => file.startsWith('src/data/servers/')), false);
     }
   });

@@ -121,7 +121,7 @@ async function tree(options = {}) {
       '@context': 'https://schema.org',
       '@graph': [{
         '@type': 'FAQPage',
-        mainEntity: Array.from({ length: 10 }, (_, index) => ({
+        mainEntity: Array.from({ length: 9 }, (_, index) => ({
           '@type': 'Question',
           name: `Question ${index + 1}`,
           acceptedAnswer: { '@type': 'Answer', text: 'Answer' },

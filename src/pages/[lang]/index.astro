@@ -60,7 +60,7 @@ const structured = {
       <p class="lead"><InlineCopy value={copy.hero.intro} /></p>
       <div class="actions">
         <a class="button primary" href={path('download')}>{copy.hero.download}</a>
-        <a class="button" href="#test-server">{copy.hero.docs}</a>
+        <a class="button" href={path('docs')}>{copy.hero.docs}</a>
       </div>
       <a class="version-pill" href={path('changelog')}>OTZ {releaseTag} · {home.pill} →</a>
       <p class="meta-line mono">{home.metaLine}</p>
@@ -160,7 +160,7 @@ const structured = {
     <QuickStart {locale} />
   </div></section>
 
-  <section class="section" id="test-server"><div class="wrap">
+  <section class="section" id="servers"><div class="wrap">
     <div class="section-head">
       <p class="section-eyebrow">{home.servers.eyebrow}</p>
       <h2>{t.servers}</h2>

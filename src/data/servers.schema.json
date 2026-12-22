@@ -37,7 +37,6 @@
       "uniqueItems": true
     },
     "status": { "enum": ["verified", "community"] },
-    "official": { "type": "boolean" },
     "listed_on": { "type": "string", "format": "date" },
     "last_confirmed": { "$ref": "#/$defs/date" },
     "logo": { "type": "string", "pattern": "^/media/servers/[a-z0-9][a-z0-9-]*\\.(webp|svg)$" },
