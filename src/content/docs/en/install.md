@@ -12,7 +12,7 @@ Use your own 8.60 client for the first login.
 
 ## Download OTZ
 
-Download the package for your system from [GitHub Releases](https://github.com/bitebait/otz/releases/latest) and extract it to a writable folder. The archive includes the executable, `config.lua.dist`, the starter datapack, `mods/`, and SQL schemas.
+Download the package for your system from [GitHub Releases](https://github.com/bitebait/otz/releases/latest) and extract it to a writable folder. The archive includes the executable, `config.lua.dist`, a minimal test datapack, `mods/`, and SQL schemas.
 
 | System | Archive suffix |
 |---|---|
