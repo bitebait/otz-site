@@ -27,7 +27,7 @@
   "quickOs": {
     "unix": [
       {
-        "text": "Download the Linux or macOS package and extract it. The package already includes a starter world."
+        "text": "Download the Linux or macOS package and extract it."
       },
       {
         "text": "Start on loopback. The first boot creates `config.lua` and the SQLite database:",
@@ -39,7 +39,7 @@
     ],
     "windows": [
       {
-        "text": "Download `{windowsZip}` and extract it. The package already includes a starter world."
+        "text": "Download `{windowsZip}` and extract it."
       },
       {
         "text": "Start on loopback in PowerShell. A double-click needs ports `7171` and `7172` closed in the firewall:",
@@ -303,7 +303,7 @@
     "quick": {
       "eyebrow": "Try it now",
       "heading": "Try it on a copy of your server",
-      "lead": "No datapack of your own? The package already includes a starter world and creates `config.lua` and the SQLite database on the first boot."
+      "lead": "On the first boot, OTZ creates `config.lua` and the SQLite database."
     },
     "servers": {
       "eyebrow": "Server Directory"

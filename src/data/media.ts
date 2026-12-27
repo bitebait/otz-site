@@ -189,9 +189,9 @@ const bootVideo: VideoMedia = {
     'pt-br': 'Inicialização de teste local presa em 127.0.0.1',
   },
   transcript: {
-    en: 'In these startup excerpts, we run TFS_FORCE_LOOPBACK=1 ./otz. OTZ loads the configuration, SQLite database, items, scripts, mods and starter map. It listens on 127.0.0.1 on ports 7171 and 7172, then confirms that the server is online.',
-    es: 'En estos fragmentos del inicio, ejecutamos TFS_FORCE_LOOPBACK=1 ./otz. OTZ carga la configuración, la base SQLite, los objetos, los scripts, los mods y el mapa inicial. Escucha en 127.0.0.1 en los puertos 7171 y 7172 y confirma que el servidor está en línea.',
-    'pt-br': 'Nestes trechos da inicialização, rodamos TFS_FORCE_LOOPBACK=1 ./otz. O OTZ carrega a configuração, o banco SQLite, os itens, os scripts, os mods e o mapa inicial. Ele escuta em 127.0.0.1 nas portas 7171 e 7172 e confirma que o servidor está online.',
+    en: 'In these startup excerpts, we run TFS_FORCE_LOOPBACK=1 ./otz. OTZ loads the configuration, SQLite database, items, scripts, mods and test map. It listens on 127.0.0.1 on ports 7171 and 7172, then confirms that the server is online.',
+    es: 'En estos fragmentos del inicio, ejecutamos TFS_FORCE_LOOPBACK=1 ./otz. OTZ carga la configuración, la base SQLite, los objetos, los scripts, los mods y el mapa de prueba. Escucha en 127.0.0.1 en los puertos 7171 y 7172 y confirma que el servidor está en línea.',
+    'pt-br': 'Nestes trechos da inicialização, rodamos TFS_FORCE_LOOPBACK=1 ./otz. O OTZ carrega a configuração, o banco SQLite, os itens, os scripts, os mods e o mapa de teste. Ele escuta em 127.0.0.1 nas portas 7171 e 7172 e confirma que o servidor está online.',
   },
 };
 

@@ -27,7 +27,7 @@
   "quickOs": {
     "unix": [
       {
-        "text": "Descarga el paquete de Linux o macOS y descomprímelo. El paquete ya trae un mundo inicial."
+        "text": "Descarga el paquete de Linux o macOS y descomprímelo."
       },
       {
         "text": "Inicia en loopback. El primer arranque crea `config.lua` y la base SQLite:",
@@ -39,7 +39,7 @@
     ],
     "windows": [
       {
-        "text": "Descarga `{windowsZip}` y descomprímelo. El paquete ya trae un mundo inicial."
+        "text": "Descarga `{windowsZip}` y descomprímelo."
       },
       {
         "text": "Inicia en loopback en PowerShell. El doble clic exige los puertos `7171` y `7172` cerrados en el firewall:",
@@ -303,7 +303,7 @@
     "quick": {
       "eyebrow": "Pruébalo ahora",
       "heading": "Pruébalo en una copia de tu servidor",
-      "lead": "¿Sin datapack propio? El paquete ya trae un mundo inicial y crea `config.lua` y la base SQLite en el primer arranque."
+      "lead": "En el primer arranque, OTZ crea `config.lua` y la base SQLite."
     },
     "servers": {
       "eyebrow": "Directorio de servidores"

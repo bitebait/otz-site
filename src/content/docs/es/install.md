@@ -12,7 +12,7 @@ Usa tu propio cliente 8.60 para el primer acceso.
 
 ## Descargar OTZ
 
-Descarga el paquete para tu sistema en [GitHub Releases](https://github.com/bitebait/otz/releases/latest) y extráelo en una carpeta con permisos de escritura. Incluye el ejecutable, `config.lua.dist`, el datapack inicial, `mods/` y los schemas SQL.
+Descarga el paquete para tu sistema en [GitHub Releases](https://github.com/bitebait/otz/releases/latest) y extráelo en una carpeta con permisos de escritura. Incluye el ejecutable, `config.lua.dist`, un datapack mínimo de prueba, `mods/` y los schemas SQL.
 
 | Sistema | Sufijo del paquete |
 |---|---|
