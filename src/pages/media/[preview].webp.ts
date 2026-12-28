@@ -4,7 +4,6 @@ type PosterJob = {
   kind: 'poster';
   source: string;
   extract: { left: number; top: number; width: number; height: number };
-  resizeWidth?: number;
 };
 
 type Job = { kind: 'cli'; width: number } | PosterJob;
@@ -22,12 +21,6 @@ const jobs: Record<string, Job> = {
     source: 'src/assets/media/V2-fixcase-r1-poster.webp',
     extract: { left: 28, top: 88, width: 1224, height: 462 },
   },
-  'V3-boot-poster-r2': {
-    kind: 'poster',
-    source: 'src/assets/media/V3-boot-r1-poster.webp',
-    extract: { left: 28, top: 88, width: 1080, height: 310 },
-    resizeWidth: 1200,
-  },
 };
 
 const cliBg = { r: 13, g: 17, b: 23, alpha: 1 };
@@ -38,9 +31,7 @@ export function getStaticPaths() {
 }
 
 async function poster(job: PosterJob) {
-  const resized = sharp(job.source).extract(job.extract);
-  const fitted = job.resizeWidth ? resized.resize({ width: job.resizeWidth }) : resized;
-  const { data, info } = await fitted.toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(job.source).extract(job.extract).toBuffer({ resolveWithObject: true });
   const padX = Math.max(0, Math.floor((1280 - info.width) / 2));
   const top = Math.max(0, Math.min(24, 720 - info.height));
   return sharp(data)
