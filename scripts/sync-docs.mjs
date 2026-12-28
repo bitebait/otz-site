@@ -8,7 +8,6 @@ const docSlugs = ['index', 'install', 'migration', 'upgrading', 'operations', 'c
 const assets = {
   'otz-logo-dark.svg': 'src/assets/otz-logo-dark-r1.svg',
   'otz-mark.svg': 'public/favicon.svg',
-  'otz-cli.png': 'public/media/otz-cli-r1.png',
 };
 
 const languages = Object.keys(locales);
