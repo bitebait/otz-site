@@ -1,8 +1,6 @@
-import { readdirSync } from 'node:fs';
 import type { Locale } from '../config';
 import { ui } from './ui';
 
-const available = readdirSync('public/media/');
 type Localized = Record<Locale, string>;
 
 interface ImageMedia {
@@ -51,7 +49,7 @@ export const cliVersion = '0.2.0';
 export const cli: Media = {
   kind: 'screenshots', src: '/media/S1-cli-r1.webp',
   srcset: '/media/S1-cli-r1.webp 960w, /media/S1-cli-large-r1.webp 1200w',
-  full: '/media/otz-cli-r1.png', width: 960, height: 548, version: 'v0.2.0',
+  full: '/media/S1-cli-large-r1.webp', width: 960, height: 548, version: 'v0.2.0',
   label: { en: ui.en.cli, es: ui.es.cli, 'pt-br': ui['pt-br'].cli },
 };
 
@@ -202,6 +200,6 @@ const dockerVideo: VideoMedia = {
 
 export const gallery: Media[] = [
   checkVideo, fixCaseVideo, dockerVideo,
-  ...(available.includes('otz-cli-r1.png') ? [cli] : []),
+  cli,
   diagrams.architecture, diagrams.docker, diagrams.migration,
 ];

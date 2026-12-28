@@ -49,8 +49,7 @@ async function poster(job: PosterJob) {
 export async function GET({ props }: { props: { preview: string } }) {
   const job = jobs[props.preview];
   const preview = job.kind === 'cli'
-    ? await sharp('public/media/otz-cli-r1.png')
-      .extract({ left: 0, top: 84, width: 1200, height: 660 })
+    ? await sharp('src/assets/media/otz-cli-start-r1.png')
       .extend({ bottom: 20, background: cliBg })
       .resize({ width: job.width })
       .webp({ quality: 86 })
